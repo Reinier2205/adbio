@@ -142,6 +142,33 @@ class API {
     async getWeeklyProgress() {
         return this.request('/api/progress/weekly');
     }
+
+    // Strava
+    async getStravaStatus() {
+        return this.request('/api/strava/status');
+    }
+
+    async connectStrava() {
+        return this.request('/api/strava/connect', {
+            method: 'POST',
+        });
+    }
+
+    async disconnectStrava() {
+        return this.request('/api/strava/disconnect', {
+            method: 'POST',
+        });
+    }
+
+    async syncNow() {
+        return this.request('/api/strava/sync', {
+            method: 'POST',
+        });
+    }
+
+    async getReadiness() {
+        return this.request('/api/readiness');
+    }
 }
 
 // Global API instance
