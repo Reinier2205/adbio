@@ -64,56 +64,6 @@ npx wrangler secret put SUPABASE_ANON_KEY
 # When prompted, paste your Supabase anon/public key
 ```
 
-## Step 2b: Strava Integration (Optional)
-
-Skip this section if you don't need Strava import. The app works fully without it.
-
-### 2b.1 Create a Strava API Application
-
-1. Log in at [strava.com](https://www.strava.com) and go to **Settings → My API Application** (or visit https://www.strava.com/settings/api directly).
-2. Fill in the form:
-   - **Application Name**: DelNorte Camino Tracker (or anything you like)
-   - **Category**: Other
-   - **Club**: leave blank
-   - **Website**: your Worker URL (e.g. `https://delnorte.<your-subdomain>.workers.dev`)
-   - **Authorization Callback Domain**: your Worker hostname, e.g. `delnorte.<your-subdomain>.workers.dev`
-     - For local development use `localhost`
-3. Click **Save** and note your **Client ID** and **Client Secret**.
-
-### 2b.2 Run the Strava Migration
-
-1. In your Supabase project dashboard, open the **SQL Editor**.
-2. Create a new query and paste the contents of `migrations/002_strava_integration.sql`.
-3. Click **Run** and verify success.
-
-This creates the `strava_connections` table (service-role only) and the `imported_activities` table.
-
-### 2b.3 Set Strava Secrets in Cloudflare
-
-```bash
-# Strava OAuth client ID (number shown on the Strava API page)
-npx wrangler secret put STRAVA_CLIENT_ID
-
-# Strava OAuth client secret
-npx wrangler secret put STRAVA_CLIENT_SECRET
-
-# Redirect URI registered in the Strava app settings
-# Production example: https://delnorte.<your-subdomain>.workers.dev/auth/strava/callback
-npx wrangler secret put STRAVA_REDIRECT_URI
-
-# Random secret for signing the OAuth state parameter
-# Generate one with: openssl rand -hex 32
-npx wrangler secret put STRAVA_STATE_SECRET
-
-# Supabase service role key (for token storage — not the anon key)
-# Found in Supabase Dashboard → Project Settings → API → service_role
-npx wrangler secret put SUPABASE_SERVICE_KEY
-```
-
-### 2b.4 Local Development (.dev.vars)
-
-Copy `.dev.vars.example` to `.dev.vars` and fill in all five Strava variables alongside the existing Supabase ones. The `STRAVA_REDIRECT_URI` for local development should be `http://localhost:8787/auth/strava/callback`; make sure your Strava API app has `localhost` as an allowed callback domain.
-
 ## Step 3: Deploy Worker
 
 ```bash
@@ -263,11 +213,6 @@ COPY (SELECT * FROM activities) TO STDOUT WITH CSV HEADER;
 |----------|-------------|---------|
 | `SUPABASE_URL` | Your Supabase project URL | `https://xxxxx.supabase.co` |
 | `SUPABASE_ANON_KEY` | Supabase anonymous/public key | `eyJhbGci...` |
-| `SUPABASE_SERVICE_KEY` | Supabase service role key (Strava token storage) | `eyJhbGci...` |
-| `STRAVA_CLIENT_ID` | Client ID from your Strava API app | `12345` |
-| `STRAVA_CLIENT_SECRET` | Client secret from your Strava API app | `abc123...` |
-| `STRAVA_REDIRECT_URI` | OAuth callback URL registered in Strava | `https://delnorte.x.workers.dev/auth/strava/callback` |
-| `STRAVA_STATE_SECRET` | Random secret for signing OAuth state (HMAC-SHA256) | 32-byte hex from `openssl rand -hex 32` |
 
 ## Next Steps
 
@@ -285,7 +230,7 @@ COPY (SELECT * FROM activities) TO STDOUT WITH CSV HEADER;
 ## Deployment Checklist
 
 - [ ] Supabase project created
-- [ ] Database migration `001_initial_schema.sql` run successfully
+- [ ] Database migration run successfully
 - [ ] Supabase credentials copied
 - [ ] Wrangler logged in
 - [ ] Secrets set (SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -294,14 +239,6 @@ COPY (SELECT * FROM activities) TO STDOUT WITH CSV HEADER;
 - [ ] Login working with all 4 travelers
 - [ ] Can create activities
 - [ ] Dashboard showing data
-
-**Strava integration (optional)**:
-- [ ] Strava API application created at strava.com/settings/api
-- [ ] Callback domain set to your Worker hostname
-- [ ] Database migration `002_strava_integration.sql` run successfully
-- [ ] Secrets set (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REDIRECT_URI, STRAVA_STATE_SECRET, SUPABASE_SERVICE_KEY)
-- [ ] Worker redeployed after adding secrets
-- [ ] Connect flow working (Settings → Connect Strava)
 
 ---
 

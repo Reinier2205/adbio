@@ -18,12 +18,6 @@ A Cloudflare Workers + Supabase application for tracking Camino del Norte traini
 - **Gear Audit**: Boot break-in tracker (100km target)
 - **Nutrition Guide**: "Camino Superfoods" reference
 
-### Strava Integration
-- **OAuth Connect**: Link your Strava account to automatically import walks and hikes
-- **Activity Import**: 90-day initial import, then daily sync at 03:00 UTC (or on-demand "Sync Now")
-- **Unified View**: Manual and Strava activities appear together in the activity log and dashboard totals
-- **Camino Readiness Score**: 0–100 score derived from weekly distance, longest walk, monthly elevation, and consistency
-
 ### Training Plan Phases
 1. **Foundation** (Nov-Dec 2026): Build walking habit, 5-7.5km walks
 2. **Expansion** (Jan-Mar 2027): Increase time on feet, add hills

@@ -84,17 +84,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (shareBtn) {
         shareBtn.addEventListener('click', async () => {
             const url = 'https://delnorte.reinier-olivier.workers.dev';
-            const text = 'Join me on Camino Ready ï¿½ tracking our Camino del Norte training! ' + url;
+            const text = 'Join me on Camino Ready — tracking our Camino del Norte training! ' + url;
             if (navigator.share) {
                 // Native share sheet on mobile
                 try {
-                    await navigator.share({ title: 'Camino Ready', text: 'Join me on Camino Ready ï¿½ tracking our Camino del Norte training!', url });
+                    await navigator.share({ title: 'Camino Ready', text: 'Join me on Camino Ready — tracking our Camino del Norte training!', url });
                 } catch (e) { /* user cancelled */ }
             } else {
                 // Fallback: copy to clipboard
                 try {
                     await navigator.clipboard.writeText(url);
-                    showShareToast('Link copied ï¿½ share it with your Camino group!');
+                    showShareToast('Link copied — share it with your Camino group!');
                 } catch (e) {
                     // Last resort
                     prompt('Copy this link to share:', url);
@@ -130,9 +130,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
         showLogin();
     }
-
-    // Handle Strava OAuth return params (Req 7.1)
-    handleStravaReturnParam();
 
     function showLogin() {
         loginScreen.classList.add('active');
@@ -207,38 +204,4 @@ function getDaysUntilCamino() {
 function getCurrentPhase() {
     const now = new Date();
     return TRAINING_PHASES.find(phase => now >= phase.start && now <= phase.end) || TRAINING_PHASES[0];
-}
-
-// Handle ?strava=connected|cancelled|error after OAuth redirect (Req 7.1)
-function handleStravaReturnParam() {
-    const params = new URLSearchParams(window.location.search);
-    const strava = params.get('strava');
-    if (!strava) return;
-
-    // Strip the query param without a full navigation
-    const clean = window.location.pathname + window.location.hash;
-    window.history.replaceState(null, '', clean);
-
-    const messages = {
-        connected: 'Connected to Strava \u2014 your activities are being imported.',
-        cancelled: 'Strava connection was cancelled.',
-        error: 'Strava connection failed. Please try again.',
-    };
-    const msg = messages[strava] || `Strava: ${strava}`;
-    showStravaReturnToast(msg);
-}
-
-function showStravaReturnToast(msg) {
-    const old = document.getElementById('strava-toast');
-    if (old) old.remove();
-    const toast = document.createElement('div');
-    toast.id = 'strava-toast';
-    toast.className = 'strava-toast';
-    toast.textContent = msg;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.classList.add('strava-toast--show'), 10);
-    setTimeout(() => {
-        toast.classList.remove('strava-toast--show');
-        setTimeout(() => toast.remove(), 300);
-    }, 5000);
 }
