@@ -17,24 +17,24 @@ const TRAINING_PHASES = [
         name: 'Foundation',
         start: new Date('2026-11-01'),
         end: new Date('2026-12-31'),
-        description: 'Build a repeatable walking habit. Keep your walks comfortable and add two strength / Pilates sessions.',
-        weeklyStructure: '2-3 short walks · 1 long walk · 2 strength/Pilates sessions · Optional 1 recovery day'
+        description: 'Establish a consistent walking habit and build basic endurance. Walk more than 5 km per session, aiming for 10 km on your long walk.',
+        weeklyStructure: 'Minimum 12 km · 2 walks/week · 10 km long walk every 2nd week · 2 Pilates/strength sessions'
     },
     {
         id: 'expansion',
         name: 'Expansion',
         start: new Date('2027-01-01'),
         end: new Date('2027-03-31'),
-        description: 'Increase time on feet, add hills and last increase. Introduce a full-gear weekend walk.',
-        weeklyStructure: '2-3 walks · Increase time on feet · 1 hill or varied terrain workout · 1 full-gear trial'
+        description: 'Increase weekly distance and experience on varied terrain. Carry your Camino pack once a month on a full-gear walk.',
+        weeklyStructure: 'Minimum 20 km · 10 km+ walk every week · 1 hill/terrain walk · 1 full-gear walk/month'
     },
     {
         id: 'trek-readiness',
         name: 'Trek readiness',
         start: new Date('2027-04-01'),
         end: new Date('2027-05-31'),
-        description: 'Practice consecutive days with your trail pack. Taper during the final 10 days.',
-        weeklyStructure: '2-3 long walks back-to-back · Carry trail pack · Test all gear and nutrition'
+        description: 'Prepare for consecutive walking days with your full Camino equipment. Two consecutive 10 km+ days every second week.',
+        weeklyStructure: 'Every 2nd week: 2 consecutive days 10 km+ · Full pack on 3 walking days total · Taper final 10 days'
     }
 ];
 

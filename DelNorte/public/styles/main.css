@@ -1478,3 +1478,512 @@ html, body {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* ============================================
+   Phase Dashboard — shared progress bars
+   ============================================ */
+.ph-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--color-border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: var(--spacing-sm);
+}
+.ph-progress-fill {
+    height: 100%;
+    background: var(--color-forest-green);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    max-width: 100%;
+}
+
+/* Mini progress bar (used in goals table) */
+.ph-mini-bar {
+    display: inline-block;
+    width: 60px;
+    height: 6px;
+    background: var(--color-border);
+    border-radius: 3px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+.ph-mini-fill {
+    height: 100%;
+    background: var(--color-forest-green);
+    border-radius: 3px;
+    max-width: 100%;
+}
+
+/* ============================================
+   Phase Dashboard — Section C: Traveller Cards
+   ============================================ */
+.ph-traveller-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+}
+
+@media (min-width: 640px) {
+    .ph-traveller-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.ph-traveller-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+/* Visual accent for the authenticated user's card */
+.ph-traveller-card--me {
+    border-color: var(--color-forest-green);
+    box-shadow: 0 0 0 2px rgba(44,95,79,0.15), 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.ph-tc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ph-tc-name {
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: 0.5px;
+}
+
+.ph-tc-pct {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--color-forest-green);
+}
+
+/* Goals list */
+.ph-tc-goals {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ph-tc-goal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    padding: 2px 0;
+}
+
+.ph-tc-goal--done {
+    color: var(--color-success);
+}
+.ph-tc-goal--done .ph-tc-goal-label {
+    color: var(--color-success);
+}
+
+.ph-tc-goal-label {
+    color: var(--color-text-primary);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ph-tc-goal-progress {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: var(--color-forest-green);
+}
+
+/* Footer: overall programme % */
+.ph-tc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border);
+}
+
+.ph-tc-overall-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.ph-tc-overall-pct {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-slate-gray);
+}
+
+/* Kudos badges */
+.ph-tc-kudos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: var(--spacing-xs);
+}
+
+.ph-kudos-badge {
+    display: inline-block;
+    background: rgba(244,199,83,0.18);
+    border: 1px solid rgba(244,199,83,0.5);
+    color: #7a5c00;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* ============================================
+   Phase Dashboard — shared empty state
+   ============================================ */
+.ov-empty-state {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-md) 0;
+}
+
+/* ============================================
+   Phase Dashboard — Phase Tabs (Section nav)
+   ============================================ */
+.ph-tabs {
+    display: flex;
+    gap: var(--spacing-sm);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;           /* Firefox */
+    padding-bottom: 2px;             /* room for focus rings */
+    margin-bottom: var(--spacing-lg);
+}
+.ph-tabs::-webkit-scrollbar { display: none; }
+
+.ph-tab {
+    flex-shrink: 0;
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 2px solid var(--color-border);
+    background: var(--color-white);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    font-family: var(--font-family);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+.ph-tab:hover {
+    border-color: var(--color-forest-green);
+    color: var(--color-forest-green);
+    background: #f5fbf8;
+}
+.ph-tab--active {
+    background: var(--color-camino-yellow);
+    border-color: var(--color-camino-yellow);
+    color: var(--color-forest-green);
+}
+.ph-tab--active:hover {
+    background: var(--color-yellow-hover);
+    border-color: var(--color-yellow-hover);
+    color: var(--color-forest-green);
+}
+
+/* ============================================
+   Phase Dashboard — Section A: Phase Hero
+   ============================================ */
+.ph-hero {
+    background: linear-gradient(135deg, var(--color-forest-green) 0%, var(--color-forest-green-dark) 100%);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+    color: var(--color-white);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+}
+
+.ph-hero-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.ph-hero-meta {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+/* Status pills */
+.ph-status-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    align-self: flex-start;
+}
+.ph-status--current {
+    background: rgba(16,185,129,0.2);
+    color: #d1fae5;
+    border: 1px solid rgba(16,185,129,0.4);
+}
+.ph-status--completed {
+    background: rgba(59,130,246,0.2);
+    color: #bfdbfe;
+    border: 1px solid rgba(59,130,246,0.4);
+}
+.ph-status--upcoming {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.75);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.ph-hero-title {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.ph-hero-dates {
+    font-size: var(--font-size-sm);
+    opacity: 0.75;
+    margin: 0;
+}
+
+.ph-hero-objective {
+    font-size: var(--font-size-sm);
+    opacity: 0.85;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Score block (right side) */
+.ph-score-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.ph-score-pct {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-camino-yellow);
+    letter-spacing: -2px;
+}
+
+.ph-score-label {
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    text-align: right;
+}
+
+/* Progress bar lives in hero too — extend existing bar with hero tint */
+.ph-hero .ph-progress-bar {
+    background: rgba(255,255,255,0.15);
+    margin-bottom: var(--spacing-xs);
+}
+.ph-hero .ph-progress-fill {
+    background: var(--color-camino-yellow);
+}
+
+.ph-goals-summary {
+    font-size: var(--font-size-xs);
+    opacity: 0.75;
+    margin: 0;
+}
+
+/* Mobile: stack score below meta */
+@media (max-width: 600px) {
+    .ph-hero-header {
+        flex-direction: column;
+    }
+    .ph-score-block {
+        align-items: flex-start;
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--spacing-sm);
+    }
+    .ph-score-pct  { font-size: 40px; }
+    .ph-score-label { font-size: var(--font-size-xs); align-self: flex-end; padding-bottom: 4px; }
+    .ph-hero       { padding: var(--spacing-lg); }
+    .ph-hero-title { font-size: var(--font-size-xl); }
+}
+
+/* ============================================
+   Phase Dashboard — Section B: Goals Table
+   ============================================ */
+.ph-goals-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-white);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.ph-goals-table thead tr {
+    background: var(--color-forest-green);
+    color: var(--color-white);
+}
+.ph-goals-table thead th {
+    padding: 11px 14px;
+    font-weight: 600;
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+}
+.ph-goals-table tbody tr {
+    border-bottom: 1px solid var(--color-border);
+    transition: background 0.15s;
+}
+.ph-goals-table tbody tr:last-child { border-bottom: none; }
+.ph-goals-table tbody td { padding: 11px 14px; vertical-align: middle; font-size: var(--font-size-sm); }
+
+.ph-goal-label {
+    color: var(--color-text-primary);
+    font-weight: 500;
+}
+
+/* Row state variants — left border accent */
+.ph-goal--complete {
+    border-left: 3px solid var(--color-success);
+}
+.ph-goal--complete td:first-child { padding-left: 11px; }
+.ph-goal--complete .ph-goal-label { color: var(--color-success); }
+.ph-goal--complete .ph-mini-fill  { background: var(--color-success); }
+
+.ph-goal--outstanding {
+    border-left: 3px solid var(--color-warning);
+}
+.ph-goal--outstanding td:first-child { padding-left: 11px; }
+.ph-goal--outstanding .ph-mini-fill  { background: var(--color-warning); }
+
+.ph-goal--future {
+    border-left: 3px solid var(--color-border);
+    opacity: 0.6;
+}
+.ph-goal--future td:first-child { padding-left: 11px; }
+
+/* ============================================
+   Phase Dashboard — Section E: Kudos
+   ============================================ */
+.ph-kudos-note {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-style: italic;
+    margin-bottom: var(--spacing-lg);
+    line-height: 1.6;
+}
+
+.ph-kudos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+}
+@media (min-width: 480px) {
+    .ph-kudos-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 900px) {
+    .ph-kudos-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.ph-kudos-tile {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg) var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: var(--transition);
+}
+.ph-kudos-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+
+.ph-kudos-icon {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.ph-kudos-count {
+    font-size: var(--font-size-2xl);
+    font-weight: 800;
+    color: var(--color-camino-yellow);
+    line-height: 1;
+}
+
+.ph-kudos-type {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-secondary);
+}
+
+/* ============================================
+   Phase Dashboard — Section D: Group Comparison
+   ============================================ */
+/* .ph-group-table reuses .ov-table — only row-state overrides needed */
+
+.ph-row--on-track {
+    border-left: 3px solid var(--color-success);
+}
+.ph-row--on-track td:first-child { padding-left: 11px; }
+
+.ph-row--needs-attention {
+    border-left: 3px solid var(--color-warning);
+}
+.ph-row--needs-attention td:first-child { padding-left: 11px; }
+
+.ph-outstanding {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    font-style: italic;
+    display: block;
+    margin-top: 2px;
+}
+
+.ph-group-note {
+    text-align: center;
+    font-style: italic;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    padding: var(--spacing-md) 0 var(--spacing-xs);
+}

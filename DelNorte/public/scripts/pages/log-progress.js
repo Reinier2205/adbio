@@ -94,6 +94,10 @@ async function renderLogProgressPage() {
                         <button type="button" class="lp-toggle" id="tog-stretch">Stretched</button>
                         <button type="button" class="lp-toggle" id="tog-conv" title="Could you hold a conversation comfortably throughout?">Conversation test</button>
                     </div>
+                    <div id="lp-walk-tags" class="lp-toggle-row">
+                        <button type="button" class="lp-toggle" id="tog-hill" title="Hill or varied-terrain walk">Hill walk</button>
+                        <button type="button" class="lp-toggle" id="tog-gear" title="Carrying full Camino pack">Full gear</button>
+                    </div>
 
                     <!-- Step 5: notes -->
                     <div class="lp-field-label">Notes <span class="lp-optional">(optional)</span></div>
@@ -129,6 +133,10 @@ async function renderLogProgressPage() {
         const isPilates = selectedType === 'pilates' || selectedType === 'sauna';
         document.getElementById('lp-distance-row').style.display    = isPilates ? 'none' : '';
         document.getElementById('lp-duration-only-row').style.display = isPilates ? '' : 'none';
+
+        // Show walk-only toggles only for walk and hike
+        const isWalk = selectedType === 'walk' || selectedType === 'hike';
+        document.getElementById('lp-walk-tags').style.display = isWalk ? '' : 'none';
     });
 
     // Toggle pills
@@ -178,6 +186,11 @@ async function handleLPSubmit(user, _unused, getType) {
             const elev = document.getElementById('lp-elevation').value;
             if (dist) activity.distance_km       = parseFloat(dist);
             if (elev) activity.elevation_gain_m  = parseInt(elev);
+            const isWalk = activityType === 'walk' || activityType === 'hike';
+            if (isWalk) {
+                activity.is_hill_walk     = document.getElementById('tog-hill').classList.contains('lp-toggle-on');
+                activity.is_full_gear_walk = document.getElementById('tog-gear').classList.contains('lp-toggle-on');
+            }
         }
 
         await api.createActivity(activity);
@@ -191,6 +204,7 @@ async function handleLPSubmit(user, _unused, getType) {
         document.querySelectorAll('.lp-toggle').forEach(b => b.classList.remove('lp-toggle-on'));
         document.querySelectorAll('.lp-type-tile').forEach(t => t.classList.remove('lp-selected'));
         document.querySelector('.lp-type-tile[data-type="walk"]').classList.add('lp-selected');
+        document.getElementById('lp-walk-tags').style.display = '';
 
         showLPNotification('Activity saved!', 'success');
         await loadLPActivities(user);

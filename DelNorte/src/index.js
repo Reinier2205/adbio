@@ -3,6 +3,21 @@
  * Cloudflare Worker Entry Point
  */
 
+import {
+  calculatePhaseProgress,
+  calculateProgrammeProgress,
+  computeKudosSummary,
+  classifyActivities,
+} from './progress.js';
+
+// Phase definitions — mirrors public/scripts/config.js but kept server-side
+// so the Worker never imports a browser-only file.
+const PHASES = [
+  { id: 'foundation',     name: 'Foundation',     start: new Date('2026-11-01'), end: new Date('2026-12-31') },
+  { id: 'expansion',      name: 'Expansion',      start: new Date('2027-01-01'), end: new Date('2027-03-31') },
+  { id: 'trek-readiness', name: 'Trek Readiness', start: new Date('2027-04-01'), end: new Date('2027-05-31') },
+];
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -106,16 +121,31 @@ async function handleAPI(request, env, corsHeaders) {
   switch (path) {
     case '/login':
       return handleLogin(request, env, corsHeaders);
-    
+
     case '/travelers':
       return handleTravelers(method, env, corsHeaders);
-    
+
     case '/dashboard':
       return handleDashboard(env, corsHeaders);
-    
+
     case '/activities':
       return handleActivities(method, request, currentUser, env, corsHeaders);
-    
+
+    case '/weight':
+      return handleWeight(method, request, currentUser, env, corsHeaders);
+
+    case '/gear':
+      return handleGear(method, request, currentUser, env, corsHeaders);
+
+    case '/videos':
+      return handleVideos(method, request, env, corsHeaders);
+
+    case '/progress/weekly':
+      return handleWeeklyProgress(env, corsHeaders);
+
+    case '/phase-progress':
+      return handlePhaseProgress(request, env, corsHeaders);
+
     default:
       // Check for /activities/:id
       if (path.startsWith('/activities/')) {
@@ -123,18 +153,6 @@ async function handleAPI(request, env, corsHeaders) {
         return handleActivityById(method, request, id, currentUser, env, corsHeaders);
       }
       return jsonResponse({ error: 'Not found' }, 404, corsHeaders);
-    case '/weight':
-      return handleWeight(method, request, currentUser, env, corsHeaders);
-    
-    case '/gear':
-      return handleGear(method, request, currentUser, env, corsHeaders);
-    
-    case '/videos':
-      return handleVideos(method, request, env, corsHeaders);
-    
-    case '/progress/weekly':
-      return handleWeeklyProgress(env, corsHeaders);
-    
   }
 }
 
@@ -364,6 +382,108 @@ async function handleWeeklyProgress(env, corsHeaders) {
   );
   
   return jsonResponse(data, 200, corsHeaders);
+}
+
+/**
+ * Phase Progress Handler — GET /api/phase-progress
+ *
+ * No authentication required; all data is group-visible (consistent with
+ * the existing GET /api/activities behaviour).
+ *
+ * Returns:
+ * {
+ *   currentPhase: { id, name, start, end },
+ *   travellers: [
+ *     {
+ *       id, name,
+ *       phases:      [{ phaseId, achieved, goals, kudosSummary }],  // one per phase
+ *       overallPct:  number,
+ *       kudos:       { pilates, cycle, swim, dance, sauna, other }   // current-phase kudos
+ *     }
+ *   ]
+ * }
+ */
+async function handlePhaseProgress(request, env, corsHeaders) {
+  // --- 1. Fetch all activities (ascending so date logic is deterministic) ---
+  let allActivities;
+  try {
+    allActivities = await supabaseRequest(
+      env,
+      'activities?select=*,travelers(name,id)&order=activity_date.asc'
+    );
+  } catch (err) {
+    console.error('phase-progress: activities fetch failed', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+
+  // --- 2. Fetch all travellers ---
+  let allTravellers;
+  try {
+    allTravellers = await supabaseRequest(env, 'travelers?order=name.asc');
+  } catch (err) {
+    console.error('phase-progress: travelers fetch failed', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+
+  // --- 3. Group activities by traveller ID ---
+  const activitiesById = new Map();
+  for (const trav of allTravellers) {
+    activitiesById.set(trav.id, []);
+  }
+  for (const act of allActivities) {
+    const bucket = activitiesById.get(act.user_id);
+    if (bucket) bucket.push(act);
+    // Activities with no matching traveller are silently ignored
+  }
+
+  // --- 4. Determine current phase ---
+  const today = new Date();
+  const todayMs = today.getTime();
+  const currentPhase =
+    PHASES.find(p => todayMs >= p.start.getTime() && todayMs <= p.end.getTime()) ||
+    PHASES[PHASES.length - 1]; // default to last phase if past all phases
+
+  // --- 5. Build per-traveller result ---
+  const travellers = allTravellers.map(trav => {
+    const acts = activitiesById.get(trav.id) || [];
+
+    // Phase results for all 3 phases
+    const phases = PHASES.map(phase => calculatePhaseProgress(acts, phase, today));
+
+    // Overall programme %
+    const progResult = calculateProgrammeProgress(acts, PHASES, today);
+    const overallPct = progResult.achieved;
+
+    // Kudos summary for the current phase
+    const { kudosActivities } = classifyActivities(acts);
+    const phaseKudos = kudosActivities.filter(a => {
+      const d = new Date(String(a.activity_date).slice(0, 10) + 'T00:00:00Z');
+      return d >= currentPhase.start && d <= currentPhase.end;
+    });
+    const kudos = computeKudosSummary(phaseKudos);
+
+    return {
+      id:         trav.id,
+      name:       trav.name,
+      phases,
+      overallPct,
+      kudos,
+    };
+  });
+
+  return jsonResponse(
+    {
+      currentPhase: {
+        id:    currentPhase.id,
+        name:  currentPhase.name,
+        start: currentPhase.start.toISOString().slice(0, 10),
+        end:   currentPhase.end.toISOString().slice(0, 10),
+      },
+      travellers,
+    },
+    200,
+    corsHeaders
+  );
 }
 
 /**

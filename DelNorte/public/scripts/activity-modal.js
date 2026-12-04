@@ -4,8 +4,8 @@
  *
  * Usage:
  *   activityModal.open(activity, onSaved, onDeleted)
- *     onSaved(updatedActivity)   — called after successful PATCH
- *     onDeleted(id)              — called after successful DELETE
+ *     onSaved(updatedActivity)   ï¿½ called after successful PATCH
+ *     onDeleted(id)              ï¿½ called after successful DELETE
  */
 
 const activityModal = (() => {
@@ -93,6 +93,10 @@ const activityModal = (() => {
                         <button type="button" class="lp-toggle${a.stretched_after   ? ' lp-toggle-on' : ''}" id="amod-stretch">Stretched</button>
                         <button type="button" class="lp-toggle${a.conversation_test ? ' lp-toggle-on' : ''}" id="amod-conv" title="Could you hold a conversation comfortably throughout?">Conversation test</button>
                     </div>
+                    <div id="amod-walk-tags" class="lp-toggle-row" style="${(a.activity_type === 'walk' || a.activity_type === 'hike') ? '' : 'display:none'}">
+                        <button type="button" class="lp-toggle${a.is_hill_walk      ? ' lp-toggle-on' : ''}" id="amod-hill" title="Hill or varied-terrain walk">Hill walk</button>
+                        <button type="button" class="lp-toggle${a.is_full_gear_walk ? ' lp-toggle-on' : ''}" id="amod-gear" title="Carrying full Camino pack">Full gear</button>
+                    </div>
 
                     <div class="lp-field-label" style="margin-top:var(--spacing-md)">Notes <span class="lp-optional">(optional)</span></div>
                     <textarea id="amod-notes" class="lp-notes" rows="2">${a.notes || ''}</textarea>
@@ -125,10 +129,11 @@ const activityModal = (() => {
             tile.classList.add('lp-selected');
             selectedType = tile.dataset.type;
             document.getElementById('amod-numbers').style.display = (selectedType === 'pilates' || selectedType === 'sauna') ? 'none' : '';
+            document.getElementById('amod-walk-tags').style.display = (selectedType === 'walk' || selectedType === 'hike') ? '' : 'none';
         });
 
         // Toggle pills
-        ['amod-boots','amod-stretch','amod-conv'].forEach(id => {
+        ['amod-boots','amod-stretch','amod-conv','amod-hill','amod-gear'].forEach(id => {
             document.getElementById(id).addEventListener('click', function() {
                 this.classList.toggle('lp-toggle-on');
             });
@@ -141,6 +146,7 @@ const activityModal = (() => {
             btn.textContent = 'Saving...';
             try {
                 const isPil = selectedType === 'pilates' || selectedType === 'sauna';
+                const isWalk = selectedType === 'walk' || selectedType === 'hike';
                 const updates = {
                     activity_type:     selectedType,
                     activity_date:     document.getElementById('amod-date').value,
@@ -148,6 +154,8 @@ const activityModal = (() => {
                     wore_camino_boots: document.getElementById('amod-boots').classList.contains('lp-toggle-on'),
                     stretched_after:   document.getElementById('amod-stretch').classList.contains('lp-toggle-on'),
                     conversation_test: document.getElementById('amod-conv').classList.contains('lp-toggle-on'),
+                    is_hill_walk:      isWalk && document.getElementById('amod-hill').classList.contains('lp-toggle-on'),
+                    is_full_gear_walk: isWalk && document.getElementById('amod-gear').classList.contains('lp-toggle-on'),
                     notes:             document.getElementById('amod-notes').value || null,
                     distance_km:       isPil ? null : (parseFloat(document.getElementById('amod-distance').value) || null),
                     elevation_gain_m:  isPil ? null : (parseInt(document.getElementById('amod-elevation').value)  || null),
