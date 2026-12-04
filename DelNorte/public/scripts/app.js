@@ -3,7 +3,7 @@
  */
 
 // Map tab index → page name
-const TAB_PAGES = ['overview', 'training-plan', 'log-progress'];
+const TAB_PAGES = ['overview', 'team', 'log-progress'];
 
 document.addEventListener('DOMContentLoaded', async () => {
     let appInitialized = false;
@@ -124,6 +124,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Register all pages
             router.registerPage('overview',         renderOverviewPage);
             router.registerPage('log-progress',     renderLogProgressPage);
+            router.registerPage('team',             renderTeamPage);
             router.registerPage('training-plan',    renderTrainingPlanPage);
             router.registerPage('strength-stretch', renderStrengthStretchPage);
             router.registerPage('gear-audit',       renderGearAuditPage);

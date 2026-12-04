@@ -1,9 +1,87 @@
 /**
- * Training Plan Page — View B: Team (4)
- * Visual leaderboard
+ * Training Plan Page — 3-phase timeline
+ * Team page — leaderboard
  */
 
+/* ============================================================
+   Training Plan — 3-phase timeline
+   ============================================================ */
 async function renderTrainingPlanPage() {
+    const container = document.getElementById('page-container');
+    const now = new Date();
+
+    function phaseStatus(phase) {
+        if (now > phase.end)   return 'past';
+        if (now >= phase.start) return 'active';
+        return 'future';
+    }
+
+    function formatPhaseDate(d) {
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    const phaseCards = TRAINING_PHASES.map((phase, idx) => {
+        const status = phaseStatus(phase);
+        const statusLabel = status === 'active' ? 'Active now' : status === 'past' ? 'Complete' : 'Upcoming';
+        const statusClass = `tp-pill-${status}`;
+        const activeBorder = status === 'active' ? 'tp-timeline-card-active' : '';
+        const activeAccent = status === 'active'
+            ? 'border-left: 4px solid var(--color-primary);'
+            : status === 'past'
+            ? 'border-left: 4px solid var(--color-success);'
+            : '';
+
+        const goals = phase.weeklyStructure
+            .split('·')
+            .map(g => g.trim())
+            .filter(Boolean)
+            .map(g => `<li class="tp-goal-item"><span class="tp-goal-bullet">›</span>${g}</li>`)
+            .join('');
+
+        return `
+        <div class="tp-timeline-card ${activeBorder}" style="${activeAccent}">
+            <div class="tp-timeline-top">
+                <div class="tp-timeline-num">0${idx + 1}</div>
+                <div class="tp-timeline-info">
+                    <div class="tp-timeline-name">${phase.name}</div>
+                    <div class="tp-timeline-dates">${formatPhaseDate(phase.start)} — ${formatPhaseDate(phase.end)}</div>
+                </div>
+                <span class="tp-status-pill ${statusClass}">${statusLabel}</span>
+            </div>
+            <p class="tp-timeline-desc">${phase.description}</p>
+            <ul class="tp-goal-list">${goals}</ul>
+        </div>`;
+    }).join('');
+
+    container.innerHTML = `
+        <div class="page-hero">
+            <h1 class="page-hero-title">Training Plan</h1>
+            <p class="page-hero-sub">3-phase programme · Nov 2026 → May 2027</p>
+        </div>
+        <div class="tp-timeline">${phaseCards}</div>
+
+        <section class="ov-section" style="margin-top: var(--spacing-md)">
+            <h2 class="ov-section-title" style="color: var(--color-primary)">Training principles</h2>
+            <div class="tp-guidelines-grid">
+                ${[
+                    ['Progressive overload', 'Increase weekly distance by no more than 10% each week to avoid injury.'],
+                    ['Recovery days',        'At least one full rest day between long walks. Sleep and nutrition matter.'],
+                    ['Boot break-in',        'Every walking session in your Camino boots counts. Log them in Gear Audit.'],
+                    ['Conversation test',    'On long walks, maintain a pace where you can hold a full conversation.'],
+                ].map(([t, d]) => `
+                    <div class="tp-guideline">
+                        <div class="tp-guideline-title">${t}</div>
+                        <p class="tp-guideline-desc">${d}</p>
+                    </div>`).join('')}
+            </div>
+        </section>
+    `;
+}
+
+/* ============================================================
+   Team Page — leaderboard (Tab 1)
+   ============================================================ */
+async function renderTeamPage() {
     const container = document.getElementById('page-container');
 
     container.innerHTML = '<div class="ov-loading">Loading team data…</div>';
