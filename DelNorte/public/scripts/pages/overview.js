@@ -56,7 +56,7 @@ function _renderOverviewContent(container, travellers, activeTraveller, activiti
         ${_buildPhaseStepper()}
         ${_buildHeroCard(phasePct, overallPct, phaseResult, activities)}
         <div class="section-title">Phase 1 Goals</div>
-        ${_buildGoalsGrid(phaseResult, activities)}
+        ${_buildGoalsGrid(phaseResult)}
         ${_buildCrossTraining(phaseResult, activeTraveller)}
     `;
 
@@ -113,10 +113,10 @@ function _buildHeroCard(phasePct, overallPct, phaseResult, activities) {
     const cx = 68;
     const cy = 68;
 
-    // Walks > 5km count
-    const longWalks = (activities || []).filter(a =>
-        (a.activity_type === 'walk' || a.activity_type === 'hike') && parseFloat(a.distance_km || 0) >= 5
-    ).length;
+    // Walks > 5km count from the selected traveller's goal 1b
+    const goals = (phaseResult && phaseResult.goals) || [];
+    const goal1b = goals.find(g => g.goalId === '1b') || null;
+    const longWalks = goal1b ? (goal1b.completed || 0) : 0;
 
     // Active goals count (pct > 0 but < 100, excluding 1b)
     let activeGoals = 0;
@@ -176,23 +176,20 @@ function _buildHeroCard(phasePct, overallPct, phaseResult, activities) {
     </div>`;
 }
 
-/* ---- Goals 2×2 grid ---- */
-function _buildGoalsGrid(phaseResult, activities) {
+/* ---- Goals grid (3 cards: 1a, 1c, 1d) ---- */
+function _buildGoalsGrid(phaseResult) {
     const goals = (phaseResult && phaseResult.goals) || [];
 
-    // Find goals by goalId or fall back to index
     function getGoal(id, idx) {
         return goals.find(g => g.goalId === id) || goals[idx] || null;
     }
 
     const g1a = getGoal('1a', 0);
-    const g1b = getGoal('1b', 1);
     const g1c = getGoal('1c', 2);
     const g1d = getGoal('1d', 3);
 
-    return `<div class="goals-grid">
+    return `<div class="goals-grid goals-grid-3">
         ${_buildGoal1a(g1a)}
-        ${_buildGoal1b(g1b, activities)}
         ${_buildGoal1c(g1c)}
         ${_buildGoal1d(g1d)}
     </div>`;
@@ -221,47 +218,6 @@ function _buildGoal1a(goal) {
     </div>`;
 }
 
-function _buildGoal1b(goal, activities) {
-    // Sparkline from walks ≥5 km
-    const walks5k = (activities || [])
-        .filter(a => (a.activity_type === 'walk' || a.activity_type === 'hike') && parseFloat(a.distance_km || 0) >= 5)
-        .sort((a, b) => new Date(a.activity_date) - new Date(b.activity_date));
-    const last7 = walks5k.slice(-7);
-    const count = walks5k.length;
-
-    const sparkSvg = _buildSparkline(last7.map(a => parseFloat(a.distance_km || 0)));
-
-    return `
-    <div class="goal-card">
-        <div class="goal-card-top">
-            <span class="goal-card-title">Walks &gt;5 km</span>
-            <span class="goal-info-badge">INFO</span>
-        </div>
-        <div>
-            <div class="sparkline-count">${count}</div>
-            ${sparkSvg}
-        </div>
-        <div class="goal-card-footer">Bonus base endurance</div>
-    </div>`;
-}
-
-function _buildSparkline(values) {
-    if (!values.length) return '<svg class="sparkline-svg"></svg>';
-    const w = 100;
-    const h = 36;
-    const max = Math.max(...values, 10);
-    const barW = Math.floor((w - (values.length - 1) * 2) / values.length);
-    const bars = values.map((v, i) => {
-        const bh = Math.max(3, Math.round((v / max) * (h - 10)));
-        const x = i * (barW + 2);
-        const y = h - bh;
-        return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="2" fill="#2A9D8F" opacity="0.85"/>`;
-    }).join('');
-    // 5km threshold line
-    const threshY = h - Math.round((5 / max) * (h - 10));
-    const threshLine = `<line x1="0" y1="${threshY}" x2="${w}" y2="${threshY}" stroke="#E09F3E" stroke-width="1" stroke-dasharray="3,2"/>`;
-    return `<svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${bars}${threshLine}</svg>`;
-}
 
 function _buildGoal1c(goal) {
     if (!goal) return '<div class="goal-card"><div class="goal-card-top"><span class="goal-card-title">Long ≥10 km</span></div></div>';
@@ -300,6 +256,12 @@ function _buildGoal1d(goal) {
 /* ---- Cross-training strip ---- */
 function _buildCrossTraining(phaseResult, traveller) {
     const summary = (phaseResult && phaseResult.kudosSummary) || traveller.kudosSummary || {};
+
+    // Walks >5km count from the selected traveller's goal 1b completed count
+    const goals = (phaseResult && phaseResult.goals) || [];
+    const goal1b = goals.find(g => g.goalId === '1b') || null;
+    const walks5kmCount = goal1b ? (goal1b.completed || 0) : 0;
+
     const KUDOS = [
         { key: 'pilates', emoji: '🧘', label: 'Pilates' },
         { key: 'cycle',   emoji: '🚴', label: 'Cycle'   },
@@ -307,16 +269,19 @@ function _buildCrossTraining(phaseResult, traveller) {
         { key: 'swim',    emoji: '🏊', label: 'Swim'    },
         { key: 'dance',   emoji: '💃', label: 'Dance'   },
     ];
-    const badges = KUDOS.filter(k => (summary[k.key] || 0) > 0).map(k =>
+    const kudoBadges = KUDOS.filter(k => (summary[k.key] || 0) > 0).map(k =>
         `<span class="kudo-badge">${k.emoji} ${summary[k.key]} ${k.label}</span>`
     ).join('');
 
-    if (!badges) return '';
+    const walksBadge = `<span class="kudo-badge">🥾 ${walks5kmCount} walks &gt;5km</span>`;
+
+    if (!kudoBadges && walks5kmCount === 0) return '';
 
     return `
     <div class="cross-training-card">
         <span class="cross-training-label">Supporting activities</span>
-        ${badges}
+        ${walksBadge}
+        ${kudoBadges}
     </div>`;
 }
 
