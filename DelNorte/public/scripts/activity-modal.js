@@ -52,6 +52,16 @@ const activityModal = (() => {
                 </div>
 
                 <div class="amod-body">
+                    <!-- Inline error banner -->
+                    <div id="amod-error-banner" class="log-error-banner" hidden>
+                        <span class="log-error-icon">⚠️</span>
+                        <div class="log-error-body">
+                            <div class="log-error-title" id="amod-error-title"></div>
+                            <div class="log-error-detail" id="amod-error-detail"></div>
+                        </div>
+                        <button class="log-error-dismiss" id="amod-error-dismiss" aria-label="Dismiss error">✕</button>
+                    </div>
+
                     <div class="lp-field-label">Activity type</div>
                     <div class="lp-type-grid amod-type-grid" id="amod-type-grid">${typeTiles}</div>
 
@@ -115,10 +125,42 @@ const activityModal = (() => {
         document.body.appendChild(backdrop);
         document.body.style.overflow = 'hidden';
 
+        // Error banner helpers
+        function showModalError(title, detail) {
+            const banner = document.getElementById('amod-error-banner');
+            if (!banner) return;
+            document.getElementById('amod-error-title').textContent  = title;
+            document.getElementById('amod-error-detail').textContent = detail;
+            banner.removeAttribute('hidden');
+        }
+
+        function hideModalError() {
+            const banner = document.getElementById('amod-error-banner');
+            if (banner) banner.setAttribute('hidden', '');
+        }
+
+        function _mapModalError(err) {
+            const msg = (err && err.message) ? err.message.toLowerCase() : '';
+            if (msg.includes('unauthorized') || msg.includes('401')) {
+                return { title: 'Session expired', detail: 'Refresh the page and select your name again.' };
+            }
+            if (msg.includes('500') || msg.includes('network') || msg.includes('failed to fetch')) {
+                return { title: 'Couldn\'t reach the server', detail: 'Check your connection and try again.' };
+            }
+            if (msg.includes('400') || msg.includes('validation')) {
+                return { title: 'Something doesn\'t look right', detail: 'Check your distance and duration and try again.' };
+            }
+            if (msg.includes('not found') || msg.includes('404')) {
+                return { title: 'Activity not found', detail: 'This activity may have already been deleted.' };
+            }
+            return { title: 'Could not complete action', detail: err.message || 'An unexpected error occurred. Please try again.' };
+        }
+
         // Close on backdrop click
         backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
         document.getElementById('amod-cancel').addEventListener('click', close);
         backdrop.querySelector('.amod-close').addEventListener('click', close);
+        document.getElementById('amod-error-dismiss').addEventListener('click', hideModalError);
 
         // Type tile selection + show/hide distance fields
         let selectedType = a.activity_type;
@@ -167,7 +209,8 @@ const activityModal = (() => {
                 console.error('Update error:', err);
                 btn.disabled = false;
                 btn.textContent = 'Save changes';
-                alert('Could not save. Please try again.');
+                const mapped = _mapModalError(err);
+                showModalError(mapped.title, mapped.detail);
             }
         });
 
@@ -185,7 +228,8 @@ const activityModal = (() => {
                 console.error('Delete error:', err);
                 btn.disabled = false;
                 btn.textContent = 'Delete';
-                alert('Could not delete. Please try again.');
+                const mapped = _mapModalError(err);
+                showModalError(mapped.title, mapped.detail);
             }
         });
     }

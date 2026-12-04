@@ -157,6 +157,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         const closeBtn  = document.getElementById('sheet-close-btn');
         const saveBtn   = document.getElementById('sheet-save-btn');
 
+        // Error banner helpers
+        const errorBanner  = document.getElementById('sheet-error-banner');
+        const errorTitle   = document.getElementById('sheet-error-title');
+        const errorDetail  = document.getElementById('sheet-error-detail');
+        const errorDismiss = document.getElementById('sheet-error-dismiss');
+
+        function showSheetError(title, detail) {
+            if (!errorBanner) return;
+            errorTitle.textContent  = title;
+            errorDetail.textContent = detail;
+            errorBanner.removeAttribute('hidden');
+            errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideSheetError() {
+            if (errorBanner) errorBanner.setAttribute('hidden', '');
+        }
+
+        if (errorDismiss) errorDismiss.onclick = hideSheetError;
+
         // Set today's date
         const dateInput = document.getElementById('sheet-date');
         if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
@@ -171,6 +191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             sheet.classList.remove('sheet-open');
             backdrop.classList.remove('sheet-open');
             document.body.style.overflow = '';
+            hideSheetError();
         }
 
         // Use .onclick assignment to prevent double-binding on any re-entry
@@ -191,6 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 typeChips.querySelectorAll('.sheet-chip').forEach(c => c.classList.remove('sheet-chip-active'));
                 chip.classList.add('sheet-chip-active');
                 selectedType = chip.dataset.type;
+                hideSheetError();
             };
         }
 
@@ -204,26 +226,122 @@ document.addEventListener('DOMContentLoaded', async () => {
             };
         }
 
+        // Map an API or network error to { title, detail }
+        function _mapError(err) {
+            const msg = (err && err.message) ? err.message.toLowerCase() : '';
+            if (msg.includes('unauthorized') || msg.includes('401')) {
+                return {
+                    title:  'Session expired',
+                    detail: 'Refresh the page and select your name again.',
+                };
+            }
+            if (msg.includes('500') || msg.includes('network') || msg.includes('failed to fetch')) {
+                return {
+                    title:  'Couldn\'t reach the server',
+                    detail: 'Check your connection and try again.',
+                };
+            }
+            if (msg.includes('400') || msg.includes('validation')) {
+                return {
+                    title:  'Something doesn\'t look right',
+                    detail: 'Check your distance and duration and try again.',
+                };
+            }
+            return {
+                title:  'Could not save activity',
+                detail: err.message || 'An unexpected error occurred. Please try again.',
+            };
+        }
+
         // Save
         if (saveBtn) {
             saveBtn.onclick = async function() {
+                hideSheetError();
+
+                const user = auth.getCurrentUser();
+                if (!user) {
+                    showSheetError(
+                        'No pilgrim selected',
+                        'Tap a name at the top of the login screen to select who is logging.'
+                    );
+                    return;
+                }
+
+                const dateEl = document.getElementById('sheet-date');
+                const distEl = document.getElementById('sheet-distance');
+                const durEl  = document.getElementById('sheet-duration');
+
+                // Validate activity type
+                if (!selectedType) {
+                    showSheetError(
+                        'Activity type required',
+                        'Please select an activity type (Walk, Pilates, Cycle etc.) before saving.'
+                    );
+                    return;
+                }
+
+                const isWalk    = selectedType === 'walk';
+                const isBowling = selectedType === 'bowling';
+                const hasDistance = isWalk || selectedType === 'cycle' || selectedType === 'swim' || isBowling;
+
+                // Validate distance for walks
+                if (isWalk) {
+                    const distVal = distEl ? distEl.value.trim() : '';
+                    if (!distVal) {
+                        showSheetError(
+                            'Distance required for walks',
+                            'Walks need a distance. Enter how far you walked in km.'
+                        );
+                        distEl && distEl.focus();
+                        return;
+                    }
+                    const distNum = parseFloat(distVal);
+                    if (isNaN(distNum) || distNum < 0.1 || distNum > 99) {
+                        showSheetError(
+                            'Distance looks off',
+                            'Enter a number between 0.1 and 99 km.'
+                        );
+                        distEl && distEl.focus();
+                        return;
+                    }
+                }
+
+                // Validate distance for other distance-based activities
+                if (hasDistance && !isWalk && distEl && distEl.value.trim()) {
+                    const distNum = parseFloat(distEl.value.trim());
+                    if (isNaN(distNum) || distNum < 0.1 || distNum > 99) {
+                        showSheetError(
+                            'Distance looks off',
+                            'Enter a number between 0.1 and 99 km.'
+                        );
+                        distEl && distEl.focus();
+                        return;
+                    }
+                }
+
+                // Validate duration if entered
+                if (durEl && durEl.value.trim()) {
+                    const durNum = parseInt(durEl.value.trim(), 10);
+                    if (isNaN(durNum) || durNum < 1 || durNum > 600) {
+                        showSheetError(
+                            'Duration looks off',
+                            'Enter a number between 1 and 600 minutes.'
+                        );
+                        durEl && durEl.focus();
+                        return;
+                    }
+                }
+
                 saveBtn.disabled = true;
                 saveBtn.textContent = 'Saving…';
                 try {
-                    const dateEl     = document.getElementById('sheet-date');
-                    const distEl     = document.getElementById('sheet-distance');
-                    const durEl      = document.getElementById('sheet-duration');
-
-                    const hasDistance = selectedType === 'walk' || selectedType === 'cycle' || selectedType === 'swim' || selectedType === 'bowling';
-
                     const tagActive = tag => {
                         const btn = tagChips && tagChips.querySelector(`[data-tag="${tag}"]`);
                         return btn ? btn.classList.contains('sheet-tag-active') : false;
                     };
 
                     // Lawn Bowls maps to activity_type 'hike' with a 'Lawn Bowls' note tag
-                    const isBowling   = selectedType === 'bowling';
-                    const dbType      = isBowling ? 'hike' : selectedType;
+                    const dbType = isBowling ? 'hike' : selectedType;
 
                     const activity = {
                         activity_type:     dbType,
@@ -261,7 +379,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 } catch (err) {
                     console.error('Sheet save error:', err);
-                    alert('Could not save activity. Please try again.');
+                    const mapped = _mapError(err);
+                    showSheetError(mapped.title, mapped.detail);
                 } finally {
                     saveBtn.disabled = false;
                     saveBtn.textContent = 'Save & Update Gauges';
