@@ -63,7 +63,7 @@ function _buildActivityCard(a) {
     const isBowling = a.activity_type === 'hike' && a.notes && a.notes.includes('Lawn Bowls');
     const isWalk = (a.activity_type === 'walk' || a.activity_type === 'hike') && !isBowling;
     const iconClass = isWalk ? 'walk' : (isBowling ? 'bowling' : 'supporting');
-    const emoji = isBowling ? '🎳' : _activityEmoji(a.activity_type);
+    const emoji = isBowling ? '🟢' : _activityEmoji(a.activity_type);
 
     const displayType = isBowling ? 'Lawn Bowls' : capitalize(a.activity_type);
 
