@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Overview Page
  */
 
@@ -88,7 +88,7 @@ function renderPhaseTabs(phaseProgress, currentSelectedPhaseId) {
 }
 
 /* -------------------------------------------------------
-   Section A — Current Phase Hero
+   Section A â€” Current Phase Hero
 ------------------------------------------------------- */
 function renderPhaseHero(phaseProgress, currentSelectedPhaseId) {
     const el = document.getElementById('ov-section-a');
@@ -109,13 +109,7 @@ function renderPhaseHero(phaseProgress, currentSelectedPhaseId) {
     let totalPct = 0;
     let count = 0;
     travellers.forEach(t => {
-        // Look in phaseProgress (current phase) or programmeProgress.phases (all phases)
-        let phaseResult = null;
-        if (t.phaseProgress && t.phaseProgress.phaseId === currentSelectedPhaseId) {
-            phaseResult = t.phaseProgress;
-        } else if (t.programmeProgress && t.programmeProgress.phases) {
-            phaseResult = t.programmeProgress.phases.find(ph => ph.phaseId === currentSelectedPhaseId) || null;
-        }
+        const phaseResult = (t.phases || []).find(ph => ph.phaseId === currentSelectedPhaseId) || null;
         if (phaseResult) {
             totalPct += (phaseResult.achieved || 0);
             count++;
@@ -127,12 +121,7 @@ function renderPhaseHero(phaseProgress, currentSelectedPhaseId) {
     let goalsOnTrack = 0;
     let goalsTotal = 0;
     travellers.forEach(t => {
-        let phaseResult = null;
-        if (t.phaseProgress && t.phaseProgress.phaseId === currentSelectedPhaseId) {
-            phaseResult = t.phaseProgress;
-        } else if (t.programmeProgress && t.programmeProgress.phases) {
-            phaseResult = t.programmeProgress.phases.find(ph => ph.phaseId === currentSelectedPhaseId) || null;
-        }
+        const phaseResult = (t.phases || []).find(ph => ph.phaseId === currentSelectedPhaseId) || null;
         if (phaseResult && phaseResult.goals) {
             phaseResult.goals.forEach(g => {
                 goalsTotal++;
@@ -183,18 +172,18 @@ function renderPhaseHero(phaseProgress, currentSelectedPhaseId) {
     // Render Section B immediately after Section A updates
     renderPhaseGoals(phaseProgress, currentSelectedPhaseId);
 
-    // Render Section C — Traveller Cards
+    // Render Section C â€” Traveller Cards
     renderTravellerCards(phaseProgress, currentSelectedPhaseId);
 
-    // Render Section D — Group Comparison
+    // Render Section D â€” Group Comparison
     renderGroupComparison(phaseProgress, currentSelectedPhaseId);
 
-    // Render Section E — Kudos Section (current user)
+    // Render Section E â€” Kudos Section (current user)
     renderKudosSection(phaseProgress, currentSelectedPhaseId);
 }
 
 /* -------------------------------------------------------
-   Section B — Phase Goals Table
+   Section B â€” Phase Goals Table
 ------------------------------------------------------- */
 function renderPhaseGoals(phaseProgress, currentSelectedPhaseId) {
     const el = document.getElementById('ov-section-b');
@@ -207,17 +196,12 @@ function renderPhaseGoals(phaseProgress, currentSelectedPhaseId) {
     const travellers = (phaseProgress && phaseProgress.travellers) || [];
 
     // Collect goals from each traveller for the selected phase
-    // Build a map: goalIndex (and label as fallback key) → { label, totalCompleted, totalTarget, pcts[] }
+    // Build a map: goalIndex (and label as fallback key) â†’ { label, totalCompleted, totalTarget, pcts[] }
     const goalMap = new Map();
 
     travellers.forEach(t => {
         // Find the PhaseResult for the selected phase
-        let phaseResult = null;
-        if (t.phaseProgress && t.phaseProgress.phaseId === currentSelectedPhaseId) {
-            phaseResult = t.phaseProgress;
-        } else if (t.programmeProgress && t.programmeProgress.phases) {
-            phaseResult = t.programmeProgress.phases.find(ph => ph.phaseId === currentSelectedPhaseId) || null;
-        }
+        const phaseResult = (t.phases || []).find(ph => ph.phaseId === currentSelectedPhaseId) || null;
         if (!phaseResult || !phaseResult.goals) return;
 
         phaseResult.goals.forEach((goal, idx) => {
@@ -262,7 +246,7 @@ function renderPhaseGoals(phaseProgress, currentSelectedPhaseId) {
 
         const barWidth = Math.min(avgPct, 100);
 
-        // Row class: complete (≥100%) or outstanding (behind, <50%)
+        // Row class: complete (â‰¥100%) or outstanding (behind, <50%)
         let rowClass = '';
         if (avgPct >= 100) {
             rowClass = 'ph-goal--complete';
@@ -285,7 +269,7 @@ function renderPhaseGoals(phaseProgress, currentSelectedPhaseId) {
             return;
         }
 
-        // Check if data is essentially empty (all zeroes → future/no-data phase)
+        // Check if data is essentially empty (all zeroes â†’ future/no-data phase)
         const hasData = pcts.some(p => p > 0) || totalCompleted > 0;
 
         if (!hasData && totalTarget > 0) {
@@ -335,7 +319,7 @@ function renderPhaseGoals(phaseProgress, currentSelectedPhaseId) {
 }
 
 /* -------------------------------------------------------
-   Section C — Traveller Cards
+   Section C â€” Traveller Cards
 ------------------------------------------------------- */
 function renderTravellerCards(phaseProgress, currentSelectedPhaseId) {
     const el = document.getElementById('ov-section-c');
@@ -362,12 +346,7 @@ function renderTravellerCards(phaseProgress, currentSelectedPhaseId) {
      * programmeProgress.phases for other phases.
      */
     function getPhaseResult(traveller, phaseId) {
-        if (traveller.phaseProgress && traveller.phaseProgress.phaseId === phaseId) {
-            return traveller.phaseProgress;
-        }
-        if (traveller.programmeProgress && traveller.programmeProgress.phases) {
-            return traveller.programmeProgress.phases.find(ph => ph.phaseId === phaseId) || null;
-        }
+        return (traveller.phases || []).find(ph => ph.phaseId === phaseId) || null;
         return null;
     }
 
@@ -396,9 +375,7 @@ function renderTravellerCards(phaseProgress, currentSelectedPhaseId) {
     let cards = '';
     travellers.forEach(traveller => {
         const phaseResult   = getPhaseResult(traveller, currentSelectedPhaseId);
-        const overallPct    = traveller.programmeProgress
-            ? Math.round(traveller.programmeProgress.achieved || 0)
-            : 0;
+        const overallPct    = Math.round(traveller.overallPct || 0);
 
         const isMe = traveller.id === currentUserId;
         const meClass = isMe ? ' ph-traveller-card--me' : '';
@@ -412,8 +389,8 @@ function renderTravellerCards(phaseProgress, currentSelectedPhaseId) {
             const goalItems = phaseResult.goals.map(goal => {
                 const doneClass = (goal.pct || 0) >= 100 ? ' ph-tc-goal--done' : '';
                 const label   = goal.label || goal.goalId || '';
-                const actual  = goal.completed != null ? goal.completed : '—';
-                const target  = goal.target != null ? goal.target : '—';
+                const actual  = goal.completed != null ? goal.completed : 'â€”';
+                const target  = goal.target != null ? goal.target : 'â€”';
                 // The unit isn't part of the API shape; omit if absent
                 const unit    = goal.unit ? ` ${goal.unit}` : '';
                 return `<li class="ph-tc-goal${doneClass}">
@@ -465,7 +442,7 @@ function renderTravellerCards(phaseProgress, currentSelectedPhaseId) {
 }
 
 /* -------------------------------------------------------
-   Section D — Group Comparison
+   Section D â€” Group Comparison
 ------------------------------------------------------- */
 function renderGroupComparison(phaseProgress, currentSelectedPhaseId) {
     const el = document.getElementById('ov-section-d');
@@ -488,12 +465,7 @@ function renderGroupComparison(phaseProgress, currentSelectedPhaseId) {
      * Checks phaseProgress (current phase) first, then programmeProgress.phases.
      */
     function getPhaseResult(traveller, phaseId) {
-        if (traveller.phaseProgress && traveller.phaseProgress.phaseId === phaseId) {
-            return traveller.phaseProgress;
-        }
-        if (traveller.programmeProgress && traveller.programmeProgress.phases) {
-            return traveller.programmeProgress.phases.find(ph => ph.phaseId === phaseId) || null;
-        }
+        return (traveller.phases || []).find(ph => ph.phaseId === phaseId) || null;
         return null;
     }
 
@@ -501,9 +473,7 @@ function renderGroupComparison(phaseProgress, currentSelectedPhaseId) {
     const rows = travellers.map(traveller => {
         const phaseResult  = getPhaseResult(traveller, currentSelectedPhaseId);
         const phasePct     = phaseResult ? Math.round(phaseResult.achieved || 0) : 0;
-        const overallPct   = traveller.programmeProgress
-            ? Math.round(traveller.programmeProgress.achieved || 0)
-            : 0;
+        const overallPct   = Math.round(traveller.overallPct || 0);
 
         // Outstanding goals: goals where pct < 100 (excluding informational goal 1b)
         const outstandingGoals = [];
@@ -532,7 +502,7 @@ function renderGroupComparison(phaseProgress, currentSelectedPhaseId) {
             rowClass = 'ph-row--needs-attention';
         }
 
-        // Mini bar width clamped to 0–100
+        // Mini bar width clamped to 0â€“100
         const barWidth = Math.min(Math.max(phasePct, 0), 100);
 
         // Outstanding goals text: max 2 shown + "and N more" overflow
@@ -541,7 +511,7 @@ function renderGroupComparison(phaseProgress, currentSelectedPhaseId) {
             if (phasePct === 0) {
                 outstandingHtml = '<span class="ph-outstanding-none">No activities yet</span>';
             } else {
-                outstandingHtml = '<span class="ph-outstanding-none">All goals met ✓</span>';
+                outstandingHtml = '<span class="ph-outstanding-none">All goals met âœ“</span>';
             }
         } else {
             const shown    = outstandingGoals.slice(0, 2);
@@ -590,7 +560,7 @@ function renderGroupComparison(phaseProgress, currentSelectedPhaseId) {
 }
 
 /* -------------------------------------------------------
-   Section E — Kudos Section (current logged-in user)
+   Section E â€” Kudos Section (current logged-in user)
 ------------------------------------------------------- */
 function renderKudosSection(phaseProgress, currentSelectedPhaseId) {
     const el = document.getElementById('ov-section-e');
@@ -614,25 +584,16 @@ function renderKudosSection(phaseProgress, currentSelectedPhaseId) {
 
     // Find kudosSummary for the selected phase first, then fall back to traveller-level
     let kudosSummary = null;
-    if (me.phaseProgress && me.phaseProgress.phaseId === currentSelectedPhaseId && me.phaseProgress.kudosSummary) {
-        kudosSummary = me.phaseProgress.kudosSummary;
-    } else if (me.programmeProgress && me.programmeProgress.phases) {
-        const phaseResult = me.programmeProgress.phases.find(ph => ph.phaseId === currentSelectedPhaseId);
-        if (phaseResult && phaseResult.kudosSummary) {
-            kudosSummary = phaseResult.kudosSummary;
-        }
-    }
-    if (!kudosSummary) {
-        kudosSummary = me.kudosSummary || null;
-    }
+    const mePhaseResult = (me.phases || []).find(ph => ph.phaseId === currentSelectedPhaseId);
+    kudosSummary = (mePhaseResult && mePhaseResult.kudosSummary) || me.kudos || null;
 
     const KUDOS_MAP = [
-        { key: 'pilates', emoji: '🧘', label: 'Pilates' },
-        { key: 'cycle',   emoji: '🚴', label: 'Cycling' },
-        { key: 'swim',    emoji: '🏊', label: 'Swimming' },
-        { key: 'dance',   emoji: '💃', label: 'Dance' },
-        { key: 'sauna',   emoji: '🧖', label: 'Sauna' },
-        { key: 'other',   emoji: '⚡', label: 'Other' },
+        { key: 'pilates', emoji: 'ðŸ§˜', label: 'Pilates' },
+        { key: 'cycle',   emoji: 'ðŸš´', label: 'Cycling' },
+        { key: 'swim',    emoji: 'ðŸŠ', label: 'Swimming' },
+        { key: 'dance',   emoji: 'ðŸ’ƒ', label: 'Dance' },
+        { key: 'sauna',   emoji: 'ðŸ§–', label: 'Sauna' },
+        { key: 'other',   emoji: 'âš¡', label: 'Other' },
     ];
 
     let tilesHtml = '';
@@ -652,7 +613,7 @@ function renderKudosSection(phaseProgress, currentSelectedPhaseId) {
 
     const gridHtml = tilesHtml
         ? `<div class="ph-kudos-grid">${tilesHtml}</div>`
-        : `<p class="ov-empty-state">No supporting activities recorded yet — keep it up!</p>`;
+        : `<p class="ov-empty-state">No supporting activities recorded yet â€” keep it up!</p>`;
 
     el.innerHTML = `
         <section class="ov-section">
@@ -767,9 +728,9 @@ function renderWeekTable(dashboard) {
 
 /* -------------------------------------------------------
    My activities detail table  (shared helper)
-   containerId  — DOM id to render into
-   activities   — array
-   onRefresh    — async fn() to reload the list after edit/delete
+   containerId  â€” DOM id to render into
+   activities   â€” array
+   onRefresh    â€” async fn() to reload the list after edit/delete
 ------------------------------------------------------- */
 function renderActivityTable(containerId, activities, onRefresh) {
     const el = document.getElementById(containerId);
