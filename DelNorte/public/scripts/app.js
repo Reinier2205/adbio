@@ -131,6 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             _wireTabSwitcher();
             _wireFABAndSheet();
+            _wireHamburgerMenu();
         }
 
         // Navigate to default tab
@@ -171,36 +172,40 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.body.style.overflow = '';
         }
 
-        if (fab)      fab.addEventListener('click', openSheet);
-        if (closeBtn) closeBtn.addEventListener('click', closeSheet);
-        if (backdrop) backdrop.addEventListener('click', closeSheet);
+        // Use .onclick assignment to prevent double-binding on any re-entry
+        if (fab)      fab.onclick      = openSheet;
+        if (closeBtn) closeBtn.onclick = closeSheet;
+        if (backdrop) backdrop.onclick = function(e) {
+            // Only close if the click is directly on the backdrop, not on the sheet
+            if (e.target === backdrop) closeSheet();
+        };
 
         // Activity type chips — single-select
         let selectedType = 'walk';
         const typeChips = document.getElementById('sheet-type-chips');
         if (typeChips) {
-            typeChips.addEventListener('click', e => {
+            typeChips.onclick = function(e) {
                 const chip = e.target.closest('.sheet-chip');
                 if (!chip) return;
                 typeChips.querySelectorAll('.sheet-chip').forEach(c => c.classList.remove('sheet-chip-active'));
                 chip.classList.add('sheet-chip-active');
                 selectedType = chip.dataset.type;
-            });
+            };
         }
 
         // Tag chips — multi-select
         const tagChips = document.getElementById('sheet-tag-chips');
         if (tagChips) {
-            tagChips.addEventListener('click', e => {
+            tagChips.onclick = function(e) {
                 const chip = e.target.closest('.sheet-tag-chip');
                 if (!chip) return;
                 chip.classList.toggle('sheet-tag-active');
-            });
+            };
         }
 
         // Save
         if (saveBtn) {
-            saveBtn.addEventListener('click', async () => {
+            saveBtn.onclick = async function() {
                 saveBtn.disabled = true;
                 saveBtn.textContent = 'Saving…';
                 try {
@@ -256,12 +261,59 @@ document.addEventListener('DOMContentLoaded', async () => {
                     saveBtn.disabled = false;
                     saveBtn.textContent = 'Save & Update Gauges';
                 }
-            });
+            };
         }
     }
 
+    /* ---- Hamburger / Nav Drawer ---- */
+    function _wireHamburgerMenu() {
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const drawer       = document.getElementById('nav-drawer');
+        const drawerBack   = document.getElementById('nav-drawer-backdrop');
+        const closeBtn     = document.getElementById('nav-drawer-close');
+
+        if (!hamburgerBtn || !drawer) return;
+
+        function openDrawer() {
+            drawer.classList.add('nav-open');
+            drawerBack.classList.add('nav-open');
+            hamburgerBtn.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove('nav-open');
+            drawerBack.classList.remove('nav-open');
+            hamburgerBtn.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        hamburgerBtn.onclick = openDrawer;
+        if (closeBtn)   closeBtn.onclick   = closeDrawer;
+        if (drawerBack) drawerBack.onclick  = closeDrawer;
+
+        // Wire nav items
+        drawer.querySelectorAll('.nav-drawer-item').forEach(item => {
+            item.onclick = function() {
+                const page   = item.dataset.navPage;
+                const tabIdx = item.dataset.navTab !== undefined ? parseInt(item.dataset.navTab, 10) : -1;
+
+                // Update active state
+                drawer.querySelectorAll('.nav-drawer-item').forEach(i => i.classList.remove('nav-item-active'));
+                item.classList.add('nav-item-active');
+
+                if (tabIdx >= 0) {
+                    navigateToTab(tabIdx);
+                } else {
+                    router.navigate(page);
+                }
+                closeDrawer();
+            };
+        });
+    }
+
     /* Exposed for training-plan.js team-card taps */
-    window.navigateToTab = function(tabIndex) {
+    function navigateToTab(tabIndex) {
         activeTabIndex = tabIndex;
         // Update tab UI
         document.querySelectorAll('.tab-pill').forEach(btn => {
@@ -269,7 +321,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         const pageName = TAB_PAGES[tabIndex];
         if (pageName) router.navigate(pageName);
-    };
+    }
+    window.navigateToTab = navigateToTab;
 });
 
 /* ============================================================
