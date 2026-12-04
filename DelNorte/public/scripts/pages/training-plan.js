@@ -16,7 +16,7 @@ const PHASE_DETAIL = {
         supportingActivities: [
             '2× Pilates per week — flexibility + core for trail posture',
             '1× Strength/mobility session per week',
-            'Any cardio cross-training welcome: Cycle, Swim, Dance, Bowling, Sauna',
+            'Any cardio cross-training welcome: Cycle, Swim, Dance, Lawn Bowls, Sauna',
         ],
     },
     expansion: {
@@ -123,6 +123,59 @@ async function renderTrainingPlanPage() {
                         <div class="tp-guideline-title">${t}</div>
                         <p class="tp-guideline-desc">${d}</p>
                     </div>`).join('')}
+            </div>
+        </section>
+
+        <section class="tp-progress-info-card">
+            <div class="tp-progress-info-header">
+                <span class="tp-progress-info-icon">ℹ️</span>
+                <span class="tp-progress-info-title">How Progress is Calculated</span>
+            </div>
+
+            <div class="tp-progress-info-block">
+                <div class="tp-progress-info-label">🎯 Phase %</div>
+                <p class="tp-progress-info-text">Each phase tracks a set of walking goals. Progress is the number of goal occurrences you have completed divided by the total planned for that phase.</p>
+                <div class="tp-progress-info-formula-box">
+                    <div class="tp-progress-formula-row">
+                        <span class="tp-formula-phase">Phase 1 — Foundation</span>
+                        <span class="tp-formula-detail">3 goal types · 23 target units</span>
+                    </div>
+                    <ul class="tp-formula-list">
+                        <li>Weekly ≥ 12 km — 1 point per qualifying week (target: 9 weeks)</li>
+                        <li>2+ walks per week — 1 point per qualifying week (target: 9 weeks)</li>
+                        <li>Long walk ≥ 10 km — 1 point per bi-weekly period (target: 5 periods)</li>
+                    </ul>
+                    <div class="tp-progress-formula-row" style="margin-top: 8px;">
+                        <span class="tp-formula-phase">Phase 2 — Expansion</span>
+                        <span class="tp-formula-detail">4 goal types · ~42 target units</span>
+                    </div>
+                    <ul class="tp-formula-list">
+                        <li>Weekly ≥ 20 km — 1 point per qualifying week</li>
+                        <li>10 km+ walk each week — 1 point per qualifying week</li>
+                        <li>Hill walk each week — 1 point per qualifying week</li>
+                        <li>Full-gear walk each month — 1 point per qualifying month</li>
+                    </ul>
+                    <div class="tp-progress-formula-row" style="margin-top: 8px;">
+                        <span class="tp-formula-phase">Phase 3 — Trek Readiness</span>
+                        <span class="tp-formula-detail">3 goal types · variable targets</span>
+                    </div>
+                    <ul class="tp-formula-list">
+                        <li>Consecutive-day pair every 2nd week — 1 point per bi-weekly period</li>
+                        <li>Each consecutive day > 10 km — 1 point per day in a session</li>
+                        <li>Full-gear days in consecutive sessions — 1 point per qualifying day</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="tp-progress-info-divider"></div>
+
+            <div class="tp-progress-info-block">
+                <div class="tp-progress-info-label">🌍 Overall Camino % (gold ring)</div>
+                <p class="tp-progress-info-text">The overall percentage combines all three phases proportionally — your completed goal units divided by all planned goal units across the full programme.</p>
+                <div class="tp-progress-info-formula-box tp-formula-overall">
+                    Overall % = (all completed goal units) ÷ (all planned goal units) × 100
+                </div>
+                <p class="tp-progress-info-subtext">Phases with more goals contribute more to the overall score. Phase 2 has the most goal units (~42) and therefore the highest weight.</p>
             </div>
         </section>
     `;
