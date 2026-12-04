@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         return btn ? btn.classList.contains('sheet-tag-active') : false;
                     };
 
-                    // Bowling maps to activity_type 'hike' with a 'Bowling' note tag
+                    // Lawn Bowls maps to activity_type 'hike' with a 'Lawn Bowls' note tag
                     const isBowling   = selectedType === 'bowling';
                     const dbType      = isBowling ? 'hike' : selectedType;
 
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         wore_camino_boots: tagActive('boots'),
                         stretched_after:   tagActive('stretch'),
                         conversation_test: tagActive('conv'),
-                        notes:             isBowling ? 'Bowling' : null,
+                        notes:             isBowling ? 'Lawn Bowls' : null,
                     };
 
                     if (hasDistance && distEl && distEl.value) {
