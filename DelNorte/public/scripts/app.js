@@ -214,21 +214,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const distEl     = document.getElementById('sheet-distance');
                     const durEl      = document.getElementById('sheet-duration');
 
-                    const hasDistance = selectedType === 'walk' || selectedType === 'cycle' || selectedType === 'swim';
+                    const hasDistance = selectedType === 'walk' || selectedType === 'cycle' || selectedType === 'swim' || selectedType === 'bowling';
 
                     const tagActive = tag => {
                         const btn = tagChips && tagChips.querySelector(`[data-tag="${tag}"]`);
                         return btn ? btn.classList.contains('sheet-tag-active') : false;
                     };
 
+                    // Bowling maps to activity_type 'hike' with a 'Bowling' note tag
+                    const isBowling   = selectedType === 'bowling';
+                    const dbType      = isBowling ? 'hike' : selectedType;
+
                     const activity = {
-                        activity_type:     selectedType,
+                        activity_type:     dbType,
                         activity_date:     dateEl ? dateEl.value : new Date().toISOString().split('T')[0],
                         duration_min:      durEl && durEl.value ? parseInt(durEl.value) : null,
                         wore_camino_boots: tagActive('boots'),
                         stretched_after:   tagActive('stretch'),
                         conversation_test: tagActive('conv'),
-                        notes:             null,
+                        notes:             isBowling ? 'Bowling' : null,
                     };
 
                     if (hasDistance && distEl && distEl.value) {

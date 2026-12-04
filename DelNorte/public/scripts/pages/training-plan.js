@@ -4,6 +4,48 @@
  */
 
 /* ============================================================
+   Phase content — explicit goals and supporting activities
+   ============================================================ */
+const PHASE_DETAIL = {
+    foundation: {
+        walkingGoals: [
+            'Walk ≥12 km in a week (at least 1 qualifying week out of 9)',
+            'Do 2+ walks per week (target: 9 of 9 weeks)',
+            'Complete a long walk ≥10 km every 2nd week (5 long walks total)',
+        ],
+        supportingActivities: [
+            '2× Pilates per week — flexibility + core for trail posture',
+            '1× Strength/mobility session per week',
+            'Any cardio cross-training welcome: Cycle, Swim, Dance, Bowling, Sauna',
+        ],
+    },
+    expansion: {
+        walkingGoals: [
+            'Walk ≥18 km in a week',
+            'Complete a long walk ≥15 km every 2nd week',
+            'Include at least 1 hilly or trail walk per month',
+        ],
+        supportingActivities: [
+            '2× Pilates per week',
+            '1× Strength session per week',
+            'Pack training: start wearing a loaded daypack on long walks',
+        ],
+    },
+    'trek-readiness': {
+        walkingGoals: [
+            'Walk ≥25 km in a week',
+            'Complete a long walk ≥20 km every 2nd week',
+            'Complete at least 1 consecutive 2-day walk (back-to-back days)',
+        ],
+        supportingActivities: [
+            '2× Pilates per week',
+            'Full pack on all long walks',
+            'Focus on foot care, blister prevention, recovery',
+        ],
+    },
+};
+
+/* ============================================================
    Training Plan — 3-phase timeline
    ============================================================ */
 async function renderTrainingPlanPage() {
@@ -11,7 +53,7 @@ async function renderTrainingPlanPage() {
     const now = new Date();
 
     function phaseStatus(phase) {
-        if (now > phase.end)   return 'past';
+        if (now > phase.end)    return 'past';
         if (now >= phase.start) return 'active';
         return 'future';
     }
@@ -21,7 +63,7 @@ async function renderTrainingPlanPage() {
     }
 
     const phaseCards = TRAINING_PHASES.map((phase, idx) => {
-        const status = phaseStatus(phase);
+        const status      = phaseStatus(phase);
         const statusLabel = status === 'active' ? 'Active now' : status === 'past' ? 'Complete' : 'Upcoming';
         const statusClass = `tp-pill-${status}`;
         const activeBorder = status === 'active' ? 'tp-timeline-card-active' : '';
@@ -31,11 +73,14 @@ async function renderTrainingPlanPage() {
             ? 'border-left: 4px solid var(--color-success);'
             : '';
 
-        const goals = phase.weeklyStructure
-            .split('·')
-            .map(g => g.trim())
-            .filter(Boolean)
-            .map(g => `<li class="tp-goal-item"><span class="tp-goal-bullet">›</span>${g}</li>`)
+        const detail = PHASE_DETAIL[phase.id] || { walkingGoals: [], supportingActivities: [] };
+
+        const goalItems = detail.walkingGoals
+            .map(g => `<li class="tp-goal-item tp-goal-walking"><span class="tp-goal-bullet-walk">✓</span>${g}</li>`)
+            .join('');
+
+        const supportItems = detail.supportingActivities
+            .map(s => `<li class="tp-goal-item tp-goal-support"><span class="tp-goal-bullet-support">+</span>${s}</li>`)
             .join('');
 
         return `
@@ -49,7 +94,12 @@ async function renderTrainingPlanPage() {
                 <span class="tp-status-pill ${statusClass}">${statusLabel}</span>
             </div>
             <p class="tp-timeline-desc">${phase.description}</p>
-            <ul class="tp-goal-list">${goals}</ul>
+
+            <div class="tp-section-heading tp-heading-goals">🎯 Walking Goals</div>
+            <ul class="tp-goal-list">${goalItems}</ul>
+
+            <div class="tp-section-heading tp-heading-support" style="margin-top: 10px;">🤸 Supporting Activities</div>
+            <ul class="tp-goal-list">${supportItems}</ul>
         </div>`;
     }).join('');
 
