@@ -588,12 +588,12 @@ function renderKudosSection(phaseProgress, currentSelectedPhaseId) {
     kudosSummary = (mePhaseResult && mePhaseResult.kudosSummary) || me.kudos || null;
 
     const KUDOS_MAP = [
-        { key: 'pilates', emoji: 'ðŸ§˜', label: 'Pilates' },
-        { key: 'cycle',   emoji: 'ðŸš´', label: 'Cycling' },
-        { key: 'swim',    emoji: 'ðŸŠ', label: 'Swimming' },
-        { key: 'dance',   emoji: 'ðŸ’ƒ', label: 'Dance' },
-        { key: 'sauna',   emoji: 'ðŸ§–', label: 'Sauna' },
-        { key: 'other',   emoji: 'âš¡', label: 'Other' },
+        { key: 'pilates', emoji: '&#x1F9D8;', label: 'Pilates' },
+        { key: 'cycle',   emoji: '&#x1F6B4;', label: 'Cycling' },
+        { key: 'swim',    emoji: '&#x1F3CA;', label: 'Swimming' },
+        { key: 'dance',   emoji: '&#x1F483;', label: 'Dance'   },
+        { key: 'sauna',   emoji: '&#x1F9D6;', label: 'Sauna'   },
+        { key: 'other',   emoji: '&#x26A1;',  label: 'Other'   },
     ];
 
     let tilesHtml = '';
