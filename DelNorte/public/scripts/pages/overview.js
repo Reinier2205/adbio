@@ -389,8 +389,8 @@ function renderTravellerCards(phaseProgress, currentSelectedPhaseId) {
             const goalItems = phaseResult.goals.map(goal => {
                 const doneClass = (goal.pct || 0) >= 100 ? ' ph-tc-goal--done' : '';
                 const label   = goal.label || goal.goalId || '';
-                const actual  = goal.completed != null ? goal.completed : 'â€”';
-                const target  = goal.target != null ? goal.target : 'â€”';
+                const actual  = goal.completed != null ? goal.completed : '\u2014';
+                const target  = goal.target != null ? goal.target : '\u2014';
                 // The unit isn't part of the API shape; omit if absent
                 const unit    = goal.unit ? ` ${goal.unit}` : '';
                 return `<li class="ph-tc-goal${doneClass}">
