@@ -48,10 +48,10 @@ The feature spans: a new DB migration adding hill-walk and full-gear-walk flags 
 #### Acceptance Criteria
 
 1. WHEN `config.js` is updated, THE TRAINING_PHASES array SHALL retain the existing phase `id`, `name`, `start`, and `end` values unchanged.
-2. THE Foundation phase description SHALL state: "Establish consistent walking habit and build basic endurance. Minimum 12 km/week, at least 2 walks per week, complete a 10 km walk every second week."
+2. THE Foundation phase description SHALL state: "Establish consistent walking habit and build basic endurance. Minimum 10.5 km/week, at least 2 walks per week, complete a 10 km walk every second week."
 3. THE Expansion phase description SHALL state: "Increase weekly distance and experience on varied terrain. Minimum 20 km/week, one 10 km+ walk per week, one hill/terrain walk per week, one full-gear walk per month."
 4. THE Trek_Readiness phase description SHALL state: "Prepare for consecutive walking days with Camino equipment. Every second week: two consecutive walking days each exceeding 10 km; full pack on at least 3 days during consecutive sessions. Taper the final 10 days."
-5. THE Foundation phase `weeklyStructure` SHALL list: "2+ walks/week · min 12 km/week · 10 km walk every 2nd week · Kudos: Pilates 2×/week, stretching."
+5. THE Foundation phase `weeklyStructure` SHALL list: "2+ walks/week · min 10.5 km/week · 10 km walk every 2nd week · Kudos: Pilates 2×/week, stretching."
 6. THE Expansion phase `weeklyStructure` SHALL list: "2+ walks/week · min 20 km/week · 1×10 km+ walk/week · 1 hill walk/week · 1 full-gear walk/month · Kudos: Pilates, cycling, swimming."
 7. THE Trek_Readiness phase `weeklyStructure` SHALL list: "Every 2nd week: 2 consecutive days 10 km+ each · 3 full-gear days per consecutive session · Taper final 10 days · Kudos: recovery."
 
@@ -67,7 +67,7 @@ The feature spans: a new DB migration adding hill-walk and full-gear-walk flags 
 2. THE Progress_Calculator SHALL export a function `calculatePhaseProgress(activities, phaseConfig, today)` that returns a structured result for one phase and one traveller.
 3. THE Progress_Calculator SHALL export a function `calculateProgrammeProgress(activities, phases, today)` that aggregates results across all three phases and returns an overall programme achievement percentage.
 4. WHEN calculating Phase 1 (Foundation) walking goals, THE Progress_Calculator SHALL evaluate:
-   - **Goal 1a** – weekly distance: count of calendar weeks within the phase where cumulative walk km ≥ 12. Target = number of complete calendar weeks in the phase.
+   - **Goal 1a** – weekly distance: count of calendar weeks within the phase where cumulative walk km ≥ 10.5. Target = number of complete calendar weeks in the phase.
    - **Goal 1b** – individual walk distance: count of walk activities with `distance_km > 5`. Target = all walks during the phase (informational; not a fixed quota target — see notes below).
    - **Goal 1c** – long walk frequency: count of bi-weekly periods (every two calendar weeks) within the phase that contain at least one walk with `distance_km >= 10`. Target = number of bi-weekly periods.
    - **Goal 1d** – walks per week: count of calendar weeks within the phase where the traveller logged at least 2 `walk` activities. Target = number of complete calendar weeks in the phase.

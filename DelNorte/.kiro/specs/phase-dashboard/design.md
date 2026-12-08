@@ -146,7 +146,7 @@ function findConsecutiveDaySessions(walkDates):
 
 ```
 Goal 1a – weekly distance (target = weeks in phase):
-  For each week W: if sum(distance_km for walks in W) >= 12 → completed++
+  For each week W: if sum(distance_km for walks in W) >= 10.5 → completed++
 
 Goal 1b – individual walk quality (informational, no fixed quota):
   Count walks with distance_km > 5. Target shown as "N/A — informational only."
