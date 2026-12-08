@@ -204,13 +204,13 @@ function _buildBlockBar(completed, target) {
 }
 
 function _buildGoal1a(goal) {
-    if (!goal) return '<div class="goal-card"><div class="goal-card-top"><span class="goal-card-title">Weekly ≥12 km</span></div></div>';
+    if (!goal) return '<div class="goal-card"><div class="goal-card-top"><span class="goal-card-title">Weekly ≥10.5 km</span></div></div>';
     const completed = Math.min(goal.completed || 0, 9);
     const pct = Math.round(goal.pct || 0);
     return `
     <div class="goal-card">
         <div class="goal-card-top">
-            <span class="goal-card-title">Weekly ≥12 km</span>
+            <span class="goal-card-title">Weekly ≥10.5 km</span>
             <span class="goal-pct">${pct}%</span>
         </div>
         ${_buildBlockBar(completed, 9)}

@@ -18,7 +18,7 @@ const TRAINING_PHASES = [
         start: new Date('2026-11-01'),
         end: new Date('2026-12-31'),
         description: 'Establish a consistent walking habit and build basic endurance. Walk more than 5 km per session, aiming for 10 km on your long walk.',
-        weeklyStructure: 'Minimum 12 km · 2 walks/week · 10 km long walk every 2nd week · 2 Pilates/strength sessions'
+        weeklyStructure: 'Minimum 10.5 km · 2 walks/week · 10 km long walk every 2nd week · 2 Pilates/strength sessions'
     },
     {
         id: 'expansion',

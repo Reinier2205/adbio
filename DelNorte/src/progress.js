@@ -296,7 +296,7 @@ function pct(completed, target) {
 // ---------------------------------------------------------------------------
 
 /**
- * Goal 1a: weeks where cumulative walk km >= 12
+ * Goal 1a: weeks where cumulative walk km >= 10.5
  * Goal 1b: walks with distance_km > 5  (informational — excluded from achievement)
  * Goal 1c: bi-weekly periods containing a walk of >= 10 km
  * Goal 1d: weeks with >= 2 walk activities
@@ -316,7 +316,7 @@ function calcPhase1(walks, phaseStart, phaseEnd) {
         return d >= weekStart && d <= weekEnd;
       })
       .reduce((sum, w) => sum + km(w.distance_km), 0);
-    if (total >= 12) comp1a++;
+    if (total >= 10.5) comp1a++;
   }
 
   // Goal 1b (informational — just count, no fixed quota)
@@ -351,7 +351,7 @@ function calcPhase1(walks, phaseStart, phaseEnd) {
 
   return {
     goals: [
-      { goalId: '1a', label: 'Weekly distance ≥ 12 km',    completed: comp1a, target: target1a, pct: pct(comp1a, target1a) },
+      { goalId: '1a', label: 'Weekly distance ≥ 10.5 km',   completed: comp1a, target: target1a, pct: pct(comp1a, target1a) },
       { goalId: '1b', label: 'Walks > 5 km (informational)', completed: comp1b, target: null,    pct: null, informational: true },
       { goalId: '1c', label: 'Long walk (≥ 10 km) every 2nd week', completed: comp1c, target: target1c, pct: pct(comp1c, target1c) },
       { goalId: '1d', label: 'At least 2 walks per week',   completed: comp1d, target: target1d, pct: pct(comp1d, target1d) },
@@ -590,7 +590,7 @@ function buildZeroResult(phaseConfig, phaseStart, phaseEnd) {
     const weeks = getWeeksInPhase(phaseStart, phaseEnd);
     const biweekly = getBiweeklyPeriods(phaseStart, phaseEnd);
     goals = [
-      { goalId: '1a', label: 'Weekly distance ≥ 12 km',         completed: 0, target: weeks.length,     pct: 0 },
+      { goalId: '1a', label: 'Weekly distance ≥ 10.5 km',  completed: 0, target: weeks.length,     pct: 0 },
       { goalId: '1b', label: 'Walks > 5 km (informational)',     completed: 0, target: null,              pct: null, informational: true },
       { goalId: '1c', label: 'Long walk (≥ 10 km) every 2nd week', completed: 0, target: biweekly.length, pct: 0 },
       { goalId: '1d', label: 'At least 2 walks per week',        completed: 0, target: weeks.length,     pct: 0 },

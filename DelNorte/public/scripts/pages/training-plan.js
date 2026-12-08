@@ -9,7 +9,7 @@
 const PHASE_DETAIL = {
     foundation: {
         walkingGoals: [
-            'Walk ≥12 km in a week (at least 1 qualifying week out of 9)',
+            'Walk ≥10.5 km in a week (at least 1 qualifying week out of 9)',
             'Do 2+ walks per week (target: 9 of 9 weeks)',
             'Complete a long walk ≥10 km every 2nd week (5 long walks total)',
         ],
@@ -141,7 +141,7 @@ async function renderTrainingPlanPage() {
                         <span class="tp-formula-detail">3 goal types · 23 target units</span>
                     </div>
                     <ul class="tp-formula-list">
-                        <li>Weekly ≥ 12 km — 1 point per qualifying week (target: 9 weeks)</li>
+                        <li>Weekly ≥ 10.5 km — 1 point per qualifying week (target: 9 weeks)</li>
                         <li>2+ walks per week — 1 point per qualifying week (target: 9 weeks)</li>
                         <li>Long walk ≥ 10 km — 1 point per bi-weekly period (target: 5 periods)</li>
                     </ul>
