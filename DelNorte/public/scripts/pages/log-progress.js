@@ -60,11 +60,12 @@ function _renderActivityCards(container, user, activities) {
 }
 
 function _buildActivityCard(a) {
-    const isBowling = a.activity_type === 'hike' && a.notes && a.notes.includes('Lawn Bowls');
+    // Direct 'bowling' type, or the legacy 'hike' + 'Lawn Bowls' note encoding
+    const isBowling = a.activity_type === 'bowling' ||
+        (a.activity_type === 'hike' && a.notes && a.notes.includes('Lawn Bowls'));
     const isWalk = (a.activity_type === 'walk' || a.activity_type === 'hike') && !isBowling;
-    const iconClass = isWalk ? 'walk' : (isBowling ? 'bowling' : 'supporting');
-    const LAWN_BOWLS_SVG = `<span style="display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="24" height="24"><ellipse cx="20" cy="21" rx="16" ry="15" fill="#2A5F3F"/><circle cx="14" cy="15" r="3" fill="#F5F0E8" opacity="0.9"/><ellipse cx="25" cy="14" rx="5" ry="3" fill="white" opacity="0.15" transform="rotate(-20 25 14)"/></svg></span>`;
-    const emoji = isBowling ? LAWN_BOWLS_SVG : _activityEmoji(a.activity_type);
+    const iconClass = isBowling ? 'bowling' : (isWalk ? 'walk' : 'supporting');
+    const emoji = isBowling ? lawnBowlsIcon(24) : _activityEmoji(a.activity_type);
 
     const displayType = isBowling ? 'Lawn Bowls' : capitalize(a.activity_type);
 
@@ -108,6 +109,7 @@ function _activityEmoji(type) {
         swim:    '🏊',
         sauna:   '🧖',
         dance:   '💃',
+        bowling: lawnBowlsIcon(24),
     };
     return map[type] || '🏃';
 }

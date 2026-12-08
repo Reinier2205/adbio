@@ -8,6 +8,7 @@ import {
   calculateProgrammeProgress,
   computeKudosSummary,
   classifyActivities,
+  isBowlingActivity,
 } from './progress.js';
 
 // Phase definitions — mirrors public/scripts/config.js but kept server-side
@@ -209,15 +210,18 @@ async function handleDashboard(env, corsHeaders) {
         walking_km: 0,
         walking_count: 0,
         pilates_count: 0,
+        bowling_count: 0,
         other_activities: 0
       };
     }
-    
+
     if (act.activity_type === 'walk') {
       userStats[userName].walking_km += parseFloat(act.distance_km || 0);
       userStats[userName].walking_count++;
     } else if (act.activity_type === 'pilates') {
       userStats[userName].pilates_count++;
+    } else if (isBowlingActivity(act)) {
+      userStats[userName].bowling_count++;
     } else {
       userStats[userName].other_activities++;
     }
@@ -398,7 +402,7 @@ async function handleWeeklyProgress(env, corsHeaders) {
  *       id, name,
  *       phases:      [{ phaseId, achieved, goals, kudosSummary }],  // one per phase
  *       overallPct:  number,
- *       kudos:       { pilates, cycle, swim, dance, sauna, other }   // current-phase kudos
+ *       kudos:       { pilates, cycle, swim, dance, sauna, bowling, other }   // current-phase kudos
  *     }
  *   ]
  * }

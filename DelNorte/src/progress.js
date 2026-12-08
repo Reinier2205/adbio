@@ -20,7 +20,24 @@
 // ---------------------------------------------------------------------------
 
 const WALK_TYPES = new Set(['walk', 'hike']);
-const KNOWN_KUDOS_TYPES = new Set(['pilates', 'cycle', 'swim', 'dance', 'sauna']);
+const KNOWN_KUDOS_TYPES = new Set(['pilates', 'cycle', 'swim', 'dance', 'sauna', 'bowling']);
+
+/**
+ * Detects a lawn bowls activity, either typed directly as 'bowling' or stored
+ * under the legacy encoding (activity_type 'hike' with a 'Lawn Bowls' note
+ * marker) used before migration 003 backfilled the rows.
+ *
+ * @param {object} a
+ * @returns {boolean}
+ */
+export function isBowlingActivity(a) {
+  if (a.activity_type === 'bowling') return true;
+  return (
+    a.activity_type === 'hike' &&
+    typeof a.notes === 'string' &&
+    a.notes.includes('Lawn Bowls')
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Calendar helpers
@@ -201,8 +218,9 @@ export function findConsecutiveDaySessions(walkDates) {
 /**
  * Splits an activities array into walking and kudos buckets.
  *
- * Walking: activity_type IN ('walk', 'hike')
- * Kudos:   everything else
+ * Walking: activity_type IN ('walk', 'hike'), excluding lawn bowls
+ *          (including legacy 'hike' + 'Lawn Bowls' note rows).
+ * Kudos:   everything else.
  *
  * @param {object[]} activities
  * @returns {{ walkingActivities: object[], kudosActivities: object[] }}
@@ -211,7 +229,7 @@ export function classifyActivities(activities) {
   const walkingActivities = [];
   const kudosActivities = [];
   for (const a of activities) {
-    if (WALK_TYPES.has(a.activity_type)) {
+    if (WALK_TYPES.has(a.activity_type) && !isBowlingActivity(a)) {
       walkingActivities.push(a);
     } else {
       kudosActivities.push(a);
@@ -222,14 +240,20 @@ export function classifyActivities(activities) {
 
 /**
  * Returns a count of each kudos activity type for the given activities.
- * "other" accumulates any non-walk/hike type not in the known kudos list.
+ * "other" accumulates any non-walk type not in the known kudos list.
+ * Lawn bowls rows (direct 'bowling' or legacy 'hike' + 'Lawn Bowls' note)
+ * count as 'bowling' so they surface before the migration backfill runs.
  *
  * @param {object[]} activities
- * @returns {{ pilates: number, cycle: number, swim: number, dance: number, sauna: number, other: number }}
+ * @returns {{ pilates: number, cycle: number, swim: number, dance: number, sauna: number, bowling: number, other: number }}
  */
 export function computeKudosSummary(activities) {
-  const summary = { pilates: 0, cycle: 0, swim: 0, dance: 0, sauna: 0, other: 0 };
+  const summary = { pilates: 0, cycle: 0, swim: 0, dance: 0, sauna: 0, bowling: 0, other: 0 };
   for (const a of activities) {
+    if (isBowlingActivity(a)) {
+      summary.bowling++;
+      continue;
+    }
     if (WALK_TYPES.has(a.activity_type)) continue; // skip walking activities
     const t = a.activity_type;
     if (KNOWN_KUDOS_TYPES.has(t)) {
@@ -600,7 +624,7 @@ function buildZeroResult(phaseConfig, phaseStart, phaseEnd) {
     goals,
     completedGoals: 0,
     totalGoals: totalTarget,
-    kudosSummary: { pilates: 0, cycle: 0, swim: 0, dance: 0, sauna: 0, other: 0 },
+    kudosSummary: { pilates: 0, cycle: 0, swim: 0, dance: 0, sauna: 0, bowling: 0, other: 0 },
   };
 }
 

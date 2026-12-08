@@ -30,12 +30,18 @@ const activityModal = (() => {
         // Remove any existing modal
         close();
 
-        const a       = _activity;
-        const types   = ['walk','hike','pilates','cycle','dance','sauna'];
+        // Legacy lawn bowls rows are stored as 'hike' + 'Lawn Bowls' note;
+        // treat them as bowling in the modal so editing offers the right tile.
+        const raw = _activity;
+        const isLegacyBowling = raw.activity_type === 'hike' &&
+            typeof raw.notes === 'string' && raw.notes.includes('Lawn Bowls');
+        const a = isLegacyBowling ? { ...raw, activity_type: 'bowling' } : raw;
+        const types   = ['walk','hike','pilates','cycle','dance','sauna','bowling'];
+        const typeLabel = t => t === 'bowling' ? 'Lawn Bowls' : t.charAt(0).toUpperCase() + t.slice(1);
         const typeTiles = types.map(t => `
             <button type="button" class="lp-type-tile${a.activity_type === t ? ' lp-selected' : ''}" data-type="${t}">
                 <span class="lp-tile-icon lp-dot-${t}"></span>
-                <span>${t.charAt(0).toUpperCase() + t.slice(1)}</span>
+                <span>${typeLabel(t)}</span>
             </button>
         `).join('');
 
@@ -189,6 +195,12 @@ const activityModal = (() => {
             try {
                 const isPil = selectedType === 'pilates' || selectedType === 'sauna';
                 const isWalk = selectedType === 'walk' || selectedType === 'hike';
+                // Drop the legacy 'Lawn Bowls' type-marker note when the row is
+                // now typed directly as bowling.
+                const notesVal = document.getElementById('amod-notes').value.trim();
+                const notes = (selectedType === 'bowling' && notesVal === 'Lawn Bowls')
+                    ? null
+                    : (notesVal || null);
                 const updates = {
                     activity_type:     selectedType,
                     activity_date:     document.getElementById('amod-date').value,
@@ -198,7 +210,7 @@ const activityModal = (() => {
                     conversation_test: document.getElementById('amod-conv').classList.contains('lp-toggle-on'),
                     is_hill_walk:      isWalk && document.getElementById('amod-hill').classList.contains('lp-toggle-on'),
                     is_full_gear_walk: isWalk && document.getElementById('amod-gear').classList.contains('lp-toggle-on'),
-                    notes:             document.getElementById('amod-notes').value || null,
+                    notes:             notes,
                     distance_km:       isPil ? null : (parseFloat(document.getElementById('amod-distance').value) || null),
                     elevation_gain_m:  isPil ? null : (parseInt(document.getElementById('amod-elevation').value)  || null),
                 };

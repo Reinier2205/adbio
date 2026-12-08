@@ -268,6 +268,7 @@ function _buildCrossTraining(phaseResult, traveller) {
         { key: 'sauna',   emoji: '🧖', label: 'Sauna'   },
         { key: 'swim',    emoji: '🏊', label: 'Swim'    },
         { key: 'dance',   emoji: '💃', label: 'Dance'   },
+        { key: 'bowling', emoji: lawnBowlsIcon(18), label: 'Lawn Bowls' },
     ];
     const kudoBadges = KUDOS.filter(k => (summary[k.key] || 0) > 0).map(k =>
         `<span class="kudo-badge">${k.emoji} ${summary[k.key]} ${k.label}</span>`
