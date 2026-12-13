@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d130f">
+<title>Bowls Measure</title>
+<style>
+  :root{
+    --ink:#0d130f;
+    --panel:rgba(10,16,12,.84);
+    --line:rgba(255,255,255,.16);
+    --jack:#ffe14d;
+    --go:#7ee08a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{
+    margin:0;height:100%;background:#000;color:#fff;
+    font:15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+    overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink)}
+
+  /* ---------- camera ---------- */
+  #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  #camTop{
+    position:relative;z-index:2;margin:calc(env(safe-area-inset-top) + 12px) 14px 0;
+    padding:10px 14px;border-radius:12px;background:var(--panel);
+    font-size:14px;text-align:center;
+  }
+  #camMsg{color:#ffb4a8;margin-top:6px}
+  #camMsg:empty{display:none}
+  #camBottom{
+    position:relative;z-index:2;margin-top:auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 28px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  #shutter{
+    width:78px;height:78px;border-radius:50%;background:#fff;
+    border:5px solid rgba(0,0,0,.35);background-clip:padding-box;
+    box-shadow:0 0 0 4px #fff;
+  }
+  #shutter:active{transform:scale(.94)}
+  .pill{
+    min-width:96px;padding:12px 16px;border-radius:999px;background:var(--panel);
+    border:1px solid var(--line);text-align:center;font-weight:600;
+  }
+  #camBottom .spacer{min-width:96px}
+  #file{display:none}
+
+  /* ---------- measure ---------- */
+  #head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;
+    background:var(--ink);border-bottom:1px solid var(--line);
+  }
+  #head h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
+  #head .acts{display:flex;gap:6px}
+  #head button{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600}
+  #stage{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
+  #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+
+  #results{
+    position:absolute;top:10px;left:10px;z-index:3;min-width:150px;
+    padding:10px 14px;border-radius:14px;background:var(--panel);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--line);font-size:19px;font-weight:700;
+    font-variant-numeric:tabular-nums;pointer-events:none;
+  }
+  #results div+div{margin-top:3px}
+  #results .none{font-size:13px;font-weight:500;color:rgba(255,255,255,.7)}
+
+  #hint{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;
+    max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:13px;text-align:center;pointer-events:none;
+  }
+  #loupe{
+    position:absolute;top:10px;z-index:4;width:120px;height:120px;border-radius:50%;
+    border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.6);display:none;pointer-events:none;
+  }
+
+  #bar{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);
+    background:var(--ink);border-top:1px solid var(--line);
+  }
+  #bar button{
+    padding:14px 4px;border-radius:12px;background:rgba(255,255,255,.08);
+    font-weight:700;border:2px solid transparent;
+  }
+  #bar button.on{border-color:var(--jack);background:rgba(255,225,77,.14)}
+  #bar button#bBowl.on{border-color:var(--go);background:rgba(126,224,138,.14)}
+  #bar button:disabled{opacity:.35}
+
+  /* ---------- settings ---------- */
+  #sheet{
+    position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);
+    display:flex;align-items:flex-end;
+  }
+  #sheet .card{
+    width:100%;max-height:85%;overflow:auto;background:#161e19;
+    border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);
+    -webkit-user-select:auto;user-select:auto;
+  }
+  #sheet h2{margin:0 0 12px;font-size:18px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .row label{flex:1}
+  .row small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+  .row input[type=number],.row select{
+    width:104px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+    background:#0d130f;color:#fff;font-size:16px;
+  }
+  .row input[type=checkbox]{width:26px;height:26px}
+  #sheet .note{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.65)}
+  #close{margin-top:14px;width:100%;padding:14px;border-radius:12px;background:var(--go);color:#07200c;font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- Camera -->
+<section id="cam" class="screen">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="camTop">
+    Hold the phone flat, straight above the head.<br>Keep the jack and every bowl in frame.
+    <div id="camMsg"></div>
+  </div>
+  <div id="camBottom">
+    <label class="pill" for="file">Photo</label>
+    <button id="shutter" aria-label="Take photo"></button>
+    <span class="spacer"></span>
+  </div>
+  <input id="file" type="file" accept="image/*">
+</section>
+
+<!-- Measure -->
+<section id="measure" class="screen" hidden>
+  <div id="head">
+    <h1>Bowls Measure</h1>
+    <div class="acts">
+      <button id="bRetake">Retake</button>
+      <button id="bSet">Settings</button>
+    </div>
+  </div>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="results"></div>
+    <canvas id="loupe"></canvas>
+    <div id="hint"></div>
+  </div>
+  <div id="bar">
+    <button id="bJack">Jack</button>
+    <button id="bBowl">+ Bowl</button>
+    <button id="bDel">Delete</button>
+    <button id="bReset">Reset</button>
+  </div>
+</section>
+
+<!-- Settings -->
+<div id="sheet" hidden>
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="row">
+      <label for="sRef">Scale from<small>The object whose real size sets the scale</small></label>
+      <select id="sRef"><option value="jack">Jack</option><option value="bowl">Bowl</option></select>
+    </div>
+    <div class="row">
+      <label for="sJack">Jack diameter (mm)<small>Standard jack is 63–64 mm</small></label>
+      <input id="sJack" type="number" inputmode="decimal" step="0.1" min="20" max="120">
+    </div>
+    <div class="row">
+      <label for="sBowl">Bowl diameter (mm)<small>Check the size stamped on your bowls</small></label>
+      <input id="sBowl" type="number" inputmode="decimal" step="0.5" min="80" max="180">
+    </div>
+    <div class="row">
+      <label for="sLink">Resize all bowls together<small>Bowls in a set are the same size</small></label>
+      <input id="sLink" type="checkbox">
+    </div>
+    <div class="row">
+      <label for="sUnit">Units</label>
+      <select id="sUnit"><option value="cm">cm</option><option value="mm">mm</option><option value="in">inches</option></select>
+    </div>
+    <p class="note">Distances are measured from the edge of the jack to the nearest edge of each bowl. Shoot straight down from about a metre up for the best accuracy.</p>
+    <button id="close">Done</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const camScreen = $('cam'), video = $('video'), mScreen = $('measure');
+  const stage = $('stage'), canvas = $('c'), ctx = canvas.getContext('2d');
+  const loupe = $('loupe'), lctx = loupe.getContext('2d');
+  const RANK_COLORS = ['#4ade80', '#facc15', '#fb923c', '#f87171'];
+  const OTHER_COLOR = '#cbd5e1';
+  const LOUPE = 120, ZOOM = 3;
+
+  /* ---------- state ---------- */
+  const S = Object.assign(
+    { jackMm: 63.5, bowlMm: 125, ref: 'jack', link: true, unit: 'cm' },
+    (() => { try { return JSON.parse(localStorage.getItem('bowlsSettings')) || {}; } catch (e) { return {}; } })()
+  );
+  const saveSettings = () => { try { localStorage.setItem('bowlsSettings', JSON.stringify(S)); } catch (e) {} };
+
+  let stream = null;
+  let photo = null, imgW = 0, imgH = 0;
+  let jack = null, bowls = [], sel = null, mode = 'jack';
+  let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
+  let drag = null;
+
+  /* ---------- camera ---------- */
+  async function startCam() {
+    mScreen.hidden = true; camScreen.hidden = false;
+    $('camMsg').textContent = '';
+    stopCam();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+    } catch (err) {
+      $('camMsg').textContent = 'Camera unavailable. Tap Photo to take or choose a picture instead.';
+    }
+  }
+  function stopCam() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; video.srcObject = null;
+  }
+
+  $('shutter').onclick = () => {
+    if (!video.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext('2d').drawImage(video, 0, 0);
+    stopCam();
+    setPhoto(c);
+  };
+
+  $('file').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.src = url;
+    try { await im.decode(); } catch (err) { URL.revokeObjectURL(url); e.target.value = ''; return; }
+    const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    e.target.value = '';
+    stopCam();
+    setPhoto(c);
+  };
+
+  function setPhoto(c) {
+    photo = c; imgW = c.width; imgH = c.height;
+    jack = null; bowls = []; sel = null; mode = 'jack'; drag = null;
+    camScreen.hidden = true; mScreen.hidden = false;
+    requestAnimationFrame(() => { layout(); ui(); });
+  }
+
+  /* ---------- geometry ---------- */
+  const toImg = p => ({ x: (p.x - view.ox) / view.s, y: (p.y - view.oy) / view.s });
+  const toScreen = o => ({ x: o.x * view.s + view.ox, y: o.y * view.s + view.oy });
+  const handlePos = o => {
+    const c = toScreen(o), a = -Math.PI / 4;
+    return { x: c.x + Math.cos(a) * o.r * view.s, y: c.y + Math.sin(a) * o.r * view.s };
+  };
+
+  function layout() {
+    if (!photo) return;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const s = Math.min(w / imgW, h / imgH);
+    view = { s, ox: (w - imgW * s) / 2, oy: (h - imgH * s) / 2, dpr };
+    loupe.width = LOUPE * dpr; loupe.height = LOUPE * dpr;
+    draw();
+  }
+
+  /* ---------- measuring ---------- */
+  function pxPerMm() {
+    if (S.ref === 'jack') return jack ? (jack.r * 2) / S.jackMm : null;
+    if (!bowls.length) return null;
+    const avg = bowls.reduce((a, b) => a + b.r, 0) / bowls.length;
+    return (avg * 2) / S.bowlMm;
+  }
+  function compute() {
+    const ppm = pxPerMm();
+    if (!jack || !ppm) return { list: [], ppm: null };
+    const list = bowls.map(b => {
+      const d = Math.hypot(b.x - jack.x, b.y - jack.y);
+      return { b, mm: Math.max(0, (d - jack.r - b.r) / ppm) };
+    }).sort((a, b) => a.mm - b.mm);
+    return { list, ppm };
+  }
+  function fmt(mm) {
+    if (mm < 1) return 'touching';
+    if (S.unit === 'mm') return Math.round(mm) + ' mm';
+    if (S.unit === 'in') return (mm / 25.4).toFixed(2) + ' in';
+    return (mm / 10).toFixed(1) + ' cm';
+  }
+  const ordinal = i => ['1st', '2nd', '3rd'][i] || (i + 1) + 'th';
+  const rankColor = i => RANK_COLORS[i] || OTHER_COLOR;
+
+  /* ---------- drawing ---------- */
+  function draw() {
+    if (!photo) return;
+    const { s, ox, oy, dpr } = view;
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(photo, ox, oy, imgW * s, imgH * s);
+
+    const { list } = compute();
+    const rankOf = new Map(list.map((r, i) => [r.b, i]));
+    const mmOf = new Map(list.map(r => [r.b, r.mm]));
+
+    // gap lines, jack edge to bowl edge
+    if (jack) {
+      const jc = toScreen(jack);
+      ctx.save();
+      ctx.setLineDash([7, 7]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 3;
+      bowls.forEach(b => {
+        const bc = toScreen(b);
+        const d = Math.hypot(bc.x - jc.x, bc.y - jc.y);
+        const a = jack.r * s, bb = b.r * s;
+        if (d - a - bb <= 2) return;
+        const ux = (bc.x - jc.x) / d, uy = (bc.y - jc.y) / d;
+        ctx.beginPath();
+        ctx.moveTo(jc.x + ux * a, jc.y + uy * a);
+        ctx.lineTo(bc.x - ux * bb, bc.y - uy * bb);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // bowls
+    bowls.forEach(b => {
+      const c = toScreen(b), r = b.r * s;
+      const rk = rankOf.get(b);
+      const col = rk === undefined ? OTHER_COLOR : rankColor(rk);
+      ring(c, r, col, b === sel);
+      if (rk !== undefined) {
+        const fs = Math.max(15, Math.min(40, r * 0.62));
+        label(ordinal(rk), c.x, c.y - fs * 0.15, fs, '#fff');
+        label(fmt(mmOf.get(b)), c.x, c.y + fs * 0.62, Math.max(11, fs * 0.5), col);
+      }
+    });
+
+    // jack
+    if (jack) {
+      const c = toScreen(jack), r = jack.r * s;
+      ring(c, r, '#ffe14d', jack === sel);
+    }
+
+    // resize handle on selection
+    if (sel) {
+      const hp = handlePos(sel);
+      ctx.beginPath(); ctx.arc(hp.x, hp.y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+    }
+  }
+  function ring(c, r, col, selected) {
+    ctx.save();
+    ctx.lineWidth = selected ? 5 : 3.5;
+    ctx.strokeStyle = 'rgba(0,0,0,.55)';
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + 1.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = selected ? 3.5 : 2.5;
+    ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  function label(t, x, y, size, fill) {
+    ctx.save();
+    ctx.font = '800 ' + size + 'px -apple-system, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size / 5);
+    ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(t, x, y);
+    ctx.fillStyle = fill; ctx.fillText(t, x, y);
+    ctx.restore();
+  }
+
+  /* ---------- loupe ---------- */
+  function showLoupe(p) {
+    const dpr = view.dpr, o = drag.o;
+    const f = drag.part === 'body' ? { x: o.x, y: o.y } : toImg(p);
+    const k = view.s * ZOOM, rw = LOUPE / k;
+    const left = p.x > stage.clientWidth / 2 && p.y < 170;
+    loupe.style.left = left ? '10px' : 'auto';
+    loupe.style.right = left ? 'auto' : '10px';
+    loupe.style.display = 'block';
+
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lctx.clearRect(0, 0, LOUPE, LOUPE);
+    lctx.save();
+    lctx.beginPath(); lctx.arc(LOUPE / 2, LOUPE / 2, LOUPE / 2, 0, Math.PI * 2); lctx.clip();
+    lctx.fillStyle = '#000'; lctx.fillRect(0, 0, LOUPE, LOUPE);
+    lctx.drawImage(photo, f.x - rw / 2, f.y - rw / 2, rw, rw, 0, 0, LOUPE, LOUPE);
+    lctx.lineWidth = 2;
+    [jack, ...bowls].forEach(q => {
+      if (!q) return;
+      lctx.strokeStyle = q === jack ? '#ffe14d' : '#fff';
+      lctx.beginPath();
+      lctx.arc((q.x - f.x) * k + LOUPE / 2, (q.y - f.y) * k + LOUPE / 2, q.r * k, 0, Math.PI * 2);
+      lctx.stroke();
+    });
+    lctx.strokeStyle = 'rgba(255,60,60,.9)'; lctx.lineWidth = 1;
+    lctx.beginPath();
+    lctx.moveTo(LOUPE / 2 - 8, LOUPE / 2); lctx.lineTo(LOUPE / 2 + 8, LOUPE / 2);
+    lctx.moveTo(LOUPE / 2, LOUPE / 2 - 8); lctx.lineTo(LOUPE / 2, LOUPE / 2 + 8);
+    lctx.stroke();
+    lctx.restore();
+  }
+
+  /* ---------- placing and dragging ---------- */
+  function defBowlR() {
+    if (bowls.length) return bowls[0].r;
+    if (jack) return jack.r * S.bowlMm / S.jackMm;
+    return Math.min(imgW, imgH) * 0.07;
+  }
+  function defJackR() {
+    if (bowls.length) return bowls[0].r * S.jackMm / S.bowlMm;
+    return Math.min(imgW, imgH) * 0.037;
+  }
+  function place(p) {
+    const q = toImg(p);
+    if (q.x < 0 || q.y < 0 || q.x > imgW || q.y > imgH) return null;
+    if (mode === 'jack') {
+      jack = { x: q.x, y: q.y, r: defJackR() };
+      mode = 'bowl';
+      return jack;
+    }
+    const b = { x: q.x, y: q.y, r: defBowlR() };
+    bowls.push(b);
+    return b;
+  }
+  function hit(p) {
+    if (sel) {
+      const hp = handlePos(sel);
+      if (Math.hypot(p.x - hp.x, p.y - hp.y) <= 26) return { o: sel, part: 'handle' };
+    }
+    const order = [];
+    if (jack) order.push(jack);
+    for (let i = bowls.length - 1; i >= 0; i--) order.push(bowls[i]);
+    for (const o of order) {
+      const c = toScreen(o);
+      if (Math.hypot(p.x - c.x, p.y - c.y) <= o.r * view.s + 8) return { o, part: 'body' };
+    }
+    return null;
+  }
+  function setR(o, r) {
+    r = Math.max(4, r);
+    if (o !== jack && S.link) bowls.forEach(b => { b.r = r; });
+    else o.r = r;
+  }
+  const pt = e => {
+    const rc = canvas.getBoundingClientRect();
+    return { x: e.clientX - rc.left, y: e.clientY - rc.top };
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!photo || drag) return;
+    e.preventDefault();
+    const p = pt(e);
+    const h = hit(p);
+    if (h) {
+      sel = h.o;
+      drag = { o: h.o, part: h.part, lx: p.x, ly: p.y, dr: 0 };
+      if (h.part === 'handle') {
+        const c = toScreen(h.o);
+        drag.dr = h.o.r - Math.hypot(p.x - c.x, p.y - c.y) / view.s;
+      }
+    } else if (mode) {
+      const o = place(p);
+      if (o) { sel = o; drag = { o, part: 'body', lx: p.x, ly: p.y, dr: 0 }; }
+    } else {
+      sel = null;
+    }
+    if (drag) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      showLoupe(p);
+    }
+    draw(); ui();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    e.preventDefault();
+    const p = pt(e);
+    if (drag.part === 'body') {
+      drag.o.x = Math.min(imgW, Math.max(0, drag.o.x + (p.x - drag.lx) / view.s));
+      drag.o.y = Math.min(imgH, Math.max(0, drag.o.y + (p.y - drag.ly) / view.s));
+    } else {
+      const c = toScreen(drag.o);
+      setR(drag.o, Math.hypot(p.x - c.x, p.y - c.y) / view.s + drag.dr);
+    }
+    drag.lx = p.x; drag.ly = p.y;
+    showLoupe(p); draw(); ui();
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    drag = null; loupe.style.display = 'none';
+    draw(); ui();
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  /* ---------- UI ---------- */
+  function ui() {
+    const { list, ppm } = compute();
+    const box = $('results');
+    if (list.length) {
+      box.innerHTML = list.map((r, i) =>
+        '<div style="color:' + rankColor(i) + '">' + ordinal(i) + ' – ' + fmt(r.mm) + '</div>').join('');
+      box.hidden = false;
+    } else if (bowls.length && !ppm) {
+      box.innerHTML = '<div class="none">Place the jack to set the scale</div>';
+      box.hidden = false;
+    } else {
+      box.hidden = true;
+    }
+
+    let hint;
+    if (!jack && mode === 'jack') hint = 'Tap the jack';
+    else if (mode === 'bowl') hint = bowls.length ? 'Tap the next bowl, or drag to adjust' : 'Tap each bowl';
+    else hint = 'Drag to move · drag the white dot to resize';
+    if (drag) hint = drag.part === 'handle' ? 'Match the edge of the ring to the edge of the ball' : 'Centre the ring on the ball';
+    $('hint').textContent = hint;
+
+    $('bJack').classList.toggle('on', mode === 'jack' || sel === jack && !!jack);
+    $('bBowl').classList.toggle('on', mode === 'bowl');
+    $('bDel').disabled = !sel;
+  }
+
+  $('bJack').onclick = () => {
+    if (jack) { sel = jack; mode = null; }
+    else { mode = 'jack'; sel = null; }
+    draw(); ui();
+  };
+  $('bBowl').onclick = () => {
+    mode = mode === 'bowl' ? null : 'bowl';
+    draw(); ui();
+  };
+  $('bDel').onclick = () => {
+    if (!sel) return;
+    if (sel === jack) { jack = null; mode = 'jack'; }
+    else bowls = bowls.filter(b => b !== sel);
+    sel = null;
+    draw(); ui();
+  };
+  $('bReset').onclick = () => {
+    jack = null; bowls = []; sel = null; mode = 'jack';
+    draw(); ui();
+  };
+  $('bRetake').onclick = startCam;
+
+  /* ---------- settings ---------- */
+  function fillSettings() {
+    $('sRef').value = S.ref; $('sJack').value = S.jackMm; $('sBowl').value = S.bowlMm;
+    $('sLink').checked = S.link; $('sUnit').value = S.unit;
+  }
+  function readSettings() {
+    S.ref = $('sRef').value;
+    const j = parseFloat($('sJack').value), b = parseFloat($('sBowl').value);
+    if (j > 0) S.jackMm = j;
+    if (b > 0) S.bowlMm = b;
+    S.link = $('sLink').checked; S.unit = $('sUnit').value;
+    saveSettings(); draw(); ui();
+  }
+  $('bSet').onclick = () => { fillSettings(); $('sheet').hidden = false; };
+  $('close').onclick = () => { $('sheet').hidden = true; };
+  $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').hidden = true; });
+  ['sRef', 'sJack', 'sBowl', 'sLink', 'sUnit'].forEach(id => $(id).addEventListener('change', readSettings));
+
+  /* ---------- boot ---------- */
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', () => setTimeout(layout, 250));
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+  startCam();
+})();
+</script>
+</body>
+</html>
