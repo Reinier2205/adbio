@@ -271,9 +271,19 @@
   /* ---------- geometry ---------- */
   const toImg = p => ({ x: (p.x - view.ox) / view.s, y: (p.y - view.oy) / view.s });
   const toScreen = o => ({ x: o.x * view.s + view.ox, y: o.y * view.s + view.oy });
-  const handlePos = o => {
-    const c = toScreen(o), a = -Math.PI / 4;
-    return { x: c.x + Math.cos(a) * o.r * view.s, y: c.y + Math.sin(a) * o.r * view.s };
+  const RESIZE_GAP = 58;
+  const resizeAng = o => {
+    let a = moveDir(o) === 1 ? -Math.PI / 4 : Math.PI / 4;
+    const c = toScreen(o);
+    if (c.x + Math.cos(a) * (o.r * view.s + RESIZE_GAP) > stage.clientWidth - 32) a = Math.PI - a;
+    return a;
+  };
+  const handlePos = (o, ang) => {
+    const c = toScreen(o), a = ang === undefined ? resizeAng(o) : ang, rr = o.r * view.s;
+    return {
+      x: c.x + Math.cos(a) * (rr + RESIZE_GAP), y: c.y + Math.sin(a) * (rr + RESIZE_GAP),
+      ex: c.x + Math.cos(a) * rr, ey: c.y + Math.sin(a) * rr, a
+    };
   };
 
   const MOVE_GAP = 64;
@@ -394,10 +404,19 @@
 
     // resize handle on selection
     if (sel) {
-      const hp = handlePos(sel);
-      ctx.beginPath(); ctx.arc(hp.x, hp.y, 10, 0, Math.PI * 2);
+      const resizing = drag && drag.part === 'handle';
+      const hp = resizing ? handlePos(sel, drag.ang) : handlePos(sel);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.55)';
+      ctx.beginPath(); ctx.moveTo(hp.ex, hp.ey); ctx.lineTo(hp.x, hp.y); ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(hp.ex, hp.ey); ctx.lineTo(hp.x, hp.y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hp.ex, hp.ey, 5, 0, Math.PI * 2);
       ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+      resizeIcon(hp.x, hp.y, hp.a, resizing);
+      ctx.restore();
     }
   }
   function moveIcon(x, y, active) {
@@ -416,6 +435,24 @@
       ctx.moveTo(tx, ty);
       ctx.lineTo(tx - dx * 6 + dy * 4.5, ty - dy * 6 + dx * 4.5);
       ctx.lineTo(tx - dx * 6 - dy * 4.5, ty - dy * 6 - dx * 4.5);
+      ctx.closePath(); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function resizeIcon(x, y, a, active) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.fillStyle = active ? '#ffe14d' : '#fff'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+    ctx.rotate(a);
+    ctx.fillStyle = '#0d130f'; ctx.strokeStyle = '#0d130f'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke();
+    [1, -1].forEach(d => {
+      ctx.beginPath();
+      ctx.moveTo(d * 14, 0);
+      ctx.lineTo(d * 7, -5.5);
+      ctx.lineTo(d * 7, 5.5);
       ctx.closePath(); ctx.fill();
     });
     ctx.restore();
@@ -443,7 +480,9 @@
   /* ---------- loupe ---------- */
   function showLoupe(p) {
     const dpr = view.dpr, o = drag.o;
-    const f = drag.part === 'move' ? { x: o.x, y: o.y } : toImg(p);
+    const f = drag.part === 'move'
+      ? { x: o.x, y: o.y }
+      : { x: o.x + Math.cos(drag.ang) * o.r, y: o.y + Math.sin(drag.ang) * o.r };
     const k = view.s * ZOOM, rw = LOUPE / k;
     const left = p.x > stage.clientWidth / 2 && p.y < 170;
     loupe.style.left = left ? '10px' : 'auto';
@@ -499,7 +538,7 @@
       const mp = movePos(sel);
       if (Math.hypot(p.x - mp.x, p.y - mp.y) <= 32) return { o: sel, part: 'move' };
       const hp = handlePos(sel);
-      if (Math.hypot(p.x - hp.x, p.y - hp.y) <= 26) return { o: sel, part: 'handle' };
+      if (Math.hypot(p.x - hp.x, p.y - hp.y) <= 32) return { o: sel, part: 'handle' };
     }
     const order = [];
     if (jack) order.push(jack);
@@ -531,7 +570,7 @@
         drag = { o: h.o, part: 'move', lx: p.x, ly: p.y, dr: 0, dir: moveDir(h.o) };
       } else if (h.part === 'handle') {
         const c = toScreen(h.o);
-        drag = { o: h.o, part: 'handle', lx: p.x, ly: p.y, dr: h.o.r - Math.hypot(p.x - c.x, p.y - c.y) / view.s };
+        drag = { o: h.o, part: 'handle', lx: p.x, ly: p.y, ang: resizeAng(h.o), dr: h.o.r - Math.hypot(p.x - c.x, p.y - c.y) / view.s };
       }
       // tapping the ring itself only selects it and shows the move icon
     } else if (mode) {
@@ -586,8 +625,8 @@
     let hint;
     if (!jack && mode === 'jack') hint = 'Tap the jack';
     else if (mode === 'bowl') hint = bowls.length ? 'Tap the next bowl, or drag to adjust' : 'Tap each bowl';
-    else hint = 'Tap a ring, then drag its arrow icon to move · white dot resizes';
-    if (sel && !drag) hint = 'Drag the arrow icon to move · drag the white dot to resize';
+    else hint = 'Tap a ring to select it, then use its icons to move or resize';
+    if (sel && !drag) hint = 'Cross icon moves the ring · double-arrow icon resizes it';
     if (drag) hint = drag.part === 'handle' ? 'Match the edge of the ring to the edge of the ball' : 'Centre the ring on the ball';
     $('hint').textContent = hint;
 
