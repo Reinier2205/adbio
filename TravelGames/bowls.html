@@ -87,16 +87,17 @@
   }
 
   #bar{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
     padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);
     background:var(--ink);border-top:1px solid var(--line);
   }
   #bar button{
-    padding:14px 4px;border-radius:12px;background:rgba(255,255,255,.08);
-    font-weight:700;border:2px solid transparent;
+    padding:14px 2px;border-radius:12px;background:rgba(255,255,255,.08);
+    font-weight:700;font-size:14px;border:2px solid transparent;
   }
   #bar button.on{border-color:var(--jack);background:rgba(255,225,77,.14)}
   #bar button#bBowl.on{border-color:var(--go);background:rgba(126,224,138,.14)}
+  #bar button#bAuto{background:var(--go);color:#07200c}
   #bar button:disabled{opacity:.35}
 
   /* ---------- settings ---------- */
@@ -157,6 +158,7 @@
     <div id="hint"></div>
   </div>
   <div id="bar">
+    <button id="bAuto">Auto</button>
     <button id="bJack">Jack</button>
     <button id="bBowl">+ Bowl</button>
     <button id="bDel">Delete</button>
@@ -357,11 +359,176 @@ function snapCircle(src, tx, ty, opt) {
     return { x: res.x / k, y: res.y / k, r: res.r / k };
   }
 
+  /* ---------- auto-detect ---------- */
+function detectBalls(src, opts) {
+  opts = opts || {};
+  const QT = opts.qMin || 0.34;                          // min share of circumference supported
+  // ---- shrink to a fast working size ----
+  const k = Math.min(1, 640 / Math.max(src.width, src.height));
+  const W = Math.max(8, Math.round(src.width * k)), H = Math.max(8, Math.round(src.height * k));
+  const sx = src.width / W, sy = src.height / H;
+  const ch = [0, 1, 2].map(() => new Float32Array(W * H));
+  for (let y = 0; y < H; y++) {
+    const ya = Math.floor(y * sy), yb = Math.max(ya + 1, Math.min(src.height, Math.floor((y + 1) * sy)));
+    for (let x = 0; x < W; x++) {
+      const xa = Math.floor(x * sx), xb = Math.max(xa + 1, Math.min(src.width, Math.floor((x + 1) * sx)));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = ya; yy < yb; yy++) for (let xx = xa; xx < xb; xx++) {
+        const i = (yy * src.width + xx) * 4; r += src.data[i]; g += src.data[i + 1]; b += src.data[i + 2]; n++;
+      }
+      const o = y * W + x; ch[0][o] = r / n; ch[1][o] = g / n; ch[2][o] = b / n;
+    }
+  }
+  // ---- light box blur (grass / turf texture) ----
+  const bb = 2, nb = 2 * bb + 1;
+  const blur = a => {
+    const t = new Float32Array(W * H), o = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      let s = 0;
+      for (let x = -bb; x <= bb; x++) s += a[y * W + Math.min(W - 1, Math.max(0, x))];
+      for (let x = 0; x < W; x++) {
+        t[y * W + x] = s / nb;
+        s += a[y * W + Math.min(W - 1, x + bb + 1)] - a[y * W + Math.max(0, x - bb)];
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let s = 0;
+      for (let y = -bb; y <= bb; y++) s += t[Math.min(H - 1, Math.max(0, y)) * W + x];
+      for (let y = 0; y < H; y++) {
+        o[y * W + x] = s / nb;
+        s += t[Math.min(H - 1, y + bb + 1) * W + x] - t[Math.max(0, y - bb) * W + x];
+      }
+    }
+    return o;
+  };
+  const sm = ch.map(blur);
+  // ---- gradient + edge list ----
+  const gx = new Float32Array(W * H), gy = new Float32Array(W * H), mg = new Float32Array(W * H);
+  let maxM = 1;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    let bm = 0, bx = 0, by = 0; const i = y * W + x;
+    for (let c = 0; c < 3; c++) {
+      const p = sm[c];
+      const ax = (p[i - W + 1] + 2 * p[i + 1] + p[i + W + 1]) - (p[i - W - 1] + 2 * p[i - 1] + p[i + W - 1]);
+      const ay = (p[i + W - 1] + 2 * p[i + W] + p[i + W + 1]) - (p[i - W - 1] + 2 * p[i - W] + p[i - W + 1]);
+      const m = ax * ax + ay * ay;
+      if (m > bm) { bm = m; bx = ax; by = ay; }
+    }
+    gx[i] = bx; gy[i] = by; mg[i] = Math.sqrt(bm); if (mg[i] > maxM) maxM = mg[i];
+  }
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < mg.length; i++) hist[Math.min(255, (mg[i] / maxM * 255) | 0)]++;
+  let acc = 0, bin = 0; const want = mg.length * 0.84;
+  while (bin < 255 && acc < want) acc += hist[bin++];
+  const thr = Math.max(12, bin / 255 * maxM);
+  const ex = [], ey = [], enx = [], eny = [];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, m = mg[i];
+    if (m >= thr) { ex.push(x); ey.push(y); enx.push(gx[i] / m); eny.push(gy[i] / m); }
+  }
+  const nE = ex.length;
+
+  // ---- sweep radii, collect local maxima of the vote planes ----
+  const minDim = Math.min(W, H);
+  const rLo = Math.max(5, minDim * 0.012), rHi = minDim * 0.10;
+  const cands = [];
+  const plane = new Uint16Array(W * H), tmp = new Uint16Array(W * H), sum = new Uint16Array(W * H);
+  for (let r = rLo; r <= rHi; r *= 1.07) {
+    plane.fill(0);
+    for (let e = 0; e < nE; e++) {
+      for (let s = -1; s <= 1; s += 2) {
+        const cx = Math.round(ex[e] + s * r * enx[e]), cy = Math.round(ey[e] + s * r * eny[e]);
+        if (cx >= 0 && cy >= 0 && cx < W && cy < H) plane[cy * W + cx]++;
+      }
+    }
+    for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; tmp[i] = plane[i - 1] + plane[i] + plane[i + 1]; }
+    for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const i = y * W + x; sum[i] = tmp[i - W] + tmp[i] + tmp[i + W]; }
+    const norm = 2 * Math.PI * r, minSum = QT * norm, local = [];
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+      const i = y * W + x, v = sum[i];
+      if (v < minSum) continue;
+      if (v > sum[i - 1] && v > sum[i - W] && v > sum[i - W - 1] && v > sum[i - W + 1] &&
+          v >= sum[i + 1] && v >= sum[i + W] && v >= sum[i + W - 1] && v >= sum[i + W + 1]) local.push({ x, y, r, q: v / norm });
+    }
+    local.sort((a, b) => b.q - a.q);
+    for (let i = 0; i < Math.min(40, local.length); i++) cands.push(local[i]);
+  }
+
+  // ---- a real ball looks different inside than the ground just outside it ----
+  const contrast = c => {
+    const inner = [0, 0, 0]; let n = 0;
+    for (let a = 0; a < 6.2832; a += 0.9) for (const f of [0, 0.35]) {
+      const x = Math.round(c.x + Math.cos(a) * c.r * f), y = Math.round(c.y + Math.sin(a) * c.r * f);
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      for (let k2 = 0; k2 < 3; k2++) inner[k2] += ch[k2][y * W + x]; n++;
+    }
+    if (n < 4) return 0;
+    const outer = [[], [], []];
+    for (let a = 0; a < 6.2832; a += 0.26) for (const f of [1.25, 1.5]) {
+      const x = Math.round(c.x + Math.cos(a) * c.r * f), y = Math.round(c.y + Math.sin(a) * c.r * f);
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      for (let k2 = 0; k2 < 3; k2++) outer[k2].push(ch[k2][y * W + x]);
+    }
+    if (outer[0].length < 12) return 0;
+    let d2 = 0;
+    for (let k2 = 0; k2 < 3; k2++) {
+      outer[k2].sort((p, q) => p - q);
+      const med = outer[k2][outer[k2].length >> 1], diff = inner[k2] / n - med;
+      d2 += diff * diff;
+    }
+    return Math.sqrt(d2);
+  };
+  const CT = opts.contrast || 38;
+  const good = cands.filter(c => (c.contrast = contrast(c)) >= CT);
+
+  // ---- non-maximum suppression across space and radius ----
+  good.forEach(c => { c.score = c.q * c.r; });   // total votes: big, well-supported circles first
+  good.sort((a, b) => b.score - a.score);
+  const kept = [];
+  for (const c of good) {
+    let ok = true;
+    for (const a of kept) {
+      const d = Math.hypot(a.x - c.x, a.y - c.y), rmin = Math.min(a.r, c.r), rmax = Math.max(a.r, c.r);
+      if (d < 1.6 * rmin) { ok = false; break; }                       // overlapping / shadow / inner logo ring
+      if (d < 1.15 * rmax && rmin < 0.8 * rmax) { ok = false; break; }  // small circle on or inside a big one
+    }
+    if (ok) kept.push(c);
+    if (kept.length >= 40) break;
+  }
+  if (!kept.length) return { jack: null, bowls: [], all: [] };
+
+  // ---- decide the bowl size: radius cluster with the most support ----
+  let bestR = 0, bestSum = 0;
+  for (const c of kept) {
+    let s = 0;
+    for (const o of kept) if (o.r >= c.r * 0.85 && o.r <= c.r * 1.18) s += o.q * o.r;
+    if (s > bestSum * 1.05 || (s >= bestSum * 0.95 && c.r > bestR && bestSum > 0 && s >= bestSum)) { bestSum = s; bestR = c.r; }
+  }
+  const bowlsC = kept.filter(o => o.r >= bestR * 0.82 && o.r <= bestR * 1.22).slice(0, 16);
+  const jackC = kept.filter(o => o.r >= bestR * 0.33 && o.r <= bestR * 0.78).sort((a, b) => b.q - a.q)[0] || null;
+
+  // ---- refine each hit with the tap-to-snap fitter, back to src coordinates ----
+  const refine = (c, lo, hi) => {
+    const tx = c.x * sx, ty = c.y * sy, r0 = c.r * (sx + sy) / 2;
+    const s = snapCircle(src, tx, ty, { rMin: r0 * lo, rMax: r0 * hi });
+    return s && s.quality >= 0.15 ? { x: s.x, y: s.y, r: s.r, q: s.quality } : { x: tx, y: ty, r: r0, q: c.q };
+  };
+  const bowls = bowlsC.map(c => refine(c, 0.9, 1.1));
+  const jack = jackC ? refine(jackC, 0.85, 1.15) : null;
+  return { jack, bowls, all: kept.map(c => ({ x: c.x * sx, y: c.y * sy, r: c.r * (sx + sy) / 2, q: c.q })) };
+}
+
   let stream = null;
   let photo = null, imgW = 0, imgH = 0;
   let jack = null, bowls = [], sel = null, mode = 'jack';
   let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
   let drag = null;
+  let flashMsg = '', flashT = null;
+  function flash(m) {
+    flashMsg = m; clearTimeout(flashT);
+    flashT = setTimeout(() => { flashMsg = ''; ui(); }, 5000);
+    ui();
+  }
 
   /* ---------- camera ---------- */
   async function startCam() {
@@ -781,6 +948,8 @@ function snapCircle(src, tx, ty, opt) {
     else if (mode === 'bowl') hint = bowls.length ? 'Tap the next bowl, or drag to adjust' : 'Tap each bowl';
     else hint = 'Tap a ring to select it, then use its icons to move or resize';
     if (sel && !drag) hint = 'Cross icon moves the ring · double-arrow icon resizes it';
+    if (!jack && !bowls.length && mode === 'jack') hint = 'Tap Auto, or tap the jack yourself';
+    if (flashMsg) hint = flashMsg;
     if (drag) hint = drag.part === 'handle' ? 'Match the edge of the ring to the edge of the ball' : 'Centre the ring on the ball';
     $('hint').textContent = hint;
 
@@ -789,6 +958,38 @@ function snapCircle(src, tx, ty, opt) {
     $('bDel').disabled = !sel;
   }
 
+  function runAuto() {
+    let res = null;
+    try { res = detectBalls(work); } catch (err) { res = null; }
+    $('bAuto').disabled = false; $('bAuto').textContent = 'Auto';
+    if (!res || (!res.jack && !res.bowls.length)) {
+      if (!jack) mode = 'jack';
+      draw(); flash('Nothing found. Tap the jack, then each bowl.');
+      return;
+    }
+    const k = work.k;
+    bowls = res.bowls.map(b => ({ x: b.x / k, y: b.y / k, r: b.r / k }));
+    if (S.link && bowls.length) {
+      const rs = bowls.map(b => b.r).sort((a, b) => a - b), med = rs[rs.length >> 1];
+      bowls.forEach(b => { b.r = med; });
+    }
+    jack = res.jack ? { x: res.jack.x / k, y: res.jack.y / k, r: res.jack.r / k } : null;
+    sel = null; drag = null;
+    mode = !jack ? 'jack' : (!bowls.length ? 'bowl' : null);
+    draw();
+    const n = bowls.length;
+    if (jack && n) flash('Found the jack and ' + n + (n === 1 ? ' bowl' : ' bowls') + '. Tap a ring to adjust, or Delete a wrong one.');
+    else if (jack) flash('Found the jack but no bowls. Tap each bowl.');
+    else flash('Found ' + n + (n === 1 ? ' bowl' : ' bowls') + ' but not the jack. Tap the jack.');
+  }
+  $('bAuto').onclick = () => {
+    if (!photo) return;
+    if (!work) buildWork();
+    if (!work) { flash('Could not read this photo for detection.'); return; }
+    $('bAuto').disabled = true; $('bAuto').textContent = '…';
+    flash('Looking for the jack and bowls…');
+    setTimeout(runAuto, 40);
+  };
   $('bJack').onclick = () => {
     if (jack) { sel = jack; mode = null; }
     else { mode = 'jack'; sel = null; }
