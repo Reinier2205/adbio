@@ -51,7 +51,7 @@
     border:1px solid var(--line);text-align:center;font-weight:600;
   }
   #camBottom .spacer{min-width:96px}
-  #file{display:none}
+  #file{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 
   /* ---------- measure ---------- */
   #head{
@@ -59,9 +59,9 @@
     padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;
     background:var(--ink);border-bottom:1px solid var(--line);
   }
-  #head h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
-  #head .acts{display:flex;gap:6px}
-  #head button{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600}
+  #head h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+  #head .acts{display:flex;gap:4px}
+  #head button,#head .hbtn{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600;font-size:15px;cursor:pointer}
   #stage{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
   #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 
@@ -128,22 +128,24 @@
 <section id="cam" class="screen">
   <video id="video" playsinline muted autoplay></video>
   <div id="camTop">
-    Hold the phone flat, straight above the head.<br>Keep the jack and every bowl in frame.
+    Hold the phone flat, straight above the head.<br>Keep the jack and every bowl in frame.<br>Or tap Upload to use a photo you already have.
     <div id="camMsg"></div>
   </div>
   <div id="camBottom">
-    <label class="pill" for="file">Photo</label>
+    <label class="pill" for="file">Upload</label>
     <button id="shutter" aria-label="Take photo"></button>
     <span class="spacer"></span>
   </div>
-  <input id="file" type="file" accept="image/*">
 </section>
+
+<input id="file" type="file" accept="image/*">
 
 <!-- Measure -->
 <section id="measure" class="screen" hidden>
   <div id="head">
     <h1>Bowls Measure</h1>
     <div class="acts">
+      <label class="hbtn" for="file">Upload</label>
       <button id="bRetake">Retake</button>
       <button id="bSet">Settings</button>
     </div>
@@ -183,6 +185,10 @@
       <input id="sLink" type="checkbox">
     </div>
     <div class="row">
+      <label for="sSnap">Snap rings to the ball<small>Fits the ring to the ball you tap; turn off to place by hand</small></label>
+      <input id="sSnap" type="checkbox">
+    </div>
+    <div class="row">
       <label for="sUnit">Units</label>
       <select id="sUnit"><option value="cm">cm</option><option value="mm">mm</option><option value="in">inches</option></select>
     </div>
@@ -203,10 +209,153 @@
 
   /* ---------- state ---------- */
   const S = Object.assign(
-    { jackMm: 63.5, bowlMm: 125, ref: 'jack', link: true, unit: 'cm' },
+    { jackMm: 63.5, bowlMm: 125, ref: 'jack', link: true, unit: 'cm', snap: true },
     (() => { try { return JSON.parse(localStorage.getItem('bowlsSettings')) || {}; } catch (e) { return {}; } })()
   );
   const saveSettings = () => { try { localStorage.setItem('bowlsSettings', JSON.stringify(S)); } catch (e) {} };
+
+  /* ---------- tap-to-snap ---------- */
+function snapCircle(src, tx, ty, opt) {
+  const W = src.width, H = src.height, D = src.data;
+  const rMin = Math.max(3, opt.rMin), rMax = Math.max(rMin, opt.rMax);
+  const rMid = (rMin + rMax) / 2;
+  const cmax = Math.ceil(Math.max(rMax * 0.9, 8));       // how far the centre may move from the tap
+  const pad = Math.ceil(rMax * 1.2) + 2;                  // edge pixels this far beyond that count
+  const x0 = Math.max(1, Math.floor(tx - cmax - pad)), x1 = Math.min(W - 2, Math.ceil(tx + cmax + pad));
+  const y0 = Math.max(1, Math.floor(ty - cmax - pad)), y1 = Math.min(H - 2, Math.ceil(ty + cmax + pad));
+  const rw = x1 - x0 + 1, rh = y1 - y0 + 1;
+  if (rw < 8 || rh < 8) return null;
+
+  // --- smooth the region (kills grass / turf texture), then gradient ---
+  const b = Math.max(1, Math.round(rMid * 0.06));
+  const bx0 = x0 - 1 - b, by0 = y0 - 1 - b, bx1 = x1 + 1 + b, by1 = y1 + 1 + b;
+  const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+  const ch = [0, 1, 2].map(() => new Float32Array(bw * bh));
+  for (let y = 0; y < bh; y++) {
+    const sy = Math.min(H - 1, Math.max(0, by0 + y));
+    for (let x = 0; x < bw; x++) {
+      const sx = Math.min(W - 1, Math.max(0, bx0 + x)), i = (sy * W + sx) * 4;
+      for (let c = 0; c < 3; c++) ch[c][y * bw + x] = D[i + c];
+    }
+  }
+  const boxBlur = (a) => {
+    const t = new Float32Array(a.length), n = 2 * b + 1;
+    for (let y = 0; y < bh; y++) {
+      let sum = 0;
+      for (let x = -b; x <= b; x++) sum += a[y * bw + Math.min(bw - 1, Math.max(0, x))];
+      for (let x = 0; x < bw; x++) {
+        t[y * bw + x] = sum / n;
+        sum += a[y * bw + Math.min(bw - 1, x + b + 1)] - a[y * bw + Math.max(0, x - b)];
+      }
+    }
+    const o = new Float32Array(a.length);
+    for (let x = 0; x < bw; x++) {
+      let sum = 0;
+      for (let y = -b; y <= b; y++) sum += t[Math.min(bh - 1, Math.max(0, y)) * bw + x];
+      for (let y = 0; y < bh; y++) {
+        o[y * bw + x] = sum / n;
+        sum += t[Math.min(bh - 1, y + b + 1) * bw + x] - t[Math.max(0, y - b) * bw + x];
+      }
+    }
+    return o;
+  };
+  const sm = ch.map(boxBlur);
+  const gxA = new Float32Array(rw * rh), gyA = new Float32Array(rw * rh), mgA = new Float32Array(rw * rh);
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let bestM = 0, bgx = 0, bgy = 0;
+      const bi = (y - by0) * bw + (x - bx0);
+      for (let c = 0; c < 3; c++) {
+        const p = sm[c], up = bi - bw, dn = bi + bw;
+        const gx = (p[up + 1] + 2 * p[bi + 1] + p[dn + 1]) - (p[up - 1] + 2 * p[bi - 1] + p[dn - 1]);
+        const gy = (p[dn - 1] + 2 * p[dn] + p[dn + 1]) - (p[up - 1] + 2 * p[up] + p[up + 1]);
+        const m = gx * gx + gy * gy;
+        if (m > bestM) { bestM = m; bgx = gx; bgy = gy; }
+      }
+      const k = (y - y0) * rw + (x - x0);
+      gxA[k] = bgx; gyA[k] = bgy; mgA[k] = Math.sqrt(bestM);
+    }
+  }
+  // edge threshold: top ~18% of gradient magnitudes in the window
+  const sorted = Float32Array.from(mgA).sort();
+  const thr = Math.max(12, sorted[Math.floor(sorted.length * 0.82)]);
+
+  // --- accumulator over (radius, centre) ---
+  const nR = Math.min(12, Math.max(1, Math.round(rMax - rMin) + 1));
+  const radii = [];
+  for (let i = 0; i < nR; i++) radii.push(nR === 1 ? rMin : rMin + (rMax - rMin) * i / (nR - 1));
+  const size = 2 * cmax + 1;
+  const ox = Math.round(tx) - cmax, oy = Math.round(ty) - cmax;
+  const acc = radii.map(() => new Float32Array(size * size));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const k = (y - y0) * rw + (x - x0), m = mgA[k];
+      if (m < thr) continue;
+      const nx = gxA[k] / m, ny = gyA[k] / m;
+      for (let ri = 0; ri < nR; ri++) {
+        const r = radii[ri], a = acc[ri];
+        for (let s = -1; s <= 1; s += 2) {
+          const cx = Math.round(x + s * r * nx) - ox, cy = Math.round(y + s * r * ny) - oy;
+          if (cx >= 0 && cy >= 0 && cx < size && cy < size) a[cy * size + cx] += 1;
+        }
+      }
+    }
+  }
+
+  // --- pick the best centre/radius ---
+  const sig = 0.7 * rMid;
+  let best = null;
+  for (let ri = 0; ri < nR; ri++) {
+    const r = radii[ri], a = acc[ri];
+    for (let cy = 1; cy < size - 1; cy++) {
+      for (let cx = 1; cx < size - 1; cx++) {
+        // 3x3 smoothing of the votes
+        let v = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) v += a[(cy + dy) * size + cx + dx];
+        v /= 9;
+        const ddx = cx + ox - tx, ddy = cy + oy - ty;
+        const prior = Math.exp(-(ddx * ddx + ddy * ddy) / (2 * sig * sig));
+        const q = v / (2 * Math.PI * r) * 9;            // rough share of the circumference supported
+        const score = q * prior * Math.pow(r / rMax, 0.25);
+        if (!best || score > best.score) best = { score, x: cx + ox, y: cy + oy, r, q };
+      }
+    }
+  }
+  if (!best) return null;
+  return { x: best.x, y: best.y, r: best.r, quality: best.q };
+}
+
+  let work = null;
+  function buildWork() {
+    work = null;
+    try {
+      const k = Math.min(1, 1000 / Math.max(imgW, imgH));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(imgW * k)); c.height = Math.max(1, Math.round(imgH * k));
+      c.getContext('2d').drawImage(photo, 0, 0, c.width, c.height);
+      const id = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      work = { data: id.data, width: id.width, height: id.height, k: id.width / imgW };
+    } catch (err) { work = null; }
+  }
+  // find the ring that best fits the ball under a tap; returns image coords or null
+  function snapAt(q, isJack) {
+    if (!work || !S.snap) return null;
+    const k = work.k, minDim = Math.min(imgW, imgH);
+    let r0, lo, hi;
+    if (isJack) {
+      if (bowls.length) { r0 = bowls[0].r * S.jackMm / S.bowlMm; lo = 0.7; hi = 1.3; }
+      else { r0 = minDim * 0.03; lo = 0.45; hi = 2.2; }
+    } else if (bowls.length) { r0 = bowls[0].r; lo = 0.9; hi = 1.1; }
+    else if (jack) { r0 = jack.r * S.bowlMm / S.jackMm; lo = 0.75; hi = 1.25; }
+    else { r0 = minDim * 0.06; lo = 0.4; hi = 1.6; }
+    let res = snapCircle(work, q.x * k, q.y * k, { rMin: r0 * lo * k, rMax: r0 * hi * k });
+    if (!res || res.quality < 0.15) return null;
+    if (hi / lo > 1.3) {   // coarse radius search: refine around the first answer
+      const r2 = snapCircle(work, res.x, res.y, { rMin: res.r * 0.92, rMax: res.r * 1.08 });
+      if (r2 && r2.quality >= res.quality * 0.8) res = r2;
+    }
+    return { x: res.x / k, y: res.y / k, r: res.r / k };
+  }
 
   let stream = null;
   let photo = null, imgW = 0, imgH = 0;
@@ -227,7 +376,7 @@
       video.srcObject = stream;
       await video.play();
     } catch (err) {
-      $('camMsg').textContent = 'Camera unavailable. Tap Photo to take or choose a picture instead.';
+      $('camMsg').textContent = 'Camera unavailable. Tap Upload to choose a picture instead.';
     }
   }
   function stopCam() {
@@ -263,6 +412,7 @@
 
   function setPhoto(c) {
     photo = c; imgW = c.width; imgH = c.height;
+    buildWork();
     jack = null; bowls = []; sel = null; mode = 'jack'; drag = null;
     camScreen.hidden = true; mScreen.hidden = false;
     requestAnimationFrame(() => { layout(); ui(); });
@@ -525,11 +675,15 @@
     const q = toImg(p);
     if (q.x < 0 || q.y < 0 || q.x > imgW || q.y > imgH) return null;
     if (mode === 'jack') {
-      jack = { x: q.x, y: q.y, r: defJackR() };
+      const sn = snapAt(q, true);
+      jack = sn ? { x: sn.x, y: sn.y, r: sn.r } : { x: q.x, y: q.y, r: defJackR() };
       mode = 'bowl';
       return jack;
     }
-    const b = { x: q.x, y: q.y, r: defBowlR() };
+    const sn = snapAt(q, false);
+    let b;
+    if (sn) b = { x: sn.x, y: sn.y, r: (S.link && bowls.length) ? bowls[0].r : sn.r };
+    else b = { x: q.x, y: q.y, r: defBowlR() };
     bowls.push(b);
     return b;
   }
@@ -660,20 +814,20 @@
   /* ---------- settings ---------- */
   function fillSettings() {
     $('sRef').value = S.ref; $('sJack').value = S.jackMm; $('sBowl').value = S.bowlMm;
-    $('sLink').checked = S.link; $('sUnit').value = S.unit;
+    $('sLink').checked = S.link; $('sSnap').checked = S.snap; $('sUnit').value = S.unit;
   }
   function readSettings() {
     S.ref = $('sRef').value;
     const j = parseFloat($('sJack').value), b = parseFloat($('sBowl').value);
     if (j > 0) S.jackMm = j;
     if (b > 0) S.bowlMm = b;
-    S.link = $('sLink').checked; S.unit = $('sUnit').value;
+    S.link = $('sLink').checked; S.snap = $('sSnap').checked; S.unit = $('sUnit').value;
     saveSettings(); draw(); ui();
   }
   $('bSet').onclick = () => { fillSettings(); $('sheet').hidden = false; };
   $('close').onclick = () => { $('sheet').hidden = true; };
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').hidden = true; });
-  ['sRef', 'sJack', 'sBowl', 'sLink', 'sUnit'].forEach(id => $(id).addEventListener('change', readSettings));
+  ['sRef', 'sJack', 'sBowl', 'sLink', 'sSnap', 'sUnit'].forEach(id => $(id).addEventListener('change', readSettings));
 
   /* ---------- boot ---------- */
   window.addEventListener('resize', layout);
