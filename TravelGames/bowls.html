@@ -4,123 +4,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d130f">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
 <title>Bowls Measure</title>
 <style>
   :root{
-    --ink:#0d130f;
-    --panel:rgba(10,16,12,.84);
-    --line:rgba(255,255,255,.16);
-    --jack:#ffe14d;
-    --go:#7ee08a;
+    --paper:#FFFFFF;
+    --ink:#0A1633;
+    --muted:#36456B;
+    --line:#B9C6E6;
+    --tint:#EAF0FF;
+    --blue:#1747D1;
+    --gold:#FFC400;
+    --pink:#E0197D;
+    --red:#C8102E;
+    --green:#06703F;
+    --aqua:#00A3C4;
+    --orange:#FF6A13;
   }
+  html{font-size:17px}
+  html.big{font-size:20px}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
   html,body{
-    margin:0;height:100%;background:#000;color:#fff;
-    font:15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
-    overscroll-behavior:none;-webkit-user-select:none;user-select:none;
-    -webkit-touch-callout:none;
+    margin:0;height:100%;background:var(--paper);color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    line-height:1.3;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-text-size-adjust:100%;
   }
-  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink)}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+  svg.i{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+
+  /* shared buttons */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:.55rem;
+    min-height:3.5rem;padding:.7rem 1.1rem;border-radius:18px;
+    border:3px solid var(--ink);background:var(--paper);color:var(--ink);
+    font-weight:800;font-size:1.1rem;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.gold{background:var(--gold);color:var(--ink)}
 
   /* ---------- camera ---------- */
+  #cam{background:#000}
   #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
   #camTop{
     position:relative;z-index:2;margin:calc(env(safe-area-inset-top) + 12px) 14px 0;
-    padding:10px 14px;border-radius:12px;background:var(--panel);
-    font-size:14px;text-align:center;
+    padding:.75rem 1rem;border-radius:20px;background:var(--paper);border:3px solid var(--ink);
+    font-weight:800;font-size:1.08rem;
   }
-  #camMsg{color:#ffb4a8;margin-top:6px}
+  #camTop small{display:block;margin-top:.15rem;font-size:.9rem;font-weight:600;color:var(--muted)}
+  #camMsg{margin-top:.4rem;font-size:.92rem;font-weight:800;color:var(--red)}
   #camMsg:empty{display:none}
-  #camBottom{
-    position:relative;z-index:2;margin-top:auto;
-    display:flex;align-items:center;justify-content:space-between;
-    padding:0 28px calc(env(safe-area-inset-bottom) + 24px);
+  #level{
+    position:relative;z-index:2;margin:auto 14px 12px;
+    display:flex;align-items:center;gap:.9rem;padding:.7rem .9rem;
+    border-radius:20px;background:var(--paper);border:3px solid var(--ink);
   }
+  #gauge{
+    position:relative;flex:none;width:4.6rem;height:4.6rem;border-radius:50%;
+    border:4px solid var(--ink);background:var(--tint);
+  }
+  #gauge::before,#gauge::after{content:"";position:absolute;background:rgba(10,22,51,.35)}
+  #gauge::before{left:50%;top:6px;bottom:6px;width:2px;transform:translateX(-50%)}
+  #gauge::after{top:50%;left:6px;right:6px;height:2px;transform:translateY(-50%)}
+  #gauge .mid{position:absolute;left:50%;top:50%;width:1.7rem;height:1.7rem;border-radius:50%;border:3px solid var(--ink);transform:translate(-50%,-50%);opacity:.45}
+  #dot{
+    position:absolute;left:50%;top:50%;width:1.5rem;height:1.5rem;border-radius:50%;
+    background:#8A93AD;border:3px solid var(--ink);transform:translate(-50%,-50%);z-index:1;
+  }
+  #level.good #dot{background:var(--green)}
+  #level.fair #dot{background:var(--gold)}
+  #level.bad #dot{background:var(--red)}
+  #lvTxt{flex:1;min-width:0}
+  #lvTitle{font-weight:900;font-size:1.2rem;line-height:1.15}
+  #lvSub{font-size:.92rem;font-weight:600;color:var(--muted);margin-top:.15rem}
+  #lvBtn{margin-top:.5rem;min-height:2.8rem;font-size:1rem;padding:.4rem .9rem}
+  #camBottom{
+    position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+    padding:0 18px calc(env(safe-area-inset-bottom) + 20px);
+  }
+  #camBottom .side{display:flex;justify-content:flex-start}
+  #camBottom .side .btn{padding:.5rem .8rem;font-size:1.02rem;min-height:3.3rem}
   #shutter{
-    width:78px;height:78px;border-radius:50%;background:#fff;
-    border:5px solid rgba(0,0,0,.35);background-clip:padding-box;
-    box-shadow:0 0 0 4px #fff;
+    width:5.4rem;height:5.4rem;border-radius:50%;background:var(--gold);
+    border:5px solid var(--ink);box-shadow:0 0 0 5px #fff;flex:none;
   }
   #shutter:active{transform:scale(.94)}
-  .pill{
-    min-width:96px;padding:12px 16px;border-radius:999px;background:var(--panel);
-    border:1px solid var(--line);text-align:center;font-weight:600;
-  }
-  #camBottom .spacer{min-width:96px}
   #file{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 
   /* ---------- measure ---------- */
-  #head{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;
-    background:var(--ink);border-bottom:1px solid var(--line);
+  #head{background:var(--paper);padding-top:env(safe-area-inset-top);border-bottom:3px solid var(--ink)}
+  .stripe{height:8px;background:linear-gradient(90deg,var(--red) 0 20%,var(--gold) 20% 40%,var(--blue) 40% 60%,var(--pink) 60% 80%,var(--green) 80% 100%)}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
+  .brand{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:1.05rem;line-height:1.05;min-width:0}
+  .brand svg{width:2.2rem;height:2.2rem;flex:none}
+  html.big .brand span{display:none}
+  @media (max-width:359px){.brand span{display:none}}
+  .acts{display:flex;gap:6px}
+  .tool{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-width:3.9rem;min-height:3.5rem;padding:.25rem .4rem;border-radius:14px;
+    border:3px solid var(--ink);background:var(--paper);
+    font-weight:800;font-size:.76rem;cursor:pointer;
   }
-  #head h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
-  #head .acts{display:flex;gap:4px}
-  #head button,#head .hbtn{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600;font-size:15px;cursor:pointer}
-  #stage{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
+  .tool svg.i{width:1.45rem;height:1.45rem}
+  .tool:active{background:var(--tint)}
+
+  #tiltChip{
+    position:absolute;top:10px;right:10px;z-index:3;
+    display:flex;align-items:center;gap:.4rem;padding:.45rem .8rem;border-radius:999px;
+    border:3px solid var(--ink);font-weight:900;font-size:.92rem;box-shadow:0 3px 10px rgba(0,0,0,.35);
+  }
+  #tiltChip.ok{background:var(--green);color:#fff}
+  #tiltChip.warn{background:var(--gold);color:var(--ink)}
+  #tiltChip.bad{background:var(--red);color:#fff}
+  #tiltChip.info{background:var(--paper);color:var(--ink)}
+
+  #stage{position:relative;flex:1;min-height:0;background:#0A1633;overflow:hidden}
   #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 
-  #results{
-    position:absolute;top:10px;left:10px;z-index:3;min-width:150px;
-    padding:10px 14px;border-radius:14px;background:var(--panel);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-    border:1px solid var(--line);font-size:19px;font-weight:700;
-    font-variant-numeric:tabular-nums;pointer-events:none;
-  }
-  #results div+div{margin-top:3px}
-  #results .none{font-size:13px;font-weight:500;color:rgba(255,255,255,.7)}
-
   #hint{
-    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;
-    max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;
-    background:var(--panel);border:1px solid var(--line);
-    font-size:13px;text-align:center;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    min-height:3.4rem;padding:.4rem .9rem;background:var(--tint);border-top:3px solid var(--ink);
+    font-size:1.02rem;font-weight:800;
   }
+  #results{
+    display:flex;gap:8px;overflow-x:auto;padding:.55rem .7rem;background:var(--paper);
+    border-top:3px solid var(--ink);-webkit-overflow-scrolling:touch;
+  }
+  #results .chip{
+    flex:none;display:flex;align-items:center;gap:.5rem;padding:.25rem .8rem .25rem .3rem;
+    border-radius:999px;border:3px solid var(--ink);background:var(--paper);font:inherit;color:var(--ink);
+  }
+  #results .chip.sel{background:var(--tint);box-shadow:0 0 0 3px var(--blue)}
+  #results .badge{
+    flex:none;width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;
+    font-weight:900;font-size:1.1rem;border:3px solid var(--ink);
+  }
+  #results .dist{font-size:1.4rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #results .none{padding:.35rem .3rem;font-weight:800;font-size:1rem}
   #loupe{
-    position:absolute;top:10px;z-index:4;width:120px;height:120px;border-radius:50%;
-    border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.6);display:none;pointer-events:none;
+    position:absolute;top:10px;z-index:4;width:140px;height:140px;border-radius:50%;
+    border:4px solid #fff;box-shadow:0 0 0 3px var(--ink),0 6px 20px rgba(0,0,0,.6);
+    display:none;pointer-events:none;
   }
 
   #bar{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
-    padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);
-    background:var(--ink);border-top:1px solid var(--line);
+    padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);
+    background:var(--paper);border-top:3px solid var(--ink);
   }
-  #bar button{
-    padding:14px 2px;border-radius:12px;background:rgba(255,255,255,.08);
-    font-weight:700;font-size:14px;border:2px solid transparent;
+  #bAuto{width:100%;min-height:3.8rem;font-size:1.3rem;border-radius:20px}
+  #bAuto svg.i{width:1.8rem;height:1.8rem}
+  #bAuto:disabled{opacity:.7}
+  .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .row4 button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:4.1rem;border-radius:16px;border:3px solid var(--ink);background:var(--paper);
+    font-weight:800;font-size:.9rem;
   }
-  #bar button.on{border-color:var(--jack);background:rgba(255,225,77,.14)}
-  #bar button#bBowl.on{border-color:var(--go);background:rgba(126,224,138,.14)}
-  #bar button#bAuto{background:var(--go);color:#07200c}
-  #bar button:disabled{opacity:.35}
+  .row4 button.on{background:var(--blue);color:#fff}
+  .row4 button#bDel{color:var(--red)}
+  .row4 button:disabled{opacity:.35}
+  .row4 button:active:not(:disabled){transform:translateY(1px)}
 
-  /* ---------- settings ---------- */
-  #sheet{
-    position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);
-    display:flex;align-items:flex-end;
-  }
-  #sheet .card{
-    width:100%;max-height:85%;overflow:auto;background:#161e19;
-    border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);
+  /* ---------- sheets and dialogs ---------- */
+  .modal{position:fixed;inset:0;z-index:20;background:rgba(10,22,51,.7);display:flex;align-items:flex-end}
+  .modal.mid{align-items:center;padding:20px}
+  .sheet{
+    width:100%;max-height:90%;overflow:auto;background:var(--paper);
+    border-radius:26px 26px 0 0;border:3px solid var(--ink);border-bottom:0;
+    padding:1.1rem 1.1rem calc(env(safe-area-inset-bottom) + 1.1rem);
     -webkit-user-select:auto;user-select:auto;
   }
-  #sheet h2{margin:0 0 12px;font-size:18px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-  .row label{flex:1}
-  .row small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+  .sheet h2,.dcard h2{margin:0 0 .6rem;font-size:1.45rem;font-weight:900}
+  .sheet h3{margin:1.1rem 0 .3rem;font-size:1.05rem;font-weight:900}
+  .steps{margin:0;padding-left:1.4rem;font-size:1rem;font-weight:600}
+  .steps li{margin:.3rem 0}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.75rem 0;border-top:2px solid var(--line)}
+  .row label{flex:1;font-weight:800;font-size:1.05rem}
+  .row small{display:block;margin-top:.15rem;color:var(--muted);font-size:.85rem;font-weight:600}
   .row input[type=number],.row select{
-    width:104px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
-    background:#0d130f;color:#fff;font-size:16px;
+    width:7.2rem;min-height:3.2rem;padding:.4rem .6rem;border-radius:14px;
+    border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:800;font-size:1.1rem;
   }
-  .row input[type=checkbox]{width:26px;height:26px}
-  #sheet .note{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.65)}
-  #close{margin-top:14px;width:100%;padding:14px;border-radius:12px;background:var(--go);color:#07200c;font-weight:800}
+  .row input[type=checkbox]{width:2rem;height:2rem;accent-color:var(--blue)}
+  .note{margin:.8rem 0 0;font-size:.9rem;font-weight:600;color:var(--muted)}
+  #close{margin-top:1rem;width:100%}
+  .dcard{
+    width:100%;max-width:26rem;margin:0 auto;background:var(--paper);border:3px solid var(--ink);
+    border-radius:26px;padding:1.2rem;
+  }
+  .dcard p{margin:0 0 1rem;font-size:1.05rem;font-weight:600}
+  .dcard .btn{width:100%}
+  .dcard .btn+.btn{margin-top:.6rem}
 </style>
 </head>
 <body>
@@ -129,57 +210,93 @@
 <section id="cam" class="screen">
   <video id="video" playsinline muted autoplay></video>
   <div id="camTop">
-    Hold the phone flat, straight above the head.<br>Keep the jack and every bowl in frame.<br>Or tap Upload to use a photo you already have.
+    Hold the phone flat, straight above the bowls
+    <small>Keep the jack and every bowl in the picture.</small>
     <div id="camMsg"></div>
   </div>
+  <div id="level" class="none">
+    <div id="gauge"><div class="mid"></div><div id="dot"></div></div>
+    <div id="lvTxt">
+      <div id="lvTitle">Level guide</div>
+      <div id="lvSub"></div>
+      <button id="lvBtn" class="btn primary" hidden>Turn on level guide</button>
+    </div>
+  </div>
   <div id="camBottom">
-    <label class="pill" for="file">Upload</label>
+    <div class="side">
+      <label class="btn" for="file">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>Upload
+      </label>
+    </div>
     <button id="shutter" aria-label="Take photo"></button>
-    <span class="spacer"></span>
+    <div class="side"></div>
+  </div>
+</section>
+
+<!-- Measure -->
+<section id="measure" class="screen" hidden>
+  <header id="head">
+    <div class="stripe"></div>
+    <div class="hrow">
+      <div class="brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="21" cy="27" r="17" fill="#1747D1"/>
+          <path d="M5 25c8-7 15 4 23-2 7-5 9 5 7 9-5 9-19 11-27 4z" fill="#FFC400"/>
+          <path d="M9 36c6 5 14 4 20-2" fill="none" stroke="#E0197D" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="21" cy="27" r="17" fill="none" stroke="#0A1633" stroke-width="3"/>
+          <circle cx="39" cy="11" r="6" fill="#fff" stroke="#0A1633" stroke-width="3"/>
+        </svg>
+        <span>Bowls<br>Measure</span>
+      </div>
+      <div class="acts">
+        <button id="bRetake" class="tool"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+        <label class="tool" for="file"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>Upload</label>
+        <button id="bSet" class="tool"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>Settings</button>
+      </div>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <button id="tiltChip" class="info" hidden></button>
+    <canvas id="loupe"></canvas>
+  </div>
+  <div id="hint"></div>
+  <div id="results" hidden></div>
+  <div id="bar">
+    <button id="bAuto" class="btn gold"><svg class="i" viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 16v5M16.5 18.5h5"/></svg><span id="bAutoTxt">Auto detect</span></button>
+    <div class="row4">
+      <button id="bJack"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Jack</button>
+      <button id="bBowl"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="13.5" r="7.5"/><path d="M19 3v7M15.5 6.5h7"/></svg>Bowl</button>
+      <button id="bDel"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>Delete</button>
+      <button id="bReset"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4.5h4.5"/></svg>Reset</button>
+    </div>
   </div>
 </section>
 
 <input id="file" type="file" accept="image/*">
 
-<!-- Measure -->
-<section id="measure" class="screen" hidden>
-  <div id="head">
-    <h1>Bowls Measure</h1>
-    <div class="acts">
-      <label class="hbtn" for="file">Upload</label>
-      <button id="bRetake">Retake</button>
-      <button id="bSet">Settings</button>
-    </div>
-  </div>
-  <div id="stage">
-    <canvas id="c"></canvas>
-    <div id="results"></div>
-    <canvas id="loupe"></canvas>
-    <div id="hint"></div>
-  </div>
-  <div id="bar">
-    <button id="bAuto">Auto</button>
-    <button id="bJack">Jack</button>
-    <button id="bBowl">+ Bowl</button>
-    <button id="bDel">Delete</button>
-    <button id="bReset">Reset</button>
-  </div>
-</section>
-
 <!-- Settings -->
-<div id="sheet" hidden>
-  <div class="card">
+<div id="sheet" class="modal" hidden>
+  <div class="sheet">
     <h2>Settings</h2>
+    <h3>How to measure</h3>
+    <ol class="steps">
+      <li>Hold the phone flat, straight above the bowls, and take the photo.</li>
+      <li>Tap <b>Auto detect</b>. Or tap the jack, then each bowl.</li>
+      <li>Tap a ring to select it. Drag its <b>cross</b> to move it and its <b>arrows</b> to resize it.</li>
+      <li>The closest bowl is number 1.</li>
+    </ol>
+    <h3>Options</h3>
     <div class="row">
       <label for="sRef">Scale from<small>The object whose real size sets the scale</small></label>
       <select id="sRef"><option value="jack">Jack</option><option value="bowl">Bowl</option></select>
     </div>
     <div class="row">
-      <label for="sJack">Jack diameter (mm)<small>Standard jack is 63–64 mm</small></label>
+      <label for="sJack">Jack size (mm)<small>A standard jack is 63–64 mm</small></label>
       <input id="sJack" type="number" inputmode="decimal" step="0.1" min="20" max="120">
     </div>
     <div class="row">
-      <label for="sBowl">Bowl diameter (mm)<small>Check the size stamped on your bowls</small></label>
+      <label for="sBowl">Bowl size (mm)<small>Check the size marked on your bowls</small></label>
       <input id="sBowl" type="number" inputmode="decimal" step="0.5" min="80" max="180">
     </div>
     <div class="row">
@@ -187,15 +304,29 @@
       <input id="sLink" type="checkbox">
     </div>
     <div class="row">
-      <label for="sSnap">Snap rings to the ball<small>Fits the ring to the ball you tap; turn off to place by hand</small></label>
+      <label for="sSnap">Snap rings to the ball<small>Fits the ring to the ball you tap</small></label>
       <input id="sSnap" type="checkbox">
     </div>
     <div class="row">
       <label for="sUnit">Units</label>
       <select id="sUnit"><option value="cm">cm</option><option value="mm">mm</option><option value="in">inches</option></select>
     </div>
-    <p class="note">Distances are measured from the edge of the jack to the nearest edge of each bowl. Shoot straight down from about a metre up for the best accuracy.</p>
-    <button id="close">Done</button>
+    <div class="row">
+      <label for="sBig">Larger text<small>Bigger words in the app</small></label>
+      <input id="sBig" type="checkbox">
+    </div>
+    <p class="note">Distances are measured from the edge of the jack to the nearest edge of each bowl. For the best accuracy, shoot straight down from about a metre up.</p>
+    <button id="close" class="btn primary">Done</button>
+  </div>
+</div>
+
+<!-- Tilt warning -->
+<div id="tiltDlg" class="modal mid" hidden>
+  <div class="dcard">
+    <h2 id="tdTitle">The phone is tilted</h2>
+    <p id="tdText"></p>
+    <button id="tdRetry" class="btn primary">Try again</button>
+    <button id="tdGo" class="btn">Use this photo anyway</button>
   </div>
 </div>
 
@@ -205,127 +336,144 @@
   const camScreen = $('cam'), video = $('video'), mScreen = $('measure');
   const stage = $('stage'), canvas = $('c'), ctx = canvas.getContext('2d');
   const loupe = $('loupe'), lctx = loupe.getContext('2d');
-  const RANK_COLORS = ['#4ade80', '#facc15', '#fb923c', '#f87171'];
-  const OTHER_COLOR = '#cbd5e1';
-  const LOUPE = 120, ZOOM = 3;
+  const TAU = Math.PI * 2;
+  const NAVY = '#0A1633';
+  // rank colours borrowed from modern bowls: gold, magenta, aqua, orange
+  const RANKS = [
+    { fill: '#FFC400', text: NAVY }, { fill: '#E0197D', text: '#FFFFFF' },
+    { fill: '#00A3C4', text: NAVY }, { fill: '#FF6A13', text: NAVY }
+  ];
+  const OTHER = { fill: '#FFFFFF', text: NAVY };
+  const rankStyle = i => RANKS[i] || OTHER;
+  const LOUPE = 140, ZOOM = 3;
+  const TILT_OK = 3, TILT_BAD = 6;                // degrees from flat
 
   /* ---------- state ---------- */
   const S = Object.assign(
-    { jackMm: 63.5, bowlMm: 125, ref: 'jack', link: true, unit: 'cm', snap: true },
+    { jackMm: 63.5, bowlMm: 125, ref: 'jack', link: true, unit: 'cm', snap: true, big: false },
     (() => { try { return JSON.parse(localStorage.getItem('bowlsSettings')) || {}; } catch (e) { return {}; } })()
   );
   const saveSettings = () => { try { localStorage.setItem('bowlsSettings', JSON.stringify(S)); } catch (e) {} };
+  document.documentElement.classList.toggle('big', !!S.big);
+
+  let drag = null;
+  let flashMsg = '', flashT = null;
+  function flash(m) {
+    flashMsg = m; clearTimeout(flashT);
+    flashT = setTimeout(() => { flashMsg = ''; ui(); }, 5500);
+    ui();
+  }
 
   /* ---------- tap-to-snap ---------- */
-function snapCircle(src, tx, ty, opt) {
-  const W = src.width, H = src.height, D = src.data;
-  const rMin = Math.max(3, opt.rMin), rMax = Math.max(rMin, opt.rMax);
-  const rMid = (rMin + rMax) / 2;
-  const cmax = Math.ceil(Math.max(rMax * 0.9, 8));       // how far the centre may move from the tap
-  const pad = Math.ceil(rMax * 1.2) + 2;                  // edge pixels this far beyond that count
-  const x0 = Math.max(1, Math.floor(tx - cmax - pad)), x1 = Math.min(W - 2, Math.ceil(tx + cmax + pad));
-  const y0 = Math.max(1, Math.floor(ty - cmax - pad)), y1 = Math.min(H - 2, Math.ceil(ty + cmax + pad));
-  const rw = x1 - x0 + 1, rh = y1 - y0 + 1;
-  if (rw < 8 || rh < 8) return null;
+  function snapCircle(src, tx, ty, opt) {
+    const W = src.width, H = src.height, D = src.data;
+    const rMin = Math.max(3, opt.rMin), rMax = Math.max(rMin, opt.rMax);
+    const rMid = (rMin + rMax) / 2;
+    const cmax = Math.ceil(Math.max(rMax * 0.9, 8));       // how far the centre may move from the tap
+    const pad = Math.ceil(rMax * 1.2) + 2;                  // edge pixels this far beyond that count
+    const x0 = Math.max(1, Math.floor(tx - cmax - pad)), x1 = Math.min(W - 2, Math.ceil(tx + cmax + pad));
+    const y0 = Math.max(1, Math.floor(ty - cmax - pad)), y1 = Math.min(H - 2, Math.ceil(ty + cmax + pad));
+    const rw = x1 - x0 + 1, rh = y1 - y0 + 1;
+    if (rw < 8 || rh < 8) return null;
 
-  // --- smooth the region (kills grass / turf texture), then gradient ---
-  const b = Math.max(1, Math.round(rMid * 0.06));
-  const bx0 = x0 - 1 - b, by0 = y0 - 1 - b, bx1 = x1 + 1 + b, by1 = y1 + 1 + b;
-  const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
-  const ch = [0, 1, 2].map(() => new Float32Array(bw * bh));
-  for (let y = 0; y < bh; y++) {
-    const sy = Math.min(H - 1, Math.max(0, by0 + y));
-    for (let x = 0; x < bw; x++) {
-      const sx = Math.min(W - 1, Math.max(0, bx0 + x)), i = (sy * W + sx) * 4;
-      for (let c = 0; c < 3; c++) ch[c][y * bw + x] = D[i + c];
-    }
-  }
-  const boxBlur = (a) => {
-    const t = new Float32Array(a.length), n = 2 * b + 1;
+    // --- smooth the region (kills grass / turf texture), then gradient ---
+    const b = Math.max(1, Math.round(rMid * 0.06));
+    const bx0 = x0 - 1 - b, by0 = y0 - 1 - b, bx1 = x1 + 1 + b, by1 = y1 + 1 + b;
+    const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+    const ch = [0, 1, 2].map(() => new Float32Array(bw * bh));
     for (let y = 0; y < bh; y++) {
-      let sum = 0;
-      for (let x = -b; x <= b; x++) sum += a[y * bw + Math.min(bw - 1, Math.max(0, x))];
+      const sy = Math.min(H - 1, Math.max(0, by0 + y));
       for (let x = 0; x < bw; x++) {
-        t[y * bw + x] = sum / n;
-        sum += a[y * bw + Math.min(bw - 1, x + b + 1)] - a[y * bw + Math.max(0, x - b)];
+        const sx = Math.min(W - 1, Math.max(0, bx0 + x)), i = (sy * W + sx) * 4;
+        for (let c = 0; c < 3; c++) ch[c][y * bw + x] = D[i + c];
       }
     }
-    const o = new Float32Array(a.length);
-    for (let x = 0; x < bw; x++) {
-      let sum = 0;
-      for (let y = -b; y <= b; y++) sum += t[Math.min(bh - 1, Math.max(0, y)) * bw + x];
+    const boxBlur = (a) => {
+      const t = new Float32Array(a.length), n = 2 * b + 1;
       for (let y = 0; y < bh; y++) {
-        o[y * bw + x] = sum / n;
-        sum += t[Math.min(bh - 1, y + b + 1) * bw + x] - t[Math.max(0, y - b) * bw + x];
+        let sum = 0;
+        for (let x = -b; x <= b; x++) sum += a[y * bw + Math.min(bw - 1, Math.max(0, x))];
+        for (let x = 0; x < bw; x++) {
+          t[y * bw + x] = sum / n;
+          sum += a[y * bw + Math.min(bw - 1, x + b + 1)] - a[y * bw + Math.max(0, x - b)];
+        }
+      }
+      const o = new Float32Array(a.length);
+      for (let x = 0; x < bw; x++) {
+        let sum = 0;
+        for (let y = -b; y <= b; y++) sum += t[Math.min(bh - 1, Math.max(0, y)) * bw + x];
+        for (let y = 0; y < bh; y++) {
+          o[y * bw + x] = sum / n;
+          sum += t[Math.min(bh - 1, y + b + 1) * bw + x] - t[Math.max(0, y - b) * bw + x];
+        }
+      }
+      return o;
+    };
+    const sm = ch.map(boxBlur);
+    const gxA = new Float32Array(rw * rh), gyA = new Float32Array(rw * rh), mgA = new Float32Array(rw * rh);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        let bestM = 0, bgx = 0, bgy = 0;
+        const bi = (y - by0) * bw + (x - bx0);
+        for (let c = 0; c < 3; c++) {
+          const p = sm[c], up = bi - bw, dn = bi + bw;
+          const gx = (p[up + 1] + 2 * p[bi + 1] + p[dn + 1]) - (p[up - 1] + 2 * p[bi - 1] + p[dn - 1]);
+          const gy = (p[dn - 1] + 2 * p[dn] + p[dn + 1]) - (p[up - 1] + 2 * p[up] + p[up + 1]);
+          const m = gx * gx + gy * gy;
+          if (m > bestM) { bestM = m; bgx = gx; bgy = gy; }
+        }
+        const k = (y - y0) * rw + (x - x0);
+        gxA[k] = bgx; gyA[k] = bgy; mgA[k] = Math.sqrt(bestM);
       }
     }
-    return o;
-  };
-  const sm = ch.map(boxBlur);
-  const gxA = new Float32Array(rw * rh), gyA = new Float32Array(rw * rh), mgA = new Float32Array(rw * rh);
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      let bestM = 0, bgx = 0, bgy = 0;
-      const bi = (y - by0) * bw + (x - bx0);
-      for (let c = 0; c < 3; c++) {
-        const p = sm[c], up = bi - bw, dn = bi + bw;
-        const gx = (p[up + 1] + 2 * p[bi + 1] + p[dn + 1]) - (p[up - 1] + 2 * p[bi - 1] + p[dn - 1]);
-        const gy = (p[dn - 1] + 2 * p[dn] + p[dn + 1]) - (p[up - 1] + 2 * p[up] + p[up + 1]);
-        const m = gx * gx + gy * gy;
-        if (m > bestM) { bestM = m; bgx = gx; bgy = gy; }
-      }
-      const k = (y - y0) * rw + (x - x0);
-      gxA[k] = bgx; gyA[k] = bgy; mgA[k] = Math.sqrt(bestM);
-    }
-  }
-  // edge threshold: top ~18% of gradient magnitudes in the window
-  const sorted = Float32Array.from(mgA).sort();
-  const thr = Math.max(12, sorted[Math.floor(sorted.length * 0.82)]);
+    // edge threshold: top ~18% of gradient magnitudes in the window
+    const sorted = Float32Array.from(mgA).sort();
+    const thr = Math.max(12, sorted[Math.floor(sorted.length * 0.82)]);
 
-  // --- accumulator over (radius, centre) ---
-  const nR = Math.min(12, Math.max(1, Math.round(rMax - rMin) + 1));
-  const radii = [];
-  for (let i = 0; i < nR; i++) radii.push(nR === 1 ? rMin : rMin + (rMax - rMin) * i / (nR - 1));
-  const size = 2 * cmax + 1;
-  const ox = Math.round(tx) - cmax, oy = Math.round(ty) - cmax;
-  const acc = radii.map(() => new Float32Array(size * size));
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const k = (y - y0) * rw + (x - x0), m = mgA[k];
-      if (m < thr) continue;
-      const nx = gxA[k] / m, ny = gyA[k] / m;
-      for (let ri = 0; ri < nR; ri++) {
-        const r = radii[ri], a = acc[ri];
-        for (let s = -1; s <= 1; s += 2) {
-          const cx = Math.round(x + s * r * nx) - ox, cy = Math.round(y + s * r * ny) - oy;
-          if (cx >= 0 && cy >= 0 && cx < size && cy < size) a[cy * size + cx] += 1;
+    // --- accumulator over (radius, centre) ---
+    const nR = Math.min(12, Math.max(1, Math.round(rMax - rMin) + 1));
+    const radii = [];
+    for (let i = 0; i < nR; i++) radii.push(nR === 1 ? rMin : rMin + (rMax - rMin) * i / (nR - 1));
+    const size = 2 * cmax + 1;
+    const ox = Math.round(tx) - cmax, oy = Math.round(ty) - cmax;
+    const acc = radii.map(() => new Float32Array(size * size));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const k = (y - y0) * rw + (x - x0), m = mgA[k];
+        if (m < thr) continue;
+        const nx = gxA[k] / m, ny = gyA[k] / m;
+        for (let ri = 0; ri < nR; ri++) {
+          const r = radii[ri], a = acc[ri];
+          for (let s = -1; s <= 1; s += 2) {
+            const cx = Math.round(x + s * r * nx) - ox, cy = Math.round(y + s * r * ny) - oy;
+            if (cx >= 0 && cy >= 0 && cx < size && cy < size) a[cy * size + cx] += 1;
+          }
         }
       }
     }
-  }
 
-  // --- pick the best centre/radius ---
-  const sig = 0.7 * rMid;
-  let best = null;
-  for (let ri = 0; ri < nR; ri++) {
-    const r = radii[ri], a = acc[ri];
-    for (let cy = 1; cy < size - 1; cy++) {
-      for (let cx = 1; cx < size - 1; cx++) {
-        // 3x3 smoothing of the votes
-        let v = 0;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) v += a[(cy + dy) * size + cx + dx];
-        v /= 9;
-        const ddx = cx + ox - tx, ddy = cy + oy - ty;
-        const prior = Math.exp(-(ddx * ddx + ddy * ddy) / (2 * sig * sig));
-        const q = v / (2 * Math.PI * r) * 9;            // rough share of the circumference supported
-        const score = q * prior * Math.pow(r / rMax, 0.25);
-        if (!best || score > best.score) best = { score, x: cx + ox, y: cy + oy, r, q };
+    // --- pick the best centre/radius ---
+    const sig = 0.7 * rMid;
+    let best = null;
+    for (let ri = 0; ri < nR; ri++) {
+      const r = radii[ri], a = acc[ri];
+      for (let cy = 1; cy < size - 1; cy++) {
+        for (let cx = 1; cx < size - 1; cx++) {
+          // 3x3 smoothing of the votes
+          let v = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) v += a[(cy + dy) * size + cx + dx];
+          v /= 9;
+          const ddx = cx + ox - tx, ddy = cy + oy - ty;
+          const prior = Math.exp(-(ddx * ddx + ddy * ddy) / (2 * sig * sig));
+          const q = v / (2 * Math.PI * r) * 9;            // rough share of the circumference supported
+          const score = q * prior * Math.pow(r / rMax, 0.25);
+          if (!best || score > best.score) best = { score, x: cx + ox, y: cy + oy, r, q };
+        }
       }
     }
+    if (!best) return null;
+    return { x: best.x, y: best.y, r: best.r, quality: best.q };
   }
-  if (!best) return null;
-  return { x: best.x, y: best.y, r: best.r, quality: best.q };
-}
 
   let work = null;
   function buildWork() {
@@ -360,181 +508,257 @@ function snapCircle(src, tx, ty, opt) {
   }
 
   /* ---------- auto-detect ---------- */
-function detectBalls(src, opts) {
-  opts = opts || {};
-  const QT = opts.qMin || 0.34;                          // min share of circumference supported
-  // ---- shrink to a fast working size ----
-  const k = Math.min(1, 640 / Math.max(src.width, src.height));
-  const W = Math.max(8, Math.round(src.width * k)), H = Math.max(8, Math.round(src.height * k));
-  const sx = src.width / W, sy = src.height / H;
-  const ch = [0, 1, 2].map(() => new Float32Array(W * H));
-  for (let y = 0; y < H; y++) {
-    const ya = Math.floor(y * sy), yb = Math.max(ya + 1, Math.min(src.height, Math.floor((y + 1) * sy)));
-    for (let x = 0; x < W; x++) {
-      const xa = Math.floor(x * sx), xb = Math.max(xa + 1, Math.min(src.width, Math.floor((x + 1) * sx)));
-      let r = 0, g = 0, b = 0, n = 0;
-      for (let yy = ya; yy < yb; yy++) for (let xx = xa; xx < xb; xx++) {
-        const i = (yy * src.width + xx) * 4; r += src.data[i]; g += src.data[i + 1]; b += src.data[i + 2]; n++;
-      }
-      const o = y * W + x; ch[0][o] = r / n; ch[1][o] = g / n; ch[2][o] = b / n;
-    }
-  }
-  // ---- light box blur (grass / turf texture) ----
-  const bb = 2, nb = 2 * bb + 1;
-  const blur = a => {
-    const t = new Float32Array(W * H), o = new Float32Array(W * H);
+  function detectBalls(src, opts) {
+    opts = opts || {};
+    const QT = opts.qMin || 0.34;                          // min share of circumference supported
+    // ---- shrink to a fast working size ----
+    const k = Math.min(1, 640 / Math.max(src.width, src.height));
+    const W = Math.max(8, Math.round(src.width * k)), H = Math.max(8, Math.round(src.height * k));
+    const sx = src.width / W, sy = src.height / H;
+    const ch = [0, 1, 2].map(() => new Float32Array(W * H));
     for (let y = 0; y < H; y++) {
-      let s = 0;
-      for (let x = -bb; x <= bb; x++) s += a[y * W + Math.min(W - 1, Math.max(0, x))];
+      const ya = Math.floor(y * sy), yb = Math.max(ya + 1, Math.min(src.height, Math.floor((y + 1) * sy)));
       for (let x = 0; x < W; x++) {
-        t[y * W + x] = s / nb;
-        s += a[y * W + Math.min(W - 1, x + bb + 1)] - a[y * W + Math.max(0, x - bb)];
+        const xa = Math.floor(x * sx), xb = Math.max(xa + 1, Math.min(src.width, Math.floor((x + 1) * sx)));
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let yy = ya; yy < yb; yy++) for (let xx = xa; xx < xb; xx++) {
+          const i = (yy * src.width + xx) * 4; r += src.data[i]; g += src.data[i + 1]; b += src.data[i + 2]; n++;
+        }
+        const o = y * W + x; ch[0][o] = r / n; ch[1][o] = g / n; ch[2][o] = b / n;
       }
     }
-    for (let x = 0; x < W; x++) {
-      let s = 0;
-      for (let y = -bb; y <= bb; y++) s += t[Math.min(H - 1, Math.max(0, y)) * W + x];
+    // ---- light box blur (grass / turf texture) ----
+    const bb = 2, nb = 2 * bb + 1;
+    const blur = a => {
+      const t = new Float32Array(W * H), o = new Float32Array(W * H);
       for (let y = 0; y < H; y++) {
-        o[y * W + x] = s / nb;
-        s += t[Math.min(H - 1, y + bb + 1) * W + x] - t[Math.max(0, y - bb) * W + x];
+        let s = 0;
+        for (let x = -bb; x <= bb; x++) s += a[y * W + Math.min(W - 1, Math.max(0, x))];
+        for (let x = 0; x < W; x++) {
+          t[y * W + x] = s / nb;
+          s += a[y * W + Math.min(W - 1, x + bb + 1)] - a[y * W + Math.max(0, x - bb)];
+        }
       }
-    }
-    return o;
-  };
-  const sm = ch.map(blur);
-  // ---- gradient + edge list ----
-  const gx = new Float32Array(W * H), gy = new Float32Array(W * H), mg = new Float32Array(W * H);
-  let maxM = 1;
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-    let bm = 0, bx = 0, by = 0; const i = y * W + x;
-    for (let c = 0; c < 3; c++) {
-      const p = sm[c];
-      const ax = (p[i - W + 1] + 2 * p[i + 1] + p[i + W + 1]) - (p[i - W - 1] + 2 * p[i - 1] + p[i + W - 1]);
-      const ay = (p[i + W - 1] + 2 * p[i + W] + p[i + W + 1]) - (p[i - W - 1] + 2 * p[i - W] + p[i - W + 1]);
-      const m = ax * ax + ay * ay;
-      if (m > bm) { bm = m; bx = ax; by = ay; }
-    }
-    gx[i] = bx; gy[i] = by; mg[i] = Math.sqrt(bm); if (mg[i] > maxM) maxM = mg[i];
-  }
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < mg.length; i++) hist[Math.min(255, (mg[i] / maxM * 255) | 0)]++;
-  let acc = 0, bin = 0; const want = mg.length * 0.84;
-  while (bin < 255 && acc < want) acc += hist[bin++];
-  const thr = Math.max(12, bin / 255 * maxM);
-  const ex = [], ey = [], enx = [], eny = [];
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-    const i = y * W + x, m = mg[i];
-    if (m >= thr) { ex.push(x); ey.push(y); enx.push(gx[i] / m); eny.push(gy[i] / m); }
-  }
-  const nE = ex.length;
-
-  // ---- sweep radii, collect local maxima of the vote planes ----
-  const minDim = Math.min(W, H);
-  const rLo = Math.max(5, minDim * 0.012), rHi = minDim * 0.10;
-  const cands = [];
-  const plane = new Uint16Array(W * H), tmp = new Uint16Array(W * H), sum = new Uint16Array(W * H);
-  for (let r = rLo; r <= rHi; r *= 1.07) {
-    plane.fill(0);
-    for (let e = 0; e < nE; e++) {
-      for (let s = -1; s <= 1; s += 2) {
-        const cx = Math.round(ex[e] + s * r * enx[e]), cy = Math.round(ey[e] + s * r * eny[e]);
-        if (cx >= 0 && cy >= 0 && cx < W && cy < H) plane[cy * W + cx]++;
+      for (let x = 0; x < W; x++) {
+        let s = 0;
+        for (let y = -bb; y <= bb; y++) s += t[Math.min(H - 1, Math.max(0, y)) * W + x];
+        for (let y = 0; y < H; y++) {
+          o[y * W + x] = s / nb;
+          s += t[Math.min(H - 1, y + bb + 1) * W + x] - t[Math.max(0, y - bb) * W + x];
+        }
       }
+      return o;
+    };
+    const sm = ch.map(blur);
+    // ---- gradient + edge list ----
+    const gx = new Float32Array(W * H), gy = new Float32Array(W * H), mg = new Float32Array(W * H);
+    let maxM = 1;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      let bm = 0, bx = 0, by = 0; const i = y * W + x;
+      for (let c = 0; c < 3; c++) {
+        const p = sm[c];
+        const ax = (p[i - W + 1] + 2 * p[i + 1] + p[i + W + 1]) - (p[i - W - 1] + 2 * p[i - 1] + p[i + W - 1]);
+        const ay = (p[i + W - 1] + 2 * p[i + W] + p[i + W + 1]) - (p[i - W - 1] + 2 * p[i - W] + p[i - W + 1]);
+        const m = ax * ax + ay * ay;
+        if (m > bm) { bm = m; bx = ax; by = ay; }
+      }
+      gx[i] = bx; gy[i] = by; mg[i] = Math.sqrt(bm); if (mg[i] > maxM) maxM = mg[i];
     }
-    for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; tmp[i] = plane[i - 1] + plane[i] + plane[i + 1]; }
-    for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const i = y * W + x; sum[i] = tmp[i - W] + tmp[i] + tmp[i + W]; }
-    const norm = 2 * Math.PI * r, minSum = QT * norm, local = [];
-    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
-      const i = y * W + x, v = sum[i];
-      if (v < minSum) continue;
-      if (v > sum[i - 1] && v > sum[i - W] && v > sum[i - W - 1] && v > sum[i - W + 1] &&
-          v >= sum[i + 1] && v >= sum[i + W] && v >= sum[i + W - 1] && v >= sum[i + W + 1]) local.push({ x, y, r, q: v / norm });
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < mg.length; i++) hist[Math.min(255, (mg[i] / maxM * 255) | 0)]++;
+    let acc = 0, bin = 0; const want = mg.length * 0.84;
+    while (bin < 255 && acc < want) acc += hist[bin++];
+    const thr = Math.max(12, bin / 255 * maxM);
+    const ex = [], ey = [], enx = [], eny = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x, m = mg[i];
+      if (m >= thr) { ex.push(x); ey.push(y); enx.push(gx[i] / m); eny.push(gy[i] / m); }
     }
-    local.sort((a, b) => b.q - a.q);
-    for (let i = 0; i < Math.min(40, local.length); i++) cands.push(local[i]);
+    const nE = ex.length;
+
+    // ---- sweep radii, collect local maxima of the vote planes ----
+    const minDim = Math.min(W, H);
+    const rLo = Math.max(5, minDim * 0.012), rHi = minDim * 0.10;
+    const cands = [];
+    const plane = new Uint16Array(W * H), tmp = new Uint16Array(W * H), sum = new Uint16Array(W * H);
+    for (let r = rLo; r <= rHi; r *= 1.07) {
+      plane.fill(0);
+      for (let e = 0; e < nE; e++) {
+        for (let s = -1; s <= 1; s += 2) {
+          const cx = Math.round(ex[e] + s * r * enx[e]), cy = Math.round(ey[e] + s * r * eny[e]);
+          if (cx >= 0 && cy >= 0 && cx < W && cy < H) plane[cy * W + cx]++;
+        }
+      }
+      for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; tmp[i] = plane[i - 1] + plane[i] + plane[i + 1]; }
+      for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const i = y * W + x; sum[i] = tmp[i - W] + tmp[i] + tmp[i + W]; }
+      const norm = 2 * Math.PI * r, minSum = QT * norm, local = [];
+      for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+        const i = y * W + x, v = sum[i];
+        if (v < minSum) continue;
+        if (v > sum[i - 1] && v > sum[i - W] && v > sum[i - W - 1] && v > sum[i - W + 1] &&
+            v >= sum[i + 1] && v >= sum[i + W] && v >= sum[i + W - 1] && v >= sum[i + W + 1]) local.push({ x, y, r, q: v / norm });
+      }
+      local.sort((a, b) => b.q - a.q);
+      for (let i = 0; i < Math.min(40, local.length); i++) cands.push(local[i]);
+    }
+
+    // ---- a real ball looks different inside than the ground just outside it ----
+    const contrast = c => {
+      const inner = [0, 0, 0]; let n = 0;
+      for (let a = 0; a < 6.2832; a += 0.9) for (const f of [0, 0.35]) {
+        const x = Math.round(c.x + Math.cos(a) * c.r * f), y = Math.round(c.y + Math.sin(a) * c.r * f);
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        for (let k2 = 0; k2 < 3; k2++) inner[k2] += ch[k2][y * W + x]; n++;
+      }
+      if (n < 4) return 0;
+      const outer = [[], [], []];
+      for (let a = 0; a < 6.2832; a += 0.26) for (const f of [1.25, 1.5]) {
+        const x = Math.round(c.x + Math.cos(a) * c.r * f), y = Math.round(c.y + Math.sin(a) * c.r * f);
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        for (let k2 = 0; k2 < 3; k2++) outer[k2].push(ch[k2][y * W + x]);
+      }
+      if (outer[0].length < 12) return 0;
+      let d2 = 0;
+      for (let k2 = 0; k2 < 3; k2++) {
+        outer[k2].sort((p, q) => p - q);
+        const med = outer[k2][outer[k2].length >> 1], diff = inner[k2] / n - med;
+        d2 += diff * diff;
+      }
+      return Math.sqrt(d2);
+    };
+    const CT = opts.contrast || 38, SEP = opts.sep || 1.9, WLO = opts.winLo || 0.76, WHI = opts.winHi || 1.4, JHI = opts.jackHi || 0.78;
+    const good = cands.filter(c => (c.contrast = contrast(c)) >= CT);
+
+    // ---- non-maximum suppression across space and radius ----
+    good.forEach(c => { c.score = c.q * Math.pow(c.r, 1.5); });   // big, well-supported circles first
+    good.sort((a, b) => b.score - a.score);
+    let kept = [];
+    for (const c of good) {
+      let ok = true; const swallow = [];
+      for (const a of kept) {
+        const d = Math.hypot(a.x - c.x, a.y - c.y), rmin = Math.min(a.r, c.r), rmax = Math.max(a.r, c.r);
+        if (d < SEP * rmin) { ok = false; break; }                       // overlapping / shadow / inner logo ring
+        if (d < 1.15 * rmax && rmin < 0.8 * rmax) {                      // small circle on or inside a big one
+          if (a.r < c.r) swallow.push(a); else { ok = false; break; }    // a bright highlight must not beat the whole ball
+        }
+      }
+      if (ok) { if (swallow.length) kept = kept.filter(a => swallow.indexOf(a) < 0); kept.push(c); }
+      if (kept.length >= 40) break;
+    }
+    if (!kept.length) return { jack: null, bowls: [], all: [] };
+
+    // ---- decide the bowl size: radius cluster with the most support ----
+    let bestR = 0, bestSum = 0;
+    for (const c of kept) {
+      let s = 0;
+      for (const o of kept) if (o.r >= c.r * 0.85 && o.r <= c.r * 1.18) s += o.q * o.r;
+      if (s > bestSum * 1.05 || (s >= bestSum * 0.95 && c.r > bestR && bestSum > 0 && s >= bestSum)) { bestSum = s; bestR = c.r; }
+    }
+    // anchor on the typical radius of that cluster, so a half-hidden (smaller) bowl is not left out
+    const cl = kept.filter(o => o.r >= bestR * 0.85 && o.r <= bestR * 1.18).map(o => o.r).sort((x, y) => x - y);
+    const medR = cl.length ? cl[cl.length >> 1] : bestR;
+    const bowlsC = kept.filter(o => o.r >= medR * WLO && o.r <= medR * WHI).slice(0, 16);
+    const jackC = kept.filter(o => o.r >= medR * 0.33 && o.r <= medR * JHI).sort((a, b) => b.q - a.q)[0] || null;
+
+    // ---- refine each hit with the tap-to-snap fitter, back to src coordinates ----
+    const refine = (c, lo, hi) => {
+      const tx = c.x * sx, ty = c.y * sy, r0 = c.r * (sx + sy) / 2;
+      const s = snapCircle(src, tx, ty, { rMin: r0 * lo, rMax: r0 * hi });
+      return s && s.quality >= 0.15 ? { x: s.x, y: s.y, r: s.r, q: s.quality } : { x: tx, y: ty, r: r0, q: c.q };
+    };
+    const bowls = bowlsC.map(c => refine(c, 0.9, 1.1));
+    const jack = jackC ? refine(jackC, 0.85, 1.15) : null;
+    return { jack, bowls, all: kept.map(c => ({ x: c.x * sx, y: c.y * sy, r: c.r * (sx + sy) / 2, q: c.q })) };
   }
 
-  // ---- a real ball looks different inside than the ground just outside it ----
-  const contrast = c => {
-    const inner = [0, 0, 0]; let n = 0;
-    for (let a = 0; a < 6.2832; a += 0.9) for (const f of [0, 0.35]) {
-      const x = Math.round(c.x + Math.cos(a) * c.r * f), y = Math.round(c.y + Math.sin(a) * c.r * f);
-      if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      for (let k2 = 0; k2 < 3; k2++) inner[k2] += ch[k2][y * W + x]; n++;
-    }
-    if (n < 4) return 0;
-    const outer = [[], [], []];
-    for (let a = 0; a < 6.2832; a += 0.26) for (const f of [1.25, 1.5]) {
-      const x = Math.round(c.x + Math.cos(a) * c.r * f), y = Math.round(c.y + Math.sin(a) * c.r * f);
-      if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      for (let k2 = 0; k2 < 3; k2++) outer[k2].push(ch[k2][y * W + x]);
-    }
-    if (outer[0].length < 12) return 0;
-    let d2 = 0;
-    for (let k2 = 0; k2 < 3; k2++) {
-      outer[k2].sort((p, q) => p - q);
-      const med = outer[k2][outer[k2].length >> 1], diff = inner[k2] / n - med;
-      d2 += diff * diff;
-    }
-    return Math.sqrt(d2);
-  };
-  const CT = opts.contrast || 38;
-  const good = cands.filter(c => (c.contrast = contrast(c)) >= CT);
-
-  // ---- non-maximum suppression across space and radius ----
-  good.forEach(c => { c.score = c.q * c.r; });   // total votes: big, well-supported circles first
-  good.sort((a, b) => b.score - a.score);
-  const kept = [];
-  for (const c of good) {
-    let ok = true;
-    for (const a of kept) {
-      const d = Math.hypot(a.x - c.x, a.y - c.y), rmin = Math.min(a.r, c.r), rmax = Math.max(a.r, c.r);
-      if (d < 1.6 * rmin) { ok = false; break; }                       // overlapping / shadow / inner logo ring
-      if (d < 1.15 * rmax && rmin < 0.8 * rmax) { ok = false; break; }  // small circle on or inside a big one
-    }
-    if (ok) kept.push(c);
-    if (kept.length >= 40) break;
-  }
-  if (!kept.length) return { jack: null, bowls: [], all: [] };
-
-  // ---- decide the bowl size: radius cluster with the most support ----
-  let bestR = 0, bestSum = 0;
-  for (const c of kept) {
-    let s = 0;
-    for (const o of kept) if (o.r >= c.r * 0.85 && o.r <= c.r * 1.18) s += o.q * o.r;
-    if (s > bestSum * 1.05 || (s >= bestSum * 0.95 && c.r > bestR && bestSum > 0 && s >= bestSum)) { bestSum = s; bestR = c.r; }
-  }
-  const bowlsC = kept.filter(o => o.r >= bestR * 0.82 && o.r <= bestR * 1.22).slice(0, 16);
-  const jackC = kept.filter(o => o.r >= bestR * 0.33 && o.r <= bestR * 0.78).sort((a, b) => b.q - a.q)[0] || null;
-
-  // ---- refine each hit with the tap-to-snap fitter, back to src coordinates ----
-  const refine = (c, lo, hi) => {
-    const tx = c.x * sx, ty = c.y * sy, r0 = c.r * (sx + sy) / 2;
-    const s = snapCircle(src, tx, ty, { rMin: r0 * lo, rMax: r0 * hi });
-    return s && s.quality >= 0.15 ? { x: s.x, y: s.y, r: s.r, q: s.quality } : { x: tx, y: ty, r: r0, q: c.q };
-  };
-  const bowls = bowlsC.map(c => refine(c, 0.9, 1.1));
-  const jack = jackC ? refine(jackC, 0.85, 1.15) : null;
-  return { jack, bowls, all: kept.map(c => ({ x: c.x * sx, y: c.y * sy, r: c.r * (sx + sy) / 2, q: c.q })) };
-}
-
-  let stream = null;
+  /* ---------- photo state ---------- */
   let photo = null, imgW = 0, imgH = 0;
   let jack = null, bowls = [], sel = null, mode = 'jack';
   let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
-  let drag = null;
-  let flashMsg = '', flashT = null;
-  function flash(m) {
-    flashMsg = m; clearTimeout(flashT);
-    flashT = setTimeout(() => { flashMsg = ''; ui(); }, 5000);
-    ui();
+  let photoTilt = null;
+
+  /* ---------- tilt guide ---------- */
+  const tilt = { state: 'none', deg: null, bx: 0, by: 0 };   // none | ask | waiting | live
+  let tiltRaf = 0;
+  function startTilt() {
+    detachTilt();
+    tilt.deg = null;
+    if (!('DeviceOrientationEvent' in window)) { tilt.state = 'none'; renderLevel(); return; }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') { tilt.state = 'ask'; renderLevel(); return; }
+    attachTilt();
   }
+  function askTilt() {
+    DeviceOrientationEvent.requestPermission()
+      .then(r => { if (r === 'granted') attachTilt(); else { tilt.state = 'none'; renderLevel(); } })
+      .catch(() => { tilt.state = 'none'; renderLevel(); });
+  }
+  function attachTilt() {
+    window.addEventListener('deviceorientation', onOri);
+    tilt.state = 'waiting'; renderLevel();
+    setTimeout(() => { if (tilt.state === 'waiting') { tilt.state = 'none'; renderLevel(); } }, 2500);
+  }
+  function detachTilt() { window.removeEventListener('deviceorientation', onOri); }
+  function onOri(e) {
+    if (e.beta == null || e.gamma == null) return;
+    const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+    const deg = Math.acos(Math.min(1, Math.max(-1, Math.cos(b) * Math.cos(g)))) * 180 / Math.PI;
+    tilt.deg = tilt.deg == null ? deg : tilt.deg * 0.7 + deg * 0.3;
+    tilt.bx = tilt.bx * 0.7 + (-e.gamma) * 0.3;     // bubble drifts to the high side, like a spirit level
+    tilt.by = tilt.by * 0.7 + (-e.beta) * 0.3;
+    tilt.state = 'live';
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(() => { tiltRaf = 0; renderLevel(); });
+  }
+  const tiltClass = d => d <= TILT_OK ? 'good' : (d <= TILT_BAD ? 'fair' : 'bad');
+  function renderLevel() {
+    const card = $('level');
+    let cls = 'none', title, sub = '', btn = false, x = 0, y = 0;
+    if (tilt.state === 'live') {
+      const d = tilt.deg; cls = tiltClass(d);
+      title = cls === 'good' ? 'Level. Take the photo' : (cls === 'fair' ? 'Almost level' : 'Too tilted');
+      sub = 'Tilt ' + d.toFixed(0) + '°' + (cls === 'good' ? '' : '. Hold the phone flat above the bowls.');
+      const k = 2.4, lim = 26;
+      x = Math.max(-lim, Math.min(lim, tilt.bx * k)); y = Math.max(-lim, Math.min(lim, tilt.by * k));
+    } else if (tilt.state === 'ask') {
+      title = 'Level guide is off'; sub = 'Turn it on to see if your phone is flat.'; btn = true;
+    } else if (tilt.state === 'waiting') {
+      title = 'Checking the level…';
+    } else {
+      title = 'No level guide on this phone'; sub = 'Hold the phone flat, straight above the bowls.';
+    }
+    card.className = cls;
+    $('lvTitle').textContent = title; $('lvSub').textContent = sub; $('lvBtn').hidden = !btn;
+    $('dot').style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+  }
+  $('lvBtn').onclick = askTilt;
+
+  function tiltInfo() {
+    if (photoTilt == null) return { cls: 'info', chip: 'Tilt not checked', title: 'Tilt not checked', text: 'This photo did not come from the camera here, so its tilt is unknown. For accurate results it must be taken with the phone flat, straight above the bowls.' };
+    if (photoTilt <= TILT_OK) return { cls: 'ok', chip: '✓ Level photo', title: 'Level photo', text: 'The phone was only ' + photoTilt.toFixed(0) + '° from flat when this photo was taken. That is good for accurate measuring.' };
+    const mm = Math.max(1, Math.round(30 * Math.tan(photoTilt * Math.PI / 180)));
+    return {
+      cls: photoTilt > TILT_BAD ? 'bad' : 'warn', chip: '⚠ Tilted ' + photoTilt.toFixed(0) + '°',
+      title: 'Photo was tilted ' + photoTilt.toFixed(0) + '°',
+      text: 'Distances may be off by about ±' + mm + ' mm. For the best result, tap Camera and take the photo again with the phone held flat.'
+    };
+  }
+  function renderTiltChip() {
+    const info = tiltInfo(), chip = $('tiltChip');
+    chip.className = info.cls; chip.textContent = info.chip; chip.hidden = false;
+  }
+  function openDlg(title, text, retryLabel, goLabel) {
+    $('tdTitle').textContent = title; $('tdText').textContent = text;
+    $('tdRetry').textContent = retryLabel; $('tdGo').textContent = goLabel || ''; $('tdGo').hidden = !goLabel;
+    $('tiltDlg').hidden = false;
+  }
+  $('tiltChip').onclick = () => { const i = tiltInfo(); dlgMode = 'info'; openDlg(i.title, i.text, 'Got it', null); };
 
   /* ---------- camera ---------- */
+  let stream = null, dlgMode = 'info';
   async function startCam() {
     mScreen.hidden = true; camScreen.hidden = false;
     $('camMsg').textContent = '';
     stopCam();
+    startTilt();
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } },
@@ -543,22 +767,35 @@ function detectBalls(src, opts) {
       video.srcObject = stream;
       await video.play();
     } catch (err) {
-      $('camMsg').textContent = 'Camera unavailable. Tap Upload to choose a picture instead.';
+      $('camMsg').textContent = 'The camera is not available. Tap Upload to choose a photo instead.';
     }
   }
   function stopCam() {
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; video.srcObject = null;
   }
-
-  $('shutter').onclick = () => {
+  function capture() {
     if (!video.videoWidth) return;
     const c = document.createElement('canvas');
     c.width = video.videoWidth; c.height = video.videoHeight;
     c.getContext('2d').drawImage(video, 0, 0);
-    stopCam();
-    setPhoto(c);
+    const t = tilt.state === 'live' ? tilt.deg : null;
+    stopCam(); detachTilt();
+    setPhoto(c, t);
+  }
+  $('shutter').onclick = () => {
+    if (tilt.state === 'live' && tilt.deg > TILT_BAD) {
+      const mm = Math.max(1, Math.round(30 * Math.tan(tilt.deg * Math.PI / 180)));
+      dlgMode = 'warn';
+      openDlg('The phone is tilted ' + tilt.deg.toFixed(0) + '°',
+        'A tilted photo makes the distances less accurate, perhaps off by about ±' + mm + ' mm. Tip the phone flat above the bowls and try again.',
+        'Try again', 'Use this photo anyway');
+      return;
+    }
+    capture();
   };
+  $('tdRetry').onclick = () => { $('tiltDlg').hidden = true; };
+  $('tdGo').onclick = () => { $('tiltDlg').hidden = true; if (dlgMode === 'warn') capture(); };
 
   $('file').onchange = async e => {
     const f = e.target.files[0];
@@ -573,26 +810,36 @@ function detectBalls(src, opts) {
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
     e.target.value = '';
-    stopCam();
-    setPhoto(c);
+    stopCam(); detachTilt();
+    setPhoto(c, null);
   };
 
-  function setPhoto(c) {
+  function setPhoto(c, tiltDeg) {
     photo = c; imgW = c.width; imgH = c.height;
     buildWork();
-    jack = null; bowls = []; sel = null; mode = 'jack'; drag = null;
+    jack = null; bowls = []; sel = null; mode = 'jack'; drag = null; photoTilt = tiltDeg;
     camScreen.hidden = true; mScreen.hidden = false;
+    renderTiltChip();
     requestAnimationFrame(() => { layout(); ui(); });
   }
 
   /* ---------- geometry ---------- */
   const toImg = p => ({ x: (p.x - view.ox) / view.s, y: (p.y - view.oy) / view.s });
   const toScreen = o => ({ x: o.x * view.s + view.ox, y: o.y * view.s + view.oy });
-  const RESIZE_GAP = 58;
+
+  const MOVE_GAP = 74, RESIZE_GAP = 68;
+  const moveDir = o => {
+    const c = toScreen(o);
+    return (c.y + o.r * view.s + MOVE_GAP + 40 > stage.clientHeight) ? -1 : 1;
+  };
+  const movePos = (o, dir) => {
+    const c = toScreen(o);
+    return { x: c.x, y: c.y + (dir || moveDir(o)) * (o.r * view.s + MOVE_GAP) };
+  };
   const resizeAng = o => {
     let a = moveDir(o) === 1 ? -Math.PI / 4 : Math.PI / 4;
     const c = toScreen(o);
-    if (c.x + Math.cos(a) * (o.r * view.s + RESIZE_GAP) > stage.clientWidth - 32) a = Math.PI - a;
+    if (c.x + Math.cos(a) * (o.r * view.s + RESIZE_GAP) > stage.clientWidth - 36) a = Math.PI - a;
     return a;
   };
   const handlePos = (o, ang) => {
@@ -601,16 +848,6 @@ function detectBalls(src, opts) {
       x: c.x + Math.cos(a) * (rr + RESIZE_GAP), y: c.y + Math.sin(a) * (rr + RESIZE_GAP),
       ex: c.x + Math.cos(a) * rr, ey: c.y + Math.sin(a) * rr, a
     };
-  };
-
-  const MOVE_GAP = 64;
-  const moveDir = o => {
-    const c = toScreen(o);
-    return (c.y + o.r * view.s + MOVE_GAP + 34 > stage.clientHeight) ? -1 : 1;
-  };
-  const movePos = (o, dir) => {
-    const c = toScreen(o);
-    return { x: c.x, y: c.y + (dir || moveDir(o)) * (o.r * view.s + MOVE_GAP) };
   };
 
   function layout() {
@@ -622,6 +859,7 @@ function detectBalls(src, opts) {
     const s = Math.min(w / imgW, h / imgH);
     view = { s, ox: (w - imgW * s) / 2, oy: (h - imgH * s) / 2, dpr };
     loupe.width = LOUPE * dpr; loupe.height = LOUPE * dpr;
+    loupe.style.width = LOUPE + 'px'; loupe.style.height = LOUPE + 'px';
     draw();
   }
 
@@ -648,9 +886,9 @@ function detectBalls(src, opts) {
     return (mm / 10).toFixed(1) + ' cm';
   }
   const ordinal = i => ['1st', '2nd', '3rd'][i] || (i + 1) + 'th';
-  const rankColor = i => RANK_COLORS[i] || OTHER_COLOR;
 
   /* ---------- drawing ---------- */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function draw() {
     if (!photo) return;
     const { s, ox, oy, dpr } = view;
@@ -663,95 +901,122 @@ function detectBalls(src, opts) {
     const rankOf = new Map(list.map((r, i) => [r.b, i]));
     const mmOf = new Map(list.map(r => [r.b, r.mm]));
 
-    // gap lines, jack edge to bowl edge
+    // measuring lines, jack edge to bowl edge
     if (jack) {
       const jc = toScreen(jack);
       ctx.save();
-      ctx.setLineDash([7, 7]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.95)';
-      ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 3;
+      ctx.lineCap = 'round';
       bowls.forEach(b => {
         const bc = toScreen(b);
         const d = Math.hypot(bc.x - jc.x, bc.y - jc.y);
         const a = jack.r * s, bb = b.r * s;
         if (d - a - bb <= 2) return;
         const ux = (bc.x - jc.x) / d, uy = (bc.y - jc.y) / d;
-        ctx.beginPath();
-        ctx.moveTo(jc.x + ux * a, jc.y + uy * a);
-        ctx.lineTo(bc.x - ux * bb, bc.y - uy * bb);
-        ctx.stroke();
+        ctx.setLineDash([9, 9]);
+        ctx.strokeStyle = NAVY; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(jc.x + ux * a, jc.y + uy * a); ctx.lineTo(bc.x - ux * bb, bc.y - uy * bb); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(jc.x + ux * a, jc.y + uy * a); ctx.lineTo(bc.x - ux * bb, bc.y - uy * bb); ctx.stroke();
       });
       ctx.restore();
     }
 
-    // bowls
+    // rings
     bowls.forEach(b => {
-      const c = toScreen(b), r = b.r * s;
       const rk = rankOf.get(b);
-      const col = rk === undefined ? OTHER_COLOR : rankColor(rk);
-      ring(c, r, col, b === sel);
-      if (rk !== undefined) {
-        const fs = Math.max(15, Math.min(40, r * 0.62));
-        label(ordinal(rk), c.x, c.y - fs * 0.15, fs, '#fff');
-        label(fmt(mmOf.get(b)), c.x, c.y + fs * 0.62, Math.max(11, fs * 0.5), col);
-      }
+      ring(toScreen(b), b.r * s, rk === undefined ? '#FFFFFF' : rankStyle(rk).fill, b === sel);
     });
+    if (jack) ring(toScreen(jack), jack.r * s, '#FFFFFF', jack === sel);
 
-    // jack
+    // rank badges sit on the ring's upper-left edge so the ball stays visible
+    bowls.forEach(b => {
+      const rk = rankOf.get(b);
+      if (rk === undefined) return;
+      const c = toScreen(b), r = b.r * s, st = rankStyle(rk);
+      const br = clamp(r * 0.34, 13, 22), a = -Math.PI * 0.75;
+      const bx = c.x + Math.cos(a) * r, by = c.y + Math.sin(a) * r;
+      disc(bx, by, br + 4, NAVY); disc(bx, by, br + 2, '#fff'); disc(bx, by, br, st.fill);
+      text(String(rk + 1), bx, by + 1, br * 1.25, st.text);
+    });
     if (jack) {
       const c = toScreen(jack), r = jack.r * s;
-      ring(c, r, '#ffe14d', jack === sel);
+      pill('JACK', c.x, c.y - r - 20, 14, true);
     }
 
-    // move handle: tether line from the ring centre out to a grab icon
+    // selected ring: tethered move and resize icons
     if (sel) {
       const dir = drag && drag.part === 'move' ? drag.dir : moveDir(sel);
       const mp = movePos(sel, dir), c0 = toScreen(sel);
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.55)';
-      ctx.beginPath(); ctx.moveTo(c0.x, c0.y); ctx.lineTo(mp.x, mp.y); ctx.stroke();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
-      ctx.beginPath(); ctx.moveTo(c0.x, c0.y); ctx.lineTo(mp.x, mp.y); ctx.stroke();
-      ctx.beginPath(); ctx.arc(c0.x, c0.y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+      tether(c0.x, c0.y, mp.x, mp.y);
+      disc(c0.x, c0.y, 6.5, NAVY); disc(c0.x, c0.y, 4.5, '#fff');
       moveIcon(mp.x, mp.y, !!(drag && drag.part === 'move'));
-      ctx.restore();
-    }
 
-    // resize handle on selection
-    if (sel) {
       const resizing = drag && drag.part === 'handle';
       const hp = resizing ? handlePos(sel, drag.ang) : handlePos(sel);
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.55)';
-      ctx.beginPath(); ctx.moveTo(hp.ex, hp.ey); ctx.lineTo(hp.x, hp.y); ctx.stroke();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
-      ctx.beginPath(); ctx.moveTo(hp.ex, hp.ey); ctx.lineTo(hp.x, hp.y); ctx.stroke();
-      ctx.beginPath(); ctx.arc(hp.ex, hp.ey, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+      tether(hp.ex, hp.ey, hp.x, hp.y);
+      disc(hp.ex, hp.ey, 6.5, NAVY); disc(hp.ex, hp.ey, 4.5, '#fff');
       resizeIcon(hp.x, hp.y, hp.a, resizing);
-      ctx.restore();
     }
+  }
+  function disc(x, y, r, col) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = col; ctx.fill(); }
+  function ring(c, r, col, selected) {
+    ctx.save();
+    const w = clamp(r * 0.2, 4.5, 9);
+    if (selected) {
+      ctx.lineWidth = w + 6; ctx.strokeStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU); ctx.stroke();
+    }
+    ctx.lineWidth = w; ctx.strokeStyle = NAVY;
+    ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU); ctx.stroke();
+    ctx.lineWidth = w * 0.55; ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  function text(t, x, y, size, fill) {
+    ctx.save();
+    ctx.font = '900 ' + size + 'px ui-rounded, -apple-system, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = fill; ctx.fillText(t, x, y);
+    ctx.restore();
+  }
+  function pill(t, x, topY, size, centreY) {
+    ctx.save();
+    ctx.font = '900 ' + size + 'px ui-rounded, -apple-system, system-ui, sans-serif';
+    const tw = ctx.measureText(t).width, pw = tw + size * 1.1, ph = size * 1.65;
+    const py = centreY ? topY - ph / 2 : topY;
+    const px = x - pw / 2, rad = ph / 2;
+    ctx.beginPath();
+    ctx.moveTo(px + rad, py); ctx.arcTo(px + pw, py, px + pw, py + ph, rad);
+    ctx.arcTo(px + pw, py + ph, px, py + ph, rad); ctx.arcTo(px, py + ph, px, py, rad); ctx.arcTo(px, py, px + pw, py, rad);
+    ctx.closePath();
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = NAVY; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = NAVY;
+    ctx.fillText(t, x, py + ph / 2 + 1);
+    ctx.restore();
+  }
+  function tether(x1, y1, x2, y2) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 8; ctx.strokeStyle = NAVY;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
   }
   function moveIcon(x, y, active) {
     ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, 21, 0, Math.PI * 2);
-    ctx.fillStyle = active ? '#ffe14d' : '#fff'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#0d130f'; ctx.stroke();
-    ctx.strokeStyle = '#0d130f'; ctx.fillStyle = '#0d130f'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    disc(x, y, 27, NAVY); disc(x, y, 24, active ? '#FFC400' : '#fff');
+    ctx.strokeStyle = NAVY; ctx.fillStyle = NAVY; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x - 11, y); ctx.lineTo(x + 11, y);
-    ctx.moveTo(x, y - 11); ctx.lineTo(x, y + 11);
+    ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y); ctx.moveTo(x, y - 13); ctx.lineTo(x, y + 13);
     ctx.stroke();
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
-      const tx = x + dx * 13, ty = y + dy * 13;
+      const tx = x + dx * 16, ty = y + dy * 16;
       ctx.beginPath();
       ctx.moveTo(tx, ty);
-      ctx.lineTo(tx - dx * 6 + dy * 4.5, ty - dy * 6 + dx * 4.5);
-      ctx.lineTo(tx - dx * 6 - dy * 4.5, ty - dy * 6 - dx * 4.5);
+      ctx.lineTo(tx - dx * 8 + dy * 6, ty - dy * 8 + dx * 6);
+      ctx.lineTo(tx - dx * 8 - dy * 6, ty - dy * 8 - dx * 6);
       ctx.closePath(); ctx.fill();
     });
     ctx.restore();
@@ -759,38 +1024,15 @@ function detectBalls(src, opts) {
   function resizeIcon(x, y, a, active) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2);
-    ctx.fillStyle = active ? '#ffe14d' : '#fff'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#0d130f'; ctx.stroke();
+    disc(0, 0, 27, NAVY); disc(0, 0, 24, active ? '#FFC400' : '#fff');
     ctx.rotate(a);
-    ctx.fillStyle = '#0d130f'; ctx.strokeStyle = '#0d130f'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke();
+    ctx.fillStyle = NAVY; ctx.strokeStyle = NAVY; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
     [1, -1].forEach(d => {
       ctx.beginPath();
-      ctx.moveTo(d * 14, 0);
-      ctx.lineTo(d * 7, -5.5);
-      ctx.lineTo(d * 7, 5.5);
+      ctx.moveTo(d * 17, 0); ctx.lineTo(d * 8, -7); ctx.lineTo(d * 8, 7);
       ctx.closePath(); ctx.fill();
     });
-    ctx.restore();
-  }
-  function ring(c, r, col, selected) {
-    ctx.save();
-    ctx.lineWidth = selected ? 5 : 3.5;
-    ctx.strokeStyle = 'rgba(0,0,0,.55)';
-    ctx.beginPath(); ctx.arc(c.x, c.y, r + 1.5, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = selected ? 3.5 : 2.5;
-    ctx.strokeStyle = col;
-    ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
-  function label(t, x, y, size, fill) {
-    ctx.save();
-    ctx.font = '800 ' + size + 'px -apple-system, system-ui, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size / 5);
-    ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(t, x, y);
-    ctx.fillStyle = fill; ctx.fillText(t, x, y);
     ctx.restore();
   }
 
@@ -801,7 +1043,7 @@ function detectBalls(src, opts) {
       ? { x: o.x, y: o.y }
       : { x: o.x + Math.cos(drag.ang) * o.r, y: o.y + Math.sin(drag.ang) * o.r };
     const k = view.s * ZOOM, rw = LOUPE / k;
-    const left = p.x > stage.clientWidth / 2 && p.y < 170;
+    const left = p.x > stage.clientWidth / 2 && p.y < 190;
     loupe.style.left = left ? '10px' : 'auto';
     loupe.style.right = left ? 'auto' : '10px';
     loupe.style.display = 'block';
@@ -809,21 +1051,20 @@ function detectBalls(src, opts) {
     lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     lctx.clearRect(0, 0, LOUPE, LOUPE);
     lctx.save();
-    lctx.beginPath(); lctx.arc(LOUPE / 2, LOUPE / 2, LOUPE / 2, 0, Math.PI * 2); lctx.clip();
+    lctx.beginPath(); lctx.arc(LOUPE / 2, LOUPE / 2, LOUPE / 2, 0, TAU); lctx.clip();
     lctx.fillStyle = '#000'; lctx.fillRect(0, 0, LOUPE, LOUPE);
     lctx.drawImage(photo, f.x - rw / 2, f.y - rw / 2, rw, rw, 0, 0, LOUPE, LOUPE);
-    lctx.lineWidth = 2;
     [jack, ...bowls].forEach(q => {
       if (!q) return;
-      lctx.strokeStyle = q === jack ? '#ffe14d' : '#fff';
-      lctx.beginPath();
-      lctx.arc((q.x - f.x) * k + LOUPE / 2, (q.y - f.y) * k + LOUPE / 2, q.r * k, 0, Math.PI * 2);
-      lctx.stroke();
+      lctx.lineWidth = 4; lctx.strokeStyle = NAVY;
+      lctx.beginPath(); lctx.arc((q.x - f.x) * k + LOUPE / 2, (q.y - f.y) * k + LOUPE / 2, q.r * k, 0, TAU); lctx.stroke();
+      lctx.lineWidth = 2; lctx.strokeStyle = q === jack ? '#FFC400' : '#fff';
+      lctx.beginPath(); lctx.arc((q.x - f.x) * k + LOUPE / 2, (q.y - f.y) * k + LOUPE / 2, q.r * k, 0, TAU); lctx.stroke();
     });
-    lctx.strokeStyle = 'rgba(255,60,60,.9)'; lctx.lineWidth = 1;
+    lctx.strokeStyle = '#E0197D'; lctx.lineWidth = 2;
     lctx.beginPath();
-    lctx.moveTo(LOUPE / 2 - 8, LOUPE / 2); lctx.lineTo(LOUPE / 2 + 8, LOUPE / 2);
-    lctx.moveTo(LOUPE / 2, LOUPE / 2 - 8); lctx.lineTo(LOUPE / 2, LOUPE / 2 + 8);
+    lctx.moveTo(LOUPE / 2 - 9, LOUPE / 2); lctx.lineTo(LOUPE / 2 + 9, LOUPE / 2);
+    lctx.moveTo(LOUPE / 2, LOUPE / 2 - 9); lctx.lineTo(LOUPE / 2, LOUPE / 2 + 9);
     lctx.stroke();
     lctx.restore();
   }
@@ -857,9 +1098,9 @@ function detectBalls(src, opts) {
   function hit(p) {
     if (sel) {
       const mp = movePos(sel);
-      if (Math.hypot(p.x - mp.x, p.y - mp.y) <= 32) return { o: sel, part: 'move' };
+      if (Math.hypot(p.x - mp.x, p.y - mp.y) <= 38) return { o: sel, part: 'move' };
       const hp = handlePos(sel);
-      if (Math.hypot(p.x - hp.x, p.y - hp.y) <= 32) return { o: sel, part: 'handle' };
+      if (Math.hypot(p.x - hp.x, p.y - hp.y) <= 38) return { o: sel, part: 'handle' };
     }
     const order = [];
     if (jack) order.push(jack);
@@ -883,6 +1124,7 @@ function detectBalls(src, opts) {
   canvas.addEventListener('pointerdown', e => {
     if (!photo || drag) return;
     e.preventDefault();
+    flashMsg = '';
     const p = pt(e);
     const h = hit(p);
     if (h) {
@@ -893,7 +1135,7 @@ function detectBalls(src, opts) {
         const c = toScreen(h.o);
         drag = { o: h.o, part: 'handle', lx: p.x, ly: p.y, ang: resizeAng(h.o), dr: h.o.r - Math.hypot(p.x - c.x, p.y - c.y) / view.s };
       }
-      // tapping the ring itself only selects it and shows the move icon
+      // tapping the ring itself only selects it and shows its icons
     } else if (mode) {
       const o = place(p);
       if (o) sel = o;
@@ -928,32 +1170,35 @@ function detectBalls(src, opts) {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
-  /* ---------- UI ---------- */
+  /* ---------- screen UI ---------- */
   function ui() {
     const { list, ppm } = compute();
     const box = $('results');
     if (list.length) {
-      box.innerHTML = list.map((r, i) =>
-        '<div style="color:' + rankColor(i) + '">' + ordinal(i) + ' – ' + fmt(r.mm) + '</div>').join('');
+      box.innerHTML = list.map((r, i) => {
+        const st = rankStyle(i);
+        return '<button class="chip' + (r.b === sel ? ' sel' : '') + '" data-i="' + i + '"><span class="badge" style="background:' + st.fill +
+               ';color:' + st.text + '">' + (i + 1) + '</span><span class="dist">' + fmt(r.mm) + '</span></button>';
+      }).join('');
       box.hidden = false;
+      box._list = list;
     } else if (bowls.length && !ppm) {
-      box.innerHTML = '<div class="none">Place the jack to set the scale</div>';
-      box.hidden = false;
+      box.innerHTML = '<div class="none">Tap the jack to set the scale</div>'; box.hidden = false; box._list = [];
     } else {
-      box.hidden = true;
+      box.hidden = true; box._list = [];
     }
 
     let hint;
-    if (!jack && mode === 'jack') hint = 'Tap the jack';
-    else if (mode === 'bowl') hint = bowls.length ? 'Tap the next bowl, or drag to adjust' : 'Tap each bowl';
-    else hint = 'Tap a ring to select it, then use its icons to move or resize';
-    if (sel && !drag) hint = 'Cross icon moves the ring · double-arrow icon resizes it';
-    if (!jack && !bowls.length && mode === 'jack') hint = 'Tap Auto, or tap the jack yourself';
+    if (!jack && !bowls.length && mode === 'jack') hint = 'Tap Auto detect, or tap the jack yourself';
+    else if (mode === 'jack') hint = 'Tap the jack';
+    else if (mode === 'bowl') hint = bowls.length ? 'Tap the next bowl, or tap a ring to adjust it' : 'Tap each bowl';
+    else if (sel) hint = 'Cross moves the ring · arrows resize it';
+    else hint = 'Tap a ring to select it';
     if (flashMsg) hint = flashMsg;
-    if (drag) hint = drag.part === 'handle' ? 'Match the edge of the ring to the edge of the ball' : 'Centre the ring on the ball';
+    if (drag) hint = drag.part === 'handle' ? 'Line the ring up with the edge of the ball' : 'Centre the ring on the ball';
     $('hint').textContent = hint;
 
-    $('bJack').classList.toggle('on', mode === 'jack' || sel === jack && !!jack);
+    $('bJack').classList.toggle('on', mode === 'jack' || (!!jack && sel === jack));
     $('bBowl').classList.toggle('on', mode === 'bowl');
     $('bDel').disabled = !sel;
   }
@@ -961,7 +1206,7 @@ function detectBalls(src, opts) {
   function runAuto() {
     let res = null;
     try { res = detectBalls(work); } catch (err) { res = null; }
-    $('bAuto').disabled = false; $('bAuto').textContent = 'Auto';
+    $('bAuto').disabled = false; $('bAutoTxt').textContent = 'Auto detect';
     if (!res || (!res.jack && !res.bowls.length)) {
       if (!jack) mode = 'jack';
       draw(); flash('Nothing found. Tap the jack, then each bowl.');
@@ -978,18 +1223,24 @@ function detectBalls(src, opts) {
     mode = !jack ? 'jack' : (!bowls.length ? 'bowl' : null);
     draw();
     const n = bowls.length;
-    if (jack && n) flash('Found the jack and ' + n + (n === 1 ? ' bowl' : ' bowls') + '. Tap a ring to adjust, or Delete a wrong one.');
+    if (jack && n) flash('Found the jack and ' + n + (n === 1 ? ' bowl' : ' bowls') + '. Tap a ring to adjust it, or Delete a wrong one.');
     else if (jack) flash('Found the jack but no bowls. Tap each bowl.');
     else flash('Found ' + n + (n === 1 ? ' bowl' : ' bowls') + ' but not the jack. Tap the jack.');
   }
   $('bAuto').onclick = () => {
     if (!photo) return;
     if (!work) buildWork();
-    if (!work) { flash('Could not read this photo for detection.'); return; }
-    $('bAuto').disabled = true; $('bAuto').textContent = '…';
+    if (!work) { flash('This photo could not be read for detection.'); return; }
+    $('bAuto').disabled = true; $('bAutoTxt').textContent = 'Looking…';
     flash('Looking for the jack and bowls…');
     setTimeout(runAuto, 40);
   };
+  $('results').addEventListener('click', e => {
+    const ch = e.target.closest('.chip');
+    if (!ch) return;
+    const it = $('results')._list[+ch.dataset.i];
+    if (it) { sel = it.b; mode = null; flashMsg = ''; draw(); ui(); }
+  });
   $('bJack').onclick = () => {
     if (jack) { sel = jack; mode = null; }
     else { mode = 'jack'; sel = null; }
@@ -1015,20 +1266,21 @@ function detectBalls(src, opts) {
   /* ---------- settings ---------- */
   function fillSettings() {
     $('sRef').value = S.ref; $('sJack').value = S.jackMm; $('sBowl').value = S.bowlMm;
-    $('sLink').checked = S.link; $('sSnap').checked = S.snap; $('sUnit').value = S.unit;
+    $('sLink').checked = S.link; $('sSnap').checked = S.snap; $('sUnit').value = S.unit; $('sBig').checked = S.big;
   }
   function readSettings() {
     S.ref = $('sRef').value;
     const j = parseFloat($('sJack').value), b = parseFloat($('sBowl').value);
     if (j > 0) S.jackMm = j;
     if (b > 0) S.bowlMm = b;
-    S.link = $('sLink').checked; S.snap = $('sSnap').checked; S.unit = $('sUnit').value;
-    saveSettings(); draw(); ui();
+    S.link = $('sLink').checked; S.snap = $('sSnap').checked; S.unit = $('sUnit').value; S.big = $('sBig').checked;
+    document.documentElement.classList.toggle('big', S.big);
+    saveSettings(); layout(); ui();
   }
   $('bSet').onclick = () => { fillSettings(); $('sheet').hidden = false; };
   $('close').onclick = () => { $('sheet').hidden = true; };
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').hidden = true; });
-  ['sRef', 'sJack', 'sBowl', 'sLink', 'sSnap', 'sUnit'].forEach(id => $(id).addEventListener('change', readSettings));
+  ['sRef', 'sJack', 'sBowl', 'sLink', 'sSnap', 'sUnit', 'sBig'].forEach(id => $(id).addEventListener('change', readSettings));
 
   /* ---------- boot ---------- */
   window.addEventListener('resize', layout);
