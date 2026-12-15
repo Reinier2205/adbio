@@ -6,6 +6,8 @@ import transposeManifest from '../solutions/image-transpose/manifest.json';
 import { render as renderTranspose } from '../solutions/image-transpose/page.js';
 import clinicManifest from '../solutions/whatsapp-clinic/manifest.json';
 import { render as renderClinic } from '../solutions/whatsapp-clinic/page.js';
+import flowManifest from '../solutions/flow-studio/manifest.json';
+import { render as renderFlow } from '../solutions/flow-studio/page.js';
 
 /** Client-visible solutions. After copying `_starter`, import it here and add to this list. */
 export const solutions = [
@@ -13,4 +15,5 @@ export const solutions = [
   { ...songManifest, render: renderSong },
   { ...transposeManifest, render: renderTranspose },
   { ...clinicManifest, render: renderClinic },
+  { ...flowManifest, render: renderFlow },
 ];

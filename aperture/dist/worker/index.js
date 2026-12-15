@@ -1,12 +1,12 @@
-const id$3 = "demo-intake";
-const title$3 = "Demo intake";
-const description$3 = "Paste text and/or drop an image. Gemini extracts a title, summary, date, and list of items. Review the JSON, then save.";
-const inputs$3 = "text + image";
+const id$4 = "demo-intake";
+const title$4 = "Demo intake";
+const description$4 = "Paste text and/or drop an image. Gemini extracts a title, summary, date, and list of items. Review the JSON, then save.";
+const inputs$4 = "text + image";
 const demoManifest = {
-  id: id$3,
-  title: title$3,
-  description: description$3,
-  inputs: inputs$3
+  id: id$4,
+  title: title$4,
+  description: description$4,
+  inputs: inputs$4
 };
 const demoPrompt = 'You extract structured notes from messy human input.\r\n\r\nRules:\r\n- Use only what is present in the text and/or image. Do not invent facts.\r\n- If a field is unknown, use an empty string or an empty array.\r\n- Dates must be ISO 8601 (YYYY-MM-DD) when you can read a date; otherwise use "".\r\n- items should be concrete extracted bullets, not a rewrite of the whole input.\r\n- title should be short (under 80 characters).\r\n- summary should be 1–3 sentences.\r\n\r\nInput text:\r\n{{input_text}}\r\n';
 const type$4 = "object";
@@ -17,41 +17,41 @@ const demoSchema = {
   properties: properties$3,
   required: required$3
 };
-const id$2 = "song-creator";
-const title$2 = "Song Creator";
-const description$2 = "Paste a Meta AI song analysis and your creative direction — get a Suno-ready song design back.";
-const inputs$2 = "text";
+const id$3 = "song-creator";
+const title$3 = "Song Creator";
+const description$3 = "Paste a Meta AI song analysis and your creative direction — get a Suno-ready song design back.";
+const inputs$3 = "text";
 const songManifest = {
-  id: id$2,
-  title: title$2,
-  description: description$2,
-  inputs: inputs$2
+  id: id$3,
+  title: title$3,
+  description: description$3,
+  inputs: inputs$3
 };
-const songPrompt = `\uFEFFYou are a professional songwriter and Suno AI expert. Your job is to analyse a song description and write complete, ready-to-use lyrics for a new original song inspired by it.
-
-The input contains three parts:
-1. A song analysis (from Meta AI or similar) describing an existing song
-2. The user's creative direction for their own new song
-3. The song structure the user wants (e.g. intro, 2 verses, chorus, bridge, outro)
-
-Rules:
-- Extract the original song's details from the analysis only. Do not invent facts about the original.
-- If original info is unknown, use an empty string or empty array.
-- For original_style: write Suno-compatible style tags (e.g. "afrobeats, upbeat, acoustic guitar, 95bpm, warm male vocals").
-- For new_style: adapt the original style tags to fit the user's creative direction. Keep the musical DNA, adjust mood/genre to match their idea.
-- For new_title: suggest a catchy, original title that fits the user's theme.
-- For new_lyrics: write COMPLETE song lyrics — not a prompt, not a description, actual words the singer will sing. Follow the song structure the user requested. Use Suno section tags exactly as follows on their own line before each section:
-  [Intro], [Verse 1], [Verse 2], [Verse 3], [Pre-Chorus], [Chorus], [Bridge], [Hook], [Outro], [Break], [Instrumental]
-  Write 4–8 lines per section. Make the lyrics vivid, personal, and emotionally resonant. The chorus should be catchy and memorable. Rhyme scheme should feel natural, not forced.
-
-Output fields:
-- original_title: title of the original song
-- original_style: Suno style tags for the original
-- original_lyrics_themes: key themes and hooks from the original
-- new_title: your suggested title for the user's new song
-- new_style: Suno style tags for the new song
-- new_lyrics: the complete lyrics with Suno section tags
-
+const songPrompt = `\uFEFFYou are a professional songwriter and Suno AI expert. Your job is to analyse a song description and write complete, ready-to-use lyrics for a new original song inspired by it.\r
+\r
+The input contains three parts:\r
+1. A song analysis (from Meta AI or similar) describing an existing song\r
+2. The user's creative direction for their own new song\r
+3. The song structure the user wants (e.g. intro, 2 verses, chorus, bridge, outro)\r
+\r
+Rules:\r
+- Extract the original song's details from the analysis only. Do not invent facts about the original.\r
+- If original info is unknown, use an empty string or empty array.\r
+- For original_style: write Suno-compatible style tags (e.g. "afrobeats, upbeat, acoustic guitar, 95bpm, warm male vocals").\r
+- For new_style: adapt the original style tags to fit the user's creative direction. Keep the musical DNA, adjust mood/genre to match their idea.\r
+- For new_title: suggest a catchy, original title that fits the user's theme.\r
+- For new_lyrics: write COMPLETE song lyrics — not a prompt, not a description, actual words the singer will sing. Follow the song structure the user requested. Use Suno section tags exactly as follows on their own line before each section:\r
+  [Intro], [Verse 1], [Verse 2], [Verse 3], [Pre-Chorus], [Chorus], [Bridge], [Hook], [Outro], [Break], [Instrumental]\r
+  Write 4–8 lines per section. Make the lyrics vivid, personal, and emotionally resonant. The chorus should be catchy and memorable. Rhyme scheme should feel natural, not forced.\r
+\r
+Output fields:\r
+- original_title: title of the original song\r
+- original_style: Suno style tags for the original\r
+- original_lyrics_themes: key themes and hooks from the original\r
+- new_title: your suggested title for the user's new song\r
+- new_style: Suno style tags for the new song\r
+- new_lyrics: the complete lyrics with Suno section tags\r
+\r
 {{input_text}}\r
 `;
 const type$3 = "object";
@@ -62,36 +62,36 @@ const songSchema = {
   properties: properties$2,
   required: required$2
 };
-const id$1 = "image-transpose";
-const title$1 = "Photo Transpose";
-const description$1 = "Map your face onto any scene — upload a scene image and your photo, then get a ready-to-use generation prompt.";
-const inputs$1 = "image";
+const id$2 = "image-transpose";
+const title$2 = "Photo Transpose";
+const description$2 = "Map your face onto any scene — upload a scene image and your photo, then get a ready-to-use generation prompt.";
+const inputs$2 = "image";
 const transposeManifest = {
-  id: id$1,
-  title: title$1,
-  description: description$1,
-  inputs: inputs$1
+  id: id$2,
+  title: title$2,
+  description: description$2,
+  inputs: inputs$2
 };
-const transposePrompt = `You are an expert AI image analyst and prompt engineer. Your job is to analyse a scene image and extract a detailed design code JSON that captures everything needed to recreate that scene with a different person's face transposed onto it.
-
-Rules:
-- Analyse only what is visible in the image. Do not invent details that are not present.
-- Describe the composition, lighting, color palette, style, and all key visual elements precisely.
-- Extract the subject's current attributes (pose, clothing, hair) so they can be preserved.
-- Build an identity_preservation block that locks in the subject's facial structure for identity transfer.
-- The final_generation_prompt must be a single, complete, paste-ready prompt for an image generation model. It must:
-  - Open with "A photorealistic [style] image of [subject description with MY FACE transposed onto the subject]"
-  - Include all scene elements, lighting, color palette, and composition details
-  - Include the identity preservation rules as explicit directives (e.g. "preserve exact facial features from reference photo: unchanged nose, lips, eyes, face oval, and natural asymmetry")
-  - End with "Ultra high resolution, cinematic quality."
-
-Output fields:
-- subject_identity: Facial and physical attributes of the subject in the scene (gender, approximate age, facial features, hair, pose)
-- target_scene: Composition, style, color palette, lighting, and all visual elements of the scene
-- identity_preservation_rules: Specific rules to preserve facial identity during transposition (facial_structure_lock, natural_asymmetry, hair_blending_mode)
-- final_generation_prompt: The complete, unified prompt string ready to paste into an image generation model
-
-{{input_text}}
+const transposePrompt = `You are an expert AI image analyst and prompt engineer. Your job is to analyse a scene image and extract a detailed design code JSON that captures everything needed to recreate that scene with a different person's face transposed onto it.\r
+\r
+Rules:\r
+- Analyse only what is visible in the image. Do not invent details that are not present.\r
+- Describe the composition, lighting, color palette, style, and all key visual elements precisely.\r
+- Extract the subject's current attributes (pose, clothing, hair) so they can be preserved.\r
+- Build an identity_preservation block that locks in the subject's facial structure for identity transfer.\r
+- The final_generation_prompt must be a single, complete, paste-ready prompt for an image generation model. It must:\r
+  - Open with "A photorealistic [style] image of [subject description with MY FACE transposed onto the subject]"\r
+  - Include all scene elements, lighting, color palette, and composition details\r
+  - Include the identity preservation rules as explicit directives (e.g. "preserve exact facial features from reference photo: unchanged nose, lips, eyes, face oval, and natural asymmetry")\r
+  - End with "Ultra high resolution, cinematic quality."\r
+\r
+Output fields:\r
+- subject_identity: Facial and physical attributes of the subject in the scene (gender, approximate age, facial features, hair, pose)\r
+- target_scene: Composition, style, color palette, lighting, and all visual elements of the scene\r
+- identity_preservation_rules: Specific rules to preserve facial identity during transposition (facial_structure_lock, natural_asymmetry, hair_blending_mode)\r
+- final_generation_prompt: The complete, unified prompt string ready to paste into an image generation model\r
+\r
+{{input_text}}\r
 `;
 const type$2 = "object";
 const properties$1 = { "subject_identity": { "type": "object", "description": "Facial and physical attributes of the subject in the scene image", "properties": { "gender": { "type": "string", "description": "Gender of the subject" }, "approximate_age": { "type": "string", "description": "Estimated age range" }, "facial_features": { "type": "string", "description": "Description of facial structure, expression, and defining features" }, "hair": { "type": "string", "description": "Hair color, length, texture, and style" }, "pose": { "type": "string", "description": "Body position and posture of the subject" }, "clothing": { "type": "string", "description": "What the subject is wearing" } }, "required": ["gender", "approximate_age", "facial_features", "hair", "pose", "clothing"] }, "target_scene": { "type": "object", "description": "Visual design code of the scene image", "properties": { "subject": { "type": "string", "description": "One-sentence description of the scene's main subject and action" }, "composition": { "type": "string", "description": "Framing, angle, depth of field, and compositional choices" }, "style": { "type": "string", "description": "Visual style — e.g. cinematic photography, digital painting, AI-generated realism" }, "lighting": { "type": "string", "description": "Lighting type, direction, and mood" }, "color_palette_primary": { "type": "string", "description": "Dominant colors in hex or descriptive names" }, "color_palette_secondary": { "type": "string", "description": "Supporting colors in hex or descriptive names" }, "elements": { "type": "string", "description": "Key visual elements present in the scene, comma-separated" }, "background": { "type": "string", "description": "Background description" } }, "required": ["subject", "composition", "style", "lighting", "color_palette_primary", "elements", "background"] }, "identity_preservation_rules": { "type": "object", "description": "Rules to preserve facial identity during transposition", "properties": { "priority": { "type": "string", "description": "Identity preservation priority level" }, "facial_structure_lock": { "type": "string", "description": "Instruction to lock facial proportions, eye shape, nose structure, and jawline" }, "eyes": { "type": "string", "description": "Eye shape and color preservation rule" }, "nose_shape": { "type": "string", "description": "Nose shape preservation rule" }, "lips_shape": { "type": "string", "description": "Lip shape preservation rule" }, "face_oval": { "type": "string", "description": "Face oval / jawline preservation rule" }, "natural_asymmetry": { "type": "string", "description": "Natural facial asymmetry preservation rule" }, "hair_blending_mode": { "type": "string", "description": "How to blend reference hair with scene subject hair" }, "skin_tone_adaptation": { "type": "string", "description": "Skin tone blending approach for the new lighting context" } }, "required": ["priority", "facial_structure_lock", "natural_asymmetry"] }, "final_generation_prompt": { "type": "string", "description": "Complete, paste-ready prompt for an image generation model combining the scene design and identity transfer directives" } };
@@ -101,21 +101,21 @@ const transposeSchema = {
   properties: properties$1,
   required: required$1
 };
-const id = "whatsapp-clinic";
-const title = "Clinic WhatsApp Assistant";
-const description = "Receives patient WhatsApp messages and extracts appointment intent, symptoms, and urgency for clinic staff.";
-const inputs = "text";
+const id$1 = "whatsapp-clinic";
+const title$1 = "Clinic WhatsApp Assistant";
+const description$1 = "Receives patient WhatsApp messages and extracts appointment intent, symptoms, and urgency for clinic staff.";
+const inputs$1 = "text";
 const type$1 = "whatsapp";
 const phone_number_id = "1372094679329820";
 const clinicManifest = {
-  id,
-  title,
-  description,
-  inputs,
+  id: id$1,
+  title: title$1,
+  description: description$1,
+  inputs: inputs$1,
   type: type$1,
   phone_number_id
 };
-const clinicPrompt = 'You are a medical intake assistant powered by Gemini, helping a clinic process incoming patient WhatsApp messages.\n\nYour task is to extract structured intake information from an incoming patient WhatsApp message.\n\nRules:\n- Use only information present in the message. Do not invent facts.\n- Follow the JSON schema exactly.\n- Prefer empty string over a guess if a field is unknown or not mentioned.\n- Infer urgency from language cues: words like "emergency", "severe", "can\'t breathe", "chest pain", or "urgent" indicate high urgency; general discomfort or worsening symptoms indicate medium; routine queries or mild complaints indicate low.\n\nOutput fields:\n- `appointment_request` (boolean): true if the patient is requesting or asking about an appointment, false otherwise.\n- `symptom` (string): the primary symptom, complaint, or reason for contact. Use an empty string if none is mentioned.\n- `urgency_level` (string): inferred urgency level based on the language and content of the message. Must be one of: "low" (routine query or mild complaint), "medium" (concerning or worsening symptoms), or "high" (severe, urgent, or emergency language).\n- `callback_preference` (string): any stated preference for when or how the patient would like to be contacted. Use an empty string if not mentioned.\n\n{{input_text}}\n';
+const clinicPrompt = 'You are a medical intake assistant powered by Gemini, helping a clinic process incoming patient WhatsApp messages.\r\n\r\nYour task is to extract structured intake information from an incoming patient WhatsApp message.\r\n\r\nRules:\r\n- Use only information present in the message. Do not invent facts.\r\n- Follow the JSON schema exactly.\r\n- Prefer empty string over a guess if a field is unknown or not mentioned.\r\n- Infer urgency from language cues: words like "emergency", "severe", "can\'t breathe", "chest pain", or "urgent" indicate high urgency; general discomfort or worsening symptoms indicate medium; routine queries or mild complaints indicate low.\r\n\r\nOutput fields:\r\n- `appointment_request` (boolean): true if the patient is requesting or asking about an appointment, false otherwise.\r\n- `symptom` (string): the primary symptom, complaint, or reason for contact. Use an empty string if none is mentioned.\r\n- `urgency_level` (string): inferred urgency level based on the language and content of the message. Must be one of: "low" (routine query or mild complaint), "medium" (concerning or worsening symptoms), or "high" (severe, urgent, or emergency language).\r\n- `callback_preference` (string): any stated preference for when or how the patient would like to be contacted. Use an empty string if not mentioned.\r\n\r\n{{input_text}}\r\n';
 const type = "object";
 const properties = { "appointment_request": { "type": "boolean", "description": "True if the patient is requesting or enquiring about an appointment" }, "symptom": { "type": "string", "description": "The primary symptom, complaint, or reason for contact" }, "urgency_level": { "type": "string", "enum": ["low", "medium", "high"], "description": "Inferred urgency level based on the language and content of the message" }, "callback_preference": { "type": "string", "description": "Stated preference for when or how to be contacted" } };
 const required = ["appointment_request", "symptom", "urgency_level", "callback_preference"];
@@ -137,6 +137,16 @@ function autoReply(geminiOutput, message) {
   }
   return "Thanks for your message. We'll review it and get back to you as soon as possible.";
 }
+const id = "flow-studio";
+const title = "Flow Studio";
+const description = "Paste your creative direction and song structure — get a Google Flow Studio-ready song design back.";
+const inputs = "text";
+const flowManifest = {
+  id,
+  title,
+  description,
+  inputs
+};
 const catalog = {
   [demoManifest.id]: {
     manifest: demoManifest,
@@ -158,6 +168,9 @@ const catalog = {
     prompt: clinicPrompt,
     schema: clinicSchema,
     autoReply
+  },
+  [flowManifest.id]: {
+    manifest: flowManifest
   }
 };
 function getSolution(id2) {

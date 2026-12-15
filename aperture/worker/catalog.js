@@ -11,6 +11,7 @@ import clinicManifest from '../solutions/whatsapp-clinic/manifest.json';
 import clinicPrompt from '../solutions/whatsapp-clinic/prompt.md?raw';
 import clinicSchema from '../solutions/whatsapp-clinic/schema.json';
 import { autoReply as clinicAutoReply } from '../solutions/whatsapp-clinic/auto_reply.js';
+import flowManifest from '../solutions/flow-studio/manifest.json';
 
 /** Registered solutions the Worker can run. Copy `_starter` then add an import here. */
 export const catalog = {
@@ -34,6 +35,9 @@ export const catalog = {
     prompt: clinicPrompt,
     schema: clinicSchema,
     autoReply: clinicAutoReply,
+  },
+  [flowManifest.id]: {
+    manifest: flowManifest,
   },
 };
 
