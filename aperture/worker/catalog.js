@@ -4,6 +4,14 @@ import demoSchema from '../solutions/demo-intake/schema.json';
 import songManifest from '../solutions/song-creator/manifest.json';
 import songPrompt from '../solutions/song-creator/prompt.md?raw';
 import songSchema from '../solutions/song-creator/schema.json';
+import transposeManifest from '../solutions/image-transpose/manifest.json';
+import transposePrompt from '../solutions/image-transpose/prompt.md?raw';
+import transposeSchema from '../solutions/image-transpose/schema.json';
+import clinicManifest from '../solutions/whatsapp-clinic/manifest.json';
+import clinicPrompt from '../solutions/whatsapp-clinic/prompt.md?raw';
+import clinicSchema from '../solutions/whatsapp-clinic/schema.json';
+import { autoReply as clinicAutoReply } from '../solutions/whatsapp-clinic/auto_reply.js';
+import flowManifest from '../solutions/flow-studio/manifest.json';
 
 /** Registered solutions the Worker can run. Copy `_starter` then add an import here. */
 export const catalog = {
@@ -17,8 +25,26 @@ export const catalog = {
     prompt: songPrompt,
     schema: songSchema,
   },
+  [transposeManifest.id]: {
+    manifest: transposeManifest,
+    prompt: transposePrompt,
+    schema: transposeSchema,
+  },
+  [clinicManifest.id]: {
+    manifest: clinicManifest,
+    prompt: clinicPrompt,
+    schema: clinicSchema,
+    autoReply: clinicAutoReply,
+  },
+  [flowManifest.id]: {
+    manifest: flowManifest,
+  },
 };
 
 export function getSolution(id) {
   return catalog[id] || null;
+}
+
+export function isWhatsAppSolution(solution) {
+  return solution?.manifest?.type === 'whatsapp';
 }

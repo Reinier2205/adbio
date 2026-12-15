@@ -1,5 +1,5 @@
 /**
- * Gear Audit Page
+ * Gear Audit Page — design system aligned
  */
 
 async function renderGearAuditPage() {
@@ -7,81 +7,78 @@ async function renderGearAuditPage() {
     const container = document.getElementById('page-container');
 
     container.innerHTML = `
-        <div class="lp-hero">
-            <div>
-                <h1>Gear audit</h1>
-                <p class="lp-hero-sub">Track your equipment &mdash; especially boot break-in progress</p>
-            </div>
+        <div class="page-hero">
+            <h1 class="page-hero-title">Gear Audit</h1>
+            <p class="page-hero-sub">Track your equipment &mdash; especially boot break-in progress</p>
         </div>
 
         <section class="ov-section">
-            <h2 class="ov-section-title">Boot break-in</h2>
-            <div id="ga-boot-status"><div class="ov-loading">Loading...</div></div>
+            <h2 class="ov-section-title" style="color: var(--color-primary)">Boot break-in</h2>
+            <div id="ga-boot-status"><div class="ov-loading">Loading…</div></div>
         </section>
 
-        <div class="lp-layout">
-            <!-- Add gear form -->
-            <div class="lp-form-col">
-                <div class="lp-card">
-                    <h2 class="lp-card-title">Add gear item</h2>
-
-                    <div class="lp-field-label">Item type</div>
-                    <div class="lp-type-grid ga-type-grid" id="ga-type-grid">
-                        <button type="button" class="lp-type-tile lp-selected" data-type="boots">
-                            <span class="lp-tile-icon ga-dot-boots"></span><span>Boots</span>
-                        </button>
-                        <button type="button" class="lp-type-tile" data-type="backpack">
-                            <span class="lp-tile-icon ga-dot-backpack"></span><span>Pack</span>
-                        </button>
-                        <button type="button" class="lp-type-tile" data-type="poles">
-                            <span class="lp-tile-icon ga-dot-poles"></span><span>Poles</span>
-                        </button>
-                        <button type="button" class="lp-type-tile" data-type="jacket">
-                            <span class="lp-tile-icon ga-dot-jacket"></span><span>Jacket</span>
-                        </button>
-                        <button type="button" class="lp-type-tile" data-type="other">
-                            <span class="lp-tile-icon ga-dot-other"></span><span>Other</span>
-                        </button>
-                    </div>
-
-                    <div class="lp-field-label">Name / brand</div>
-                    <input type="text" id="ga-name" class="lp-date-input" placeholder="e.g. Salomon Quest 4 GTX">
-
-                    <div class="lp-field-label">Comfort rating</div>
-                    <div class="lp-toggle-row" id="ga-rating-row">
-                        <button type="button" class="lp-toggle" data-rating="1">1</button>
-                        <button type="button" class="lp-toggle" data-rating="2">2</button>
-                        <button type="button" class="lp-toggle" data-rating="3">3</button>
-                        <button type="button" class="lp-toggle" data-rating="4">4</button>
-                        <button type="button" class="lp-toggle" data-rating="5">5 &mdash; Best</button>
-                    </div>
-
-                    <div class="lp-field-label">First used <span class="lp-optional">(optional)</span></div>
-                    <input type="date" id="ga-first-used" class="lp-date-input">
-
-                    <div class="lp-field-label">Notes <span class="lp-optional">(optional)</span></div>
-                    <textarea id="ga-notes" class="lp-notes" rows="2" placeholder="Any issues, adjustments, or observations..."></textarea>
-
-                    <button type="button" id="ga-submit" class="lp-submit-btn">Add gear item</button>
+        <section class="ov-section">
+            <h2 class="ov-section-title" style="color: var(--color-primary)">Add gear item</h2>
+            <div class="ds-card">
+                <div class="lp-field-label">Item type</div>
+                <div class="lp-type-grid ga-type-grid" id="ga-type-grid">
+                    <button type="button" class="lp-type-tile lp-selected" data-type="boots">
+                        <span class="lp-tile-icon ga-dot-boots"></span><span>Boots</span>
+                    </button>
+                    <button type="button" class="lp-type-tile" data-type="backpack">
+                        <span class="lp-tile-icon ga-dot-backpack"></span><span>Pack</span>
+                    </button>
+                    <button type="button" class="lp-type-tile" data-type="poles">
+                        <span class="lp-tile-icon ga-dot-poles"></span><span>Poles</span>
+                    </button>
+                    <button type="button" class="lp-type-tile" data-type="jacket">
+                        <span class="lp-tile-icon ga-dot-jacket"></span><span>Jacket</span>
+                    </button>
+                    <button type="button" class="lp-type-tile" data-type="other">
+                        <span class="lp-tile-icon ga-dot-other"></span><span>Other</span>
+                    </button>
                 </div>
-            </div>
 
-            <!-- Gear list -->
-            <div class="lp-history-col">
-                <h2 class="lp-card-title" style="margin-bottom:var(--spacing-md)">Your gear</h2>
-                <div id="ga-gear-list"><div class="ov-loading">Loading...</div></div>
-            </div>
-        </div>
+                <div class="lp-field-label">Name / brand</div>
+                <input type="text" id="ga-name" class="lp-date-input" placeholder="e.g. Salomon Quest 4 GTX">
 
-        <section class="ov-section" style="margin-top:var(--spacing-xl)">
-            <h2 class="ov-section-title">Gear tips</h2>
+                <div class="lp-field-label">Comfort rating</div>
+                <div class="lp-toggle-row" id="ga-rating-row">
+                    <button type="button" class="lp-toggle" data-rating="1">1</button>
+                    <button type="button" class="lp-toggle" data-rating="2">2</button>
+                    <button type="button" class="lp-toggle" data-rating="3">3</button>
+                    <button type="button" class="lp-toggle" data-rating="4">4</button>
+                    <button type="button" class="lp-toggle" data-rating="5">5 &mdash; Best</button>
+                </div>
+
+                <div class="lp-field-label">First used <span class="lp-optional">(optional)</span></div>
+                <input type="date" id="ga-first-used" class="lp-date-input">
+
+                <div class="lp-field-label">Notes <span class="lp-optional">(optional)</span></div>
+                <textarea id="ga-notes" class="lp-notes" rows="2" placeholder="Any issues, adjustments, or observations…"></textarea>
+
+                <button type="button" id="ga-submit" class="lp-submit-btn">Add gear item</button>
+            </div>
+        </section>
+
+        <section class="ov-section">
+            <h2 class="ov-section-title" style="color: var(--color-primary)">Your gear</h2>
+            <div id="ga-gear-list"><div class="ov-loading">Loading…</div></div>
+        </section>
+
+        <section class="ov-section">
+            <h2 class="ov-section-title" style="color: var(--color-primary)">Gear tips</h2>
             <div class="tp-guidelines-grid">
                 ${[
                     ['Boots: 100 km minimum',  'Fully break in your boots before the Camino. 100 km of walking prevents blisters and ensures comfort.'],
                     ['Pack weight: 10% rule',  'Your full pack should weigh no more than 10% of your body weight. Practice with full weight in the final 2 months.'],
                     ['Socks matter',           'Invest in quality merino wool hiking socks. Test them during training to find what works for your feet.'],
                     ['Trekking poles',         'Poles reduce knee strain and improve stability on descents. Practice with them during training.'],
-                ].map(([t, d]) => `<div class="tp-guideline"><div class="tp-guideline-title">${t}</div><p class="tp-guideline-desc">${d}</p></div>`).join('')}
+                ].map(([t, d]) => `
+                    <div class="tp-guideline">
+                        <div class="tp-guideline-title">${t}</div>
+                        <p class="tp-guideline-desc">${d}</p>
+                    </div>`).join('')}
             </div>
         </section>
     `;
@@ -119,7 +116,7 @@ async function handleGASubmit(user, getType, getRating) {
     const name = document.getElementById('ga-name').value.trim();
     if (!name) { alert('Please enter an item name.'); return; }
 
-    btn.disabled = true; btn.textContent = 'Adding...';
+    btn.disabled = true; btn.textContent = 'Adding…';
     try {
         await api.createGear({
             item_type:      getType(),
@@ -147,68 +144,81 @@ async function loadGAGear(user) {
     try {
         const gear = await api.getGear(user.id);
 
-        // Boot progress bar
+        // Boot progress card
         const boots = gear.filter(g => g.item_type === 'boots');
         const bootEl = document.getElementById('ga-boot-status');
         if (boots.length === 0) {
-            bootEl.innerHTML = '<div class="ov-empty"><p>No boots tracked yet. Add your Camino boots below.</p></div>';
+            bootEl.innerHTML = '<div class="ov-empty-state">No boots tracked yet. Add your Camino boots below.</div>';
         } else {
             const b = boots[0];
             const pct = Math.min((b.total_km / CONFIG.BOOT_READY_KM) * 100, 100);
             const rem = Math.max(CONFIG.BOOT_READY_KM - b.total_km, 0);
+            const isReady = pct >= 100;
             bootEl.innerHTML = `
-                <div class="ga-boot-card">
-                    <div class="ga-boot-name">${b.item_name}</div>
-                    <div class="ga-boot-stats">
-                        <div class="ga-boot-stat"><span class="ga-boot-val">${b.total_km.toFixed(1)}</span><span class="ga-boot-lbl">km walked</span></div>
-                        <div class="ga-boot-stat"><span class="ga-boot-val">${rem.toFixed(1)}</span><span class="ga-boot-lbl">km remaining</span></div>
-                        <div class="ga-boot-stat"><span class="ga-boot-val">${pct.toFixed(0)}%</span><span class="ga-boot-lbl">complete</span></div>
+                <div class="ds-card">
+                    <div class="ga-boot-header">
+                        <span class="ga-boot-name">${b.item_name}</span>
+                        <span class="ds-badge ${isReady ? 'ds-badge-success' : 'ds-badge-accent'}">${isReady ? 'Trail-ready ✓' : 'Break-in progress'}</span>
                     </div>
-                    <div class="ga-progress-wrap">
-                        <div class="ga-progress-bar">
-                            <div class="ga-progress-fill" style="width:${pct}%"></div>
+                    <div class="ga-boot-stats-row">
+                        <div class="ga-stat-box">
+                            <span class="ga-stat-val">${b.total_km.toFixed(1)}</span>
+                            <span class="ga-stat-lbl">km walked</span>
                         </div>
-                        <span class="ga-progress-label ${pct >= 100 ? 'ga-ready' : ''}">${pct >= 100 ? 'Trail-ready!' : 'Break-in in progress'}</span>
+                        <div class="ga-stat-box">
+                            <span class="ga-stat-val">${rem.toFixed(1)}</span>
+                            <span class="ga-stat-lbl">km remaining</span>
+                        </div>
+                        <div class="ga-stat-box">
+                            <span class="ga-stat-val">${pct.toFixed(0)}%</span>
+                            <span class="ga-stat-lbl">complete</span>
+                        </div>
+                    </div>
+                    <div class="ds-progress-track">
+                        <div class="ds-progress-fill" style="width: ${pct}%; background: ${isReady ? 'var(--color-success)' : 'var(--color-accent)'}"></div>
                     </div>
                 </div>
             `;
         }
 
-        // Gear list
+        // Gear list cards
         const listEl = document.getElementById('ga-gear-list');
         if (gear.length === 0) {
-            listEl.innerHTML = '<div class="ov-empty"><p>No gear tracked yet.</p></div>';
+            listEl.innerHTML = '<div class="ov-empty-state">No gear tracked yet.</div>';
             return;
         }
 
-        const GEAR_LABELS = { boots:'Boots', backpack:'Pack', poles:'Poles', jacket:'Jacket', 'sleeping-bag':'Sleeping bag', other:'Other' };
-        const rows = gear.map(g => {
-            const stars = g.comfort_rating ? Array(g.comfort_rating).fill('&#9733;').join('') + Array(5 - g.comfort_rating).fill('&#9734;').join('') : '&mdash;';
-            return `
-                <tr>
-                    <td><span class="ov-type-dot ga-dot-${g.item_type}"></span>${g.item_name}</td>
-                    <td>${GEAR_LABELS[g.item_type] || 'Other'}</td>
-                    <td class="ov-num">${g.total_km ? g.total_km.toFixed(1) + ' km' : '&mdash;'}</td>
-                    <td class="ga-stars">${stars}</td>
-                    <td>${g.is_trail_ready ? '<span class="ov-badge ov-badge-boots">Trail-ready</span>' : '<span class="ov-badge ov-badge-none">Training</span>'}</td>
-                </tr>
-            `;
-        }).join('');
+        const GEAR_LABELS = { boots: 'Boots', backpack: 'Pack', poles: 'Poles', jacket: 'Jacket', 'sleeping-bag': 'Sleeping bag', other: 'Other' };
+        const TYPE_ICONS  = { boots: '🥾', backpack: '🎒', poles: '🧘', jacket: '🧥', 'sleeping-bag': '🛏️', other: '📦' };
 
-        listEl.innerHTML = `
-            <div class="ov-table-wrap">
-                <table class="ov-table ov-auto-table">
-                    <thead><tr>
-                        <th>Item</th>
-                        <th>Type</th>
-                        <th class="ov-th-num">Km</th>
-                        <th>Rating</th>
-                        <th>Status</th>
-                    </tr></thead>
-                    <tbody>${rows}</tbody>
-                </table>
-            </div>
-        `;
+        listEl.innerHTML = `<div class="ga-gear-cards">${gear.map(g => {
+            const stars = g.comfort_rating
+                ? '★'.repeat(g.comfort_rating) + '☆'.repeat(5 - g.comfort_rating)
+                : '—';
+            const statusBadge = g.is_trail_ready
+                ? '<span class="ds-badge ds-badge-success">Trail-ready</span>'
+                : '<span class="ds-badge ds-badge-muted">Training</span>';
+            const kmText = g.total_km ? g.total_km.toFixed(1) + ' km' : '—';
+            return `
+            <div class="ds-card ga-gear-item">
+                <div class="ga-gear-top">
+                    <span class="ga-gear-icon">${TYPE_ICONS[g.item_type] || '📦'}</span>
+                    <div class="ga-gear-info">
+                        <div class="ga-gear-name">${g.item_name}</div>
+                        <div class="ga-gear-type">${GEAR_LABELS[g.item_type] || 'Other'}</div>
+                    </div>
+                    ${statusBadge}
+                </div>
+                <div class="ga-gear-meta">
+                    <span class="ga-gear-stars">${stars}</span>
+                    <span class="ga-gear-km">${kmText}</span>
+                </div>
+                ${g.item_type === 'boots' && g.total_km ? `
+                <div class="ds-progress-track" style="margin-top: 8px">
+                    <div class="ds-progress-fill" style="width: ${Math.min((g.total_km / CONFIG.BOOT_READY_KM) * 100, 100)}%"></div>
+                </div>` : ''}
+            </div>`;
+        }).join('')}</div>`;
     } catch (e) {
         document.getElementById('ga-gear-list').innerHTML = '<p class="ov-error">Could not load gear.</p>';
     }

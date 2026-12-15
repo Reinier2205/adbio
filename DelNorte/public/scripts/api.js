@@ -142,6 +142,11 @@ class API {
     async getWeeklyProgress() {
         return this.request('/api/progress/weekly');
     }
+
+    // Phase Progress
+    async getPhaseProgress() {
+        return this.request('/api/phase-progress');
+    }
 }
 
 // Global API instance

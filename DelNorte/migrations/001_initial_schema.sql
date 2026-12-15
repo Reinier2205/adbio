@@ -12,11 +12,11 @@ CREATE TABLE travelers (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Activity Types: walk, pilates, cycle, swim, hike
+-- Activity Types: walk, pilates, cycle, swim, hike, bowling (lawn bowls)
 CREATE TABLE activities (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES travelers(id) ON DELETE CASCADE,
-    activity_type TEXT NOT NULL CHECK (activity_type IN ('walk', 'pilates', 'cycle', 'swim', 'hike', 'dance', 'sauna')),
+    activity_type TEXT NOT NULL CHECK (activity_type IN ('walk', 'pilates', 'cycle', 'swim', 'hike', 'dance', 'sauna', 'bowling')),
     distance_km DECIMAL(6,2), -- Optional for pilates
     duration_min INTEGER NOT NULL,
     elevation_gain_m INTEGER DEFAULT 0,
@@ -143,7 +143,7 @@ CREATE POLICY "Allow users to insert gear" ON gear_items FOR INSERT WITH CHECK (
 CREATE POLICY "Allow users to update own gear" ON gear_items FOR UPDATE USING (true);
 
 COMMENT ON TABLE travelers IS 'The 4 friends training for Camino del Norte';
-COMMENT ON TABLE activities IS 'All training activities: walking, pilates, cycling, swimming, hiking';
+COMMENT ON TABLE activities IS 'All training activities: walking, pilates, cycling, swimming, hiking, lawn bowls';
 COMMENT ON TABLE weight_entries IS 'Optional weight tracking for each traveler';
 COMMENT ON TABLE gear_items IS 'Equipment tracking, especially boots break-in (100km target)';
 COMMENT ON TABLE pilates_videos IS 'Curated MadFit video routine (5 slots)';

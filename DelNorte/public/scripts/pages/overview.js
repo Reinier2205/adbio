@@ -1,345 +1,310 @@
-/**
- * Overview Page
+﻿/**
+ * Overview Page — View A: My Progress
+ * Mobile infographic dashboard
  */
 
-// name -> traveler id, so team-table names can be tapped to open that member's activities
-let _nameToId = {};
+// Active traveller for this view — may be overridden by team-card tap
+window.activeOverviewTravellerId = null;
 
 async function renderOverviewPage() {
     const user = auth.getCurrentUser();
     const container = document.getElementById('page-container');
 
-    container.innerHTML = `
-        <div class="ov-hero">
-            <div class="ov-hero-left">
-                <h1>Welcome back, ${user.name}!</h1>
-                <p class="ov-hero-sub">Camino del Norte &mdash; <span id="ov-days">...</span> days to go</p>
-            </div>
-            <div class="ov-phase-card" id="ov-phase-card">
-                <div class="ov-phase-pill" id="ov-phase-pill">Loading...</div>
-            </div>
-        </div>
+    container.innerHTML = '<div class="ov-loading">Loading your progress…</div>';
 
-        <section class="ov-section">
-            <h2 class="ov-section-title">Team totals &mdash; all time</h2>
-            <div id="ov-totals"><div class="ov-loading">Loading...</div></div>
-        </section>
-
-        <section class="ov-section">
-            <h2 class="ov-section-title">This week &mdash; the team</h2>
-            <div id="ov-week"><div class="ov-loading">Loading...</div></div>
-        </section>
-
-        <section class="ov-section">
-            <div class="ov-section-header">
-                <h2 class="ov-section-title">My activities</h2>
-                <button class="ov-log-btn" data-navigate="log-progress">+ Log activity</button>
-            </div>
-            <div id="ov-my-activities"><div class="ov-loading">Loading...</div></div>
-        </section>
-    `;
-
-    document.getElementById('ov-days').textContent = getDaysUntilCamino();
-    const phase = getCurrentPhase();
-    document.getElementById('ov-phase-pill').textContent = phase.name + ' phase';
-    document.getElementById('ov-phase-card').innerHTML = `
-        <div class="ov-phase-pill">${phase.name} phase</div>
-        <p class="ov-phase-desc">${phase.description}</p>
-        <p class="ov-phase-weekly"><strong>Weekly:</strong> ${phase.weeklyStructure}</p>
-        <p class="ov-phase-link">Tap to see full plan &rarr;</p>
-    `;
-    document.getElementById('ov-phase-card').style.cursor = 'pointer';
-    document.getElementById('ov-phase-card').addEventListener('click', () => {
-        router.navigate('training-plan');
-        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-        const link = document.querySelector('.nav-link[data-page=training-plan]');
-        if (link) link.classList.add('active');
-    });
-
-    // Build name -> id map so team names are tappable
+    let phaseData, activities;
     try {
-        const travelers = await api.getTravelers();
-        _nameToId = {};
-        (travelers || []).forEach(t => { _nameToId[t.name] = t.id; });
-    } catch (e) {
-        console.error('Travelers load error:', e);
-        _nameToId = {};
-    }
-
-    try {
-        const [allActivities, dashboard] = await Promise.all([
-            api.getActivities(),
-            api.getDashboard()
+        [phaseData, activities] = await Promise.all([
+            api.getPhaseProgress(),
+            api.getActivities(user.id),
         ]);
-        renderAllTimeTotals(allActivities, _nameToId);
-        renderWeekTable(dashboard, _nameToId);
-    } catch (e) {
-        console.error('Overview group error:', e);
-        document.getElementById('ov-totals').innerHTML = '<p class="ov-error">Could not load team data.</p>';
-        document.getElementById('ov-week').innerHTML   = '<p class="ov-error">Could not load week data.</p>';
-    }
-
-    try {
-        const mine = await api.getActivities(user.id);
-        renderMyActivities(mine);
-    } catch (e) {
-        console.error('Overview my-activities error:', e);
-        document.getElementById('ov-my-activities').innerHTML = '<p class="ov-error">Could not load your activities.</p>';
-    }
-}
-
-/* -------------------------------------------------------
-   All-time totals: one row per person, sorted by km
-------------------------------------------------------- */
-function renderAllTimeTotals(activities, nameToId) {
-    const NAMES = ['Reinier', 'Drikkie', 'Annatjie', 'Letitia'];
-    const stats = {};
-    NAMES.forEach(n => { stats[n] = { count: 0, km: 0, min: 0 }; });
-
-    (activities || []).forEach(a => {
-        const name = a.travelers && a.travelers.name;
-        if (name && stats[name]) {
-            stats[name].count++;
-            stats[name].km  += parseFloat(a.distance_km || 0);
-            stats[name].min += parseInt(a.duration_min  || 0);
-        }
-    });
-
-    const sorted = NAMES.slice().sort((a, b) => stats[b].km - stats[a].km);
-
-    let rows = '';
-    sorted.forEach((name, idx) => {
-        const s   = stats[name];
-        const hrs = Math.floor(s.min / 60);
-        const min = s.min % 60;
-        const dur = s.min > 0 ? (hrs > 0 ? hrs + 'h ' + min + 'm' : min + 'm') : '&mdash;';
-        const isLeader = idx === 0 && s.km > 0;
-        const clickable = nameToId && nameToId[name];
-        rows += `
-            <tr class="${isLeader ? 'ov-leader' : ''}">
-                <td${clickable ? ` class="ov-name-link" data-name="${name}" role="button" tabindex="0" title="Tap to see ${name}'s activities"` : ''}>${name}</td>
-                <td class="ov-num">${s.count}</td>
-                <td class="ov-num">${s.km.toFixed(1)}</td>
-                <td class="ov-num">${dur}</td>
-            </tr>
-        `;
-    });
-
-    document.getElementById('ov-totals').innerHTML = `
-        <div class="ov-table-wrap">
-            <table class="ov-table ov-auto-table">
-                <thead><tr>
-                    <th>Traveller</th>
-                    <th class="ov-th-num">Activities</th>
-                    <th class="ov-th-num">Km</th>
-                    <th class="ov-th-num">Time trained</th>
-                </tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
-        </div>
-    `;
-    wireNameLinks(document.getElementById('ov-totals'));
-}
-
-/* -------------------------------------------------------
-   This week table
-------------------------------------------------------- */
-function renderWeekTable(dashboard, nameToId) {
-    const NAMES = ['Reinier', 'Drikkie', 'Annatjie', 'Letitia'];
-    const stats = dashboard.userStats || {};
-
-    let rows = '';
-    NAMES.forEach(name => {
-        const s       = stats[name] || {};
-        const walks   = s.walking_count    || 0;
-        const pilates = s.pilates_count    || 0;
-        const other   = s.other_activities || 0;
-        const total   = walks + pilates + other;
-        const km      = parseFloat(s.walking_km || 0).toFixed(1);
-
-        let breakdown = '';
-        if (walks)   breakdown += '<span class="ov-badge ov-badge-walk">Walk ' + walks + '</span>';
-        if (pilates) breakdown += '<span class="ov-badge ov-badge-pilates">Pilates ' + pilates + '</span>';
-        if (other)   breakdown += '<span class="ov-badge ov-badge-other">Other ' + other + '</span>';
-        if (!total)  breakdown  = '<span class="ov-badge ov-badge-none">Rest week</span>';
-
-        const clickable = nameToId && nameToId[name];
-        rows += `
-            <tr>
-                <td${clickable ? ` class="ov-name-link" data-name="${name}" role="button" tabindex="0" title="Tap to see ${name}'s activities"` : ''}>${name}</td>
-                <td class="ov-num">${total}</td>
-                <td class="ov-num">${km}</td>
-                <td class="ov-td-badges">${breakdown}</td>
-            </tr>
-        `;
-    });
-
-    document.getElementById('ov-week').innerHTML = `
-        <div class="ov-table-wrap">
-            <table class="ov-table ov-auto-table">
-                <thead><tr>
-                    <th>Traveller</th>
-                    <th class="ov-th-num">Activities</th>
-                    <th class="ov-th-num">Km</th>
-                    <th>Breakdown</th>
-                </tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
-        </div>
-    `;
-    wireNameLinks(document.getElementById('ov-week'));
-}
-
-/* -------------------------------------------------------
-   My activities detail table  (shared helper)
-   containerId  � DOM id to render into
-   activities   � array
-   onRefresh    � async fn() to reload the list after edit/delete
-------------------------------------------------------- */
-function renderActivityTable(containerId, activities, onRefresh, readOnly) {
-    const el = document.getElementById(containerId);
-
-    if (!activities || activities.length === 0) {
-        el.innerHTML = readOnly
-            ? '<div class="ov-empty"><p>No activities logged yet.</p></div>'
-            : `<div class="ov-empty">
-                <p>No activities yet. Start logging your training!</p>
-                <button class="ov-log-btn" data-navigate="log-progress">Log your first activity</button>
-            </div>`;
+    } catch (err) {
+        container.innerHTML = '<p class="ov-error">Could not load data. Please try again.</p>';
         return;
     }
 
-    // Store activities keyed by id for modal lookup
-    const actMap = {};
-    activities.forEach(a => { actMap[a.id] = a; });
+    const travellers = (phaseData && phaseData.travellers) || [];
 
-    let rows = '';
-    activities.forEach(a => {
-        const typeLabel = capitalize(a.activity_type);
-        const typeCls   = 'ov-dot-' + a.activity_type;
-        const km        = a.distance_km      ? parseFloat(a.distance_km).toFixed(1) + ' km' : '&mdash;';
-        const elev      = a.elevation_gain_m ? a.elevation_gain_m + ' m' : '&mdash;';
-        const dur       = a.duration_min     ? a.duration_min + ' min'   : '&mdash;';
+    // Determine active traveller
+    let activeTraveller = null;
+    if (window.activeOverviewTravellerId) {
+        activeTraveller = travellers.find(t => t.id === window.activeOverviewTravellerId);
+    }
+    if (!activeTraveller) {
+        activeTraveller = travellers.find(t =>
+            (t.id && t.id === user.id) ||
+            (t.name && t.name.toLowerCase() === (user.name || '').toLowerCase())
+        ) || travellers[0];
+    }
 
-        let badges = [];
-        if (a.wore_camino_boots) badges.push('<span class="ov-badge ov-badge-boots">Boots</span>');
-        if (a.stretched_after)   badges.push('<span class="ov-badge ov-badge-stretch">Stretch</span>');
-        if (a.conversation_test) badges.push('<span class="ov-badge ov-badge-conv" title="Conversation test: could talk comfortably during the activity">Conversation test</span>');
+    _renderOverviewContent(container, travellers, activeTraveller, activities);
+}
 
-        rows += `
-            <tr class="act-row" data-id="${a.id}"${readOnly ? '' : ' title="Tap to edit"'}>
-                <td><span class="ov-type-dot ${typeCls}"></span>${typeLabel}</td>
-                <td class="ov-td-date">${formatDate(a.activity_date)}</td>
-                <td class="ov-num">${km}</td>
-                <td class="ov-num ov-hide-xs">${elev}</td>
-                <td class="ov-num">${dur}</td>
-                <td>${badges.join(' ') || '&mdash;'}</td>
-                ${readOnly ? '' : '<td class="act-edit-cell"><span class="act-edit-icon">&#9998;</span></td>'}
-            </tr>
-        `;
-    });
+function _renderOverviewContent(container, travellers, activeTraveller, activities) {
+    if (!activeTraveller) {
+        container.innerHTML = '<p class="ov-error">No traveller data available.</p>';
+        return;
+    }
 
-    el.innerHTML = `
-        <div class="ov-table-wrap">
-            <table class="ov-table ov-auto-table ov-act-table">
-                <thead><tr>
-                    <th>Activity</th>
-                    <th>Date</th>
-                    <th class="ov-th-num">Km</th>
-                    <th class="ov-th-num ov-hide-xs">Elevation</th>
-                    <th class="ov-th-num">Duration</th>
-                    <th>Tags</th>
-                    ${readOnly ? '' : '<th></th>'}
-                </tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
-        </div>
-        ${readOnly ? '' : '<p class="act-tap-hint">Tap a row to edit or delete</p>'}
+    const phaseResult = _getPhaseResult(activeTraveller, 'foundation');
+    const phasePct    = phaseResult ? Math.round(phaseResult.achieved || 0) : 0;
+    const overallPct  = Math.round(activeTraveller.overallPct || 0);
+
+    // Build HTML
+    const html = `
+        ${_buildPilgrimSelector(travellers, activeTraveller)}
+        ${_buildPhaseStepper()}
+        ${_buildHeroCard(phasePct, overallPct, phaseResult, activities)}
+        <div class="section-title">Phase 1 Goals</div>
+        ${_buildGoalsGrid(phaseResult)}
+        ${_buildCrossTraining(phaseResult, activeTraveller)}
     `;
 
-    // Wire up row clicks (edit only — read-only views show no edit affordance)
-    if (!readOnly) {
-        el.querySelectorAll('.act-row').forEach(row => {
-            row.addEventListener('click', () => {
-                const activity = actMap[row.dataset.id];
-                if (!activity) return;
-                activityModal.open(
-                    activity,
-                    async () => { await onRefresh(); },   // onSaved
-                    async () => { await onRefresh(); }    // onDeleted
-                );
-            });
+    container.innerHTML = html;
+
+    // Wire pilgrim chip clicks
+    container.querySelectorAll('.pilgrim-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            window.activeOverviewTravellerId = chip.dataset.id;
+            const newActive = travellers.find(t => t.id === chip.dataset.id) || travellers[0];
+            _renderOverviewContent(container, travellers, newActive, activities);
+        });
+    });
+
+    // Animate SVG gauge rings after render
+    _animateGauges(phasePct, overallPct);
+}
+
+/* ---- Pilgrim selector ---- */
+function _buildPilgrimSelector(travellers, active) {
+    const chips = travellers.map(t => {
+        const pct = Math.round(t.overallPct || 0);
+        const isActive = t.id === active.id;
+        return `<button class="pilgrim-chip${isActive ? ' active' : ''}" data-id="${t.id}">
+            ${t.name}<span class="pilgrim-pct">${pct}%</span>
+        </button>`;
+    }).join('');
+    return `<div class="pilgrim-scroll">${chips}</div>`;
+}
+
+/* ---- Phase stepper ---- */
+function _buildPhaseStepper() {
+    const phases = [
+        { label: 'Phase 1', sub: 'Foundation',  active: true  },
+        { label: 'Phase 2', sub: 'Expansion',   active: false },
+        { label: 'Phase 3', sub: 'Trek Ready',  active: false },
+    ];
+    const nodes = phases.map(p => `
+        <div class="phase-node">
+            <div class="phase-dot${p.active ? ' active' : ''}"></div>
+            <div class="phase-label${p.active ? ' active-label' : ''}">
+                <strong>${p.label}</strong>${p.sub}
+            </div>
+        </div>
+    `).join('');
+    return `<div class="phase-stepper">${nodes}</div>`;
+}
+
+/* ---- Hero card with dual gauge ---- */
+function _buildHeroCard(phasePct, overallPct, phaseResult, activities) {
+    // Gauge math — computed here, applied via JS after render
+    const outerR  = 54;
+    const innerR  = 40;
+    const cx = 68;
+    const cy = 68;
+
+    // Walks > 5km count from the selected traveller's goal 1b
+    const goals = (phaseResult && phaseResult.goals) || [];
+    const goal1b = goals.find(g => g.goalId === '1b') || null;
+    const longWalks = goal1b ? (goal1b.completed || 0) : 0;
+
+    // Active goals count (pct > 0 but < 100, excluding 1b)
+    let activeGoals = 0;
+    if (phaseResult && phaseResult.goals) {
+        phaseResult.goals.forEach(g => {
+            if (g.goalId !== '1b' && (g.pct || 0) > 0 && (g.pct || 0) < 100) activeGoals++;
         });
     }
-}
 
-function renderMyActivities(activities) {
-    const user = auth.getCurrentUser();
-    renderActivityTable('ov-my-activities', activities, async () => {
-        const fresh = await api.getActivities(user.id);
-        renderMyActivities(fresh);
-    });
-}
-
-function capitalize(str) {
-    return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
-}
-
-/* -------------------------------------------------------
-   Member activities viewer (read-only)
-   Tap a traveller's name in a team table to open a modal
-   listing their recent activities in the same format as
-   the "My activities" detail table.
-------------------------------------------------------- */
-function wireNameLinks(scopeEl) {
-    scopeEl.querySelectorAll('.ov-name-link').forEach(el => {
-        const name = el.dataset.name;
-        el.addEventListener('click', () => openMemberActivities(name));
-        el.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openMemberActivities(name);
-            }
-        });
-    });
-}
-
-function openMemberActivities(name) {
-    const userId = _nameToId[name];
-    if (!userId) return;
-
-    const backdrop = document.createElement('div');
-    backdrop.id = 'mact-backdrop';
-    backdrop.className = 'mact-backdrop';
-    backdrop.innerHTML = `
-        <div class="mact-box" role="dialog" aria-modal="true" aria-label="${name}'s activities">
-            <div class="mact-header">
-                <h3>${name}'s activities</h3>
-                <button class="mact-close" aria-label="Close">&times;</button>
+    return `
+    <div class="hero-card">
+        <div class="hero-gauge-wrap">
+            <svg viewBox="0 0 136 136" width="136" height="136">
+                <!-- Outer track -->
+                <circle class="gauge-track" cx="${cx}" cy="${cy}" r="${outerR}" stroke-width="10"/>
+                <!-- Inner track -->
+                <circle class="gauge-track" cx="${cx}" cy="${cy}" r="${innerR}" stroke-width="8"/>
+                <!-- Outer ring (phase %) -->
+                <circle id="gauge-outer"
+                    class="gauge-ring-outer"
+                    cx="${cx}" cy="${cy}" r="${outerR}"
+                    stroke-width="10"
+                    transform="rotate(-90 ${cx} ${cy})"
+                    stroke-dasharray="${(2 * Math.PI * outerR).toFixed(2)}"
+                    stroke-dashoffset="${(2 * Math.PI * outerR).toFixed(2)}"/>
+                <!-- Inner ring (overall %) -->
+                <circle id="gauge-inner"
+                    class="gauge-ring-inner"
+                    cx="${cx}" cy="${cy}" r="${innerR}"
+                    stroke-width="8"
+                    transform="rotate(-90 ${cx} ${cy})"
+                    stroke-dasharray="${(2 * Math.PI * innerR).toFixed(2)}"
+                    stroke-dashoffset="${(2 * Math.PI * innerR).toFixed(2)}"/>
+                <!-- Center text -->
+                <text class="gauge-text-pct" x="${cx}" y="${cy - 8}">${phasePct}%</text>
+                <text class="gauge-text-sub" x="${cx}" y="${cy + 11}">${overallPct}% OVERALL</text>
+            </svg>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-legend">
+                <div class="legend-row">
+                    <span class="legend-dot" style="background:#38BDF8"></span>
+                    <span class="legend-label">Phase 1 Goal</span>
+                    <span class="legend-pct">${phasePct}%</span>
+                </div>
+                <div class="legend-row">
+                    <span class="legend-dot" style="background:#E09F3E"></span>
+                    <span class="legend-label">Overall Prep</span>
+                    <span class="legend-pct">${overallPct}%</span>
+                </div>
             </div>
-            <div class="mact-body">
-                <div id="mact-activities"><div class="ov-loading">Loading...</div></div>
+            <div class="hero-pills">
+                <span class="hero-pill">🥾 ${longWalks} walks &gt;5 km</span>
+                <span class="hero-pill">🎯 ${activeGoals} goals active</span>
             </div>
         </div>
-    `;
-    document.body.appendChild(backdrop);
-    document.body.style.overflow = 'hidden';
+    </div>`;
+}
 
-    const onKey = e => { if (e.key === 'Escape') close(); };
-    const close = () => {
-        backdrop.remove();
-        document.body.style.overflow = '';
-        document.removeEventListener('keydown', onKey);
-    };
-    backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
-    backdrop.querySelector('.mact-close').addEventListener('click', close);
-    document.addEventListener('keydown', onKey);
+/* ---- Goals grid (3 cards: 1a, 1c, 1d) ---- */
+function _buildGoalsGrid(phaseResult) {
+    const goals = (phaseResult && phaseResult.goals) || [];
 
-    api.getActivities(userId)
-        .then(activities => renderActivityTable('mact-activities', activities, null, true))
-        .catch(e => {
-            console.error('Member activities error:', e);
-            document.getElementById('mact-activities').innerHTML =
-                '<p class="ov-error">Could not load activities.</p>';
-        });
+    function getGoal(id, idx) {
+        return goals.find(g => g.goalId === id) || goals[idx] || null;
+    }
+
+    const g1a = getGoal('1a', 0);
+    const g1c = getGoal('1c', 2);
+    const g1d = getGoal('1d', 3);
+
+    return `<div class="goals-grid goals-grid-3">
+        ${_buildGoal1a(g1a)}
+        ${_buildGoal1c(g1c)}
+        ${_buildGoal1d(g1d)}
+    </div>`;
+}
+
+function _buildBlockBar(completed, target) {
+    const segs = [];
+    for (let i = 0; i < target; i++) {
+        segs.push(`<div class="block-seg${i < completed ? ' filled' : ''}"></div>`);
+    }
+    return `<div class="block-bar">${segs.join('')}</div>`;
+}
+
+function _buildGoal1a(goal) {
+    if (!goal) return '<div class="goal-card"><div class="goal-card-top"><span class="goal-card-title">Weekly ≥10.5 km</span></div></div>';
+    const completed = Math.min(goal.completed || 0, 9);
+    const pct = Math.round(goal.pct || 0);
+    return `
+    <div class="goal-card">
+        <div class="goal-card-top">
+            <span class="goal-card-title">Weekly ≥10.5 km</span>
+            <span class="goal-pct">${pct}%</span>
+        </div>
+        ${_buildBlockBar(completed, 9)}
+        <div class="goal-card-footer">${completed} of 9 wks</div>
+    </div>`;
+}
+
+
+function _buildGoal1c(goal) {
+    if (!goal) return '<div class="goal-card"><div class="goal-card-top"><span class="goal-card-title">Long ≥10 km</span></div></div>';
+    const completed = Math.min(goal.completed || 0, 5);
+    const pct = Math.round(goal.pct || 0);
+    const dots = [];
+    for (let i = 0; i < 5; i++) {
+        dots.push(`<div class="milestone-dot ${i < completed ? 'done' : 'pending'}">${i < completed ? '✓' : ''}</div>`);
+    }
+    return `
+    <div class="goal-card">
+        <div class="goal-card-top">
+            <span class="goal-card-title">Long ≥10 km</span>
+            <span class="goal-pct">${pct}%</span>
+        </div>
+        <div class="milestone-row">${dots.join('')}</div>
+        <div class="goal-card-footer">${completed} of 5 done</div>
+    </div>`;
+}
+
+function _buildGoal1d(goal) {
+    if (!goal) return '<div class="goal-card"><div class="goal-card-top"><span class="goal-card-title">2+ Walks/Wk</span></div></div>';
+    const completed = Math.min(goal.completed || 0, 9);
+    const pct = Math.round(goal.pct || 0);
+    return `
+    <div class="goal-card">
+        <div class="goal-card-top">
+            <span class="goal-card-title">2+ Walks/Wk</span>
+            <span class="goal-pct">${pct}%</span>
+        </div>
+        ${_buildBlockBar(completed, 9)}
+        <div class="goal-card-footer">${completed} of 9 wks</div>
+    </div>`;
+}
+
+/* ---- Cross-training strip ---- */
+function _buildCrossTraining(phaseResult, traveller) {
+    const summary = (phaseResult && phaseResult.kudosSummary) || traveller.kudosSummary || {};
+
+    // Walks >5km count from the selected traveller's goal 1b completed count
+    const goals = (phaseResult && phaseResult.goals) || [];
+    const goal1b = goals.find(g => g.goalId === '1b') || null;
+    const walks5kmCount = goal1b ? (goal1b.completed || 0) : 0;
+
+    const KUDOS = [
+        { key: 'pilates', emoji: '🧘', label: 'Pilates' },
+        { key: 'cycle',   emoji: '🚴', label: 'Cycle'   },
+        { key: 'sauna',   emoji: '🧖', label: 'Sauna'   },
+        { key: 'swim',    emoji: '🏊', label: 'Swim'    },
+        { key: 'dance',   emoji: '💃', label: 'Dance'   },
+        { key: 'bowling', emoji: lawnBowlsIcon(18), label: 'Lawn Bowls' },
+    ];
+    const kudoBadges = KUDOS.filter(k => (summary[k.key] || 0) > 0).map(k =>
+        `<span class="kudo-badge">${k.emoji} ${summary[k.key]} ${k.label}</span>`
+    ).join('');
+
+    const walksBadge = `<span class="kudo-badge">🥾 ${walks5kmCount} walks &gt;5km</span>`;
+
+    if (!kudoBadges && walks5kmCount === 0) return '';
+
+    return `
+    <div class="cross-training-card">
+        <span class="cross-training-label">Supporting activities</span>
+        ${walksBadge}
+        ${kudoBadges}
+    </div>`;
+}
+
+/* ---- Animate gauges ---- */
+function _animateGauges(phasePct, overallPct) {
+    requestAnimationFrame(() => {
+        const outer = document.getElementById('gauge-outer');
+        const inner = document.getElementById('gauge-inner');
+        if (outer) {
+            const outerR = 54;
+            const circ = 2 * Math.PI * outerR;
+            outer.style.strokeDashoffset = (circ * (1 - phasePct / 100)).toFixed(2);
+        }
+        if (inner) {
+            const innerR = 40;
+            const circ = 2 * Math.PI * innerR;
+            inner.style.strokeDashoffset = (circ * (1 - overallPct / 100)).toFixed(2);
+        }
+    });
+}
+
+/* ---- Helper ---- */
+function _getPhaseResult(traveller, phaseId) {
+    return ((traveller && traveller.phases) || []).find(ph => ph.phaseId === phaseId) || null;
 }

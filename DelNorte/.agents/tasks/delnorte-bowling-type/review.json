@@ -1,0 +1,10 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Deploy-before-migration failure window (confirmed): the front-end saves activity_type 'bowling' and the edit modal re-types legacy rows, but the live CHECK constraint rejects it until 003 is run by hand. Run 003 in the Supabase SQL editor before deploying the Worker/static assets.",
+    "Backfill false positive on notes (possible): WHERE activity_type='hike' AND notes LIKE '%Lawn Bowls%' converts any hike whose note merely mentions Lawn Bowls into a bowling row, removing it from walking goals. Check for such rows before running 003.",
+    "Constraint-drop loop matches any activity_type check (possible): the DO block drops every CHECK whose definition mentions activity_type; verify migration 002 didn't add another such constraint on the live table before executing.",
+    "Distance optionalness for bowling (possible, cosmetic): bowling allows a distance entry in both sheet and modal; if bowls sessions never carry meaningful km, consider hiding the field."
+  ],
+  "reviewDoc": "c:\\Users\\Reinier\\Documents\\GitHub\\adbio\\DelNorte\\.agents\\tasks\\delnorte-bowling-type\\review.md"
+}
