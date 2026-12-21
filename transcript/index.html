@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Transcript</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, system-ui, sans-serif; background: #0f1419; color: #e6e9ee; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 18px; color: #8b95a5; font-size: .9rem; }
+  input[type=text], select { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid #2a3340; background: #171d26; color: inherit; }
+  .row { display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+  .row label { display: flex; gap: 6px; align-items: center; color: #b4bcc8; font-size: .95rem; }
+  button { padding: 12px 18px; font-size: 16px; border: 0; border-radius: 10px; background: #3b82f6; color: #fff; font-weight: 600; }
+  button.alt { background: #26303d; }
+  button:disabled { opacity: .5; }
+  #status { margin-top: 16px; color: #8b95a5; }
+  #status.err { color: #f87171; }
+  #meta { margin-top: 18px; font-weight: 600; }
+  #meta small { display: block; color: #8b95a5; font-weight: 400; }
+  #out { margin-top: 12px; white-space: pre-wrap; background: #171d26; border: 1px solid #2a3340; border-radius: 10px; padding: 14px; max-height: 55vh; overflow: auto; -webkit-user-select: text; user-select: text; }
+</style>
+</head>
+<body>
+<main>
+  <h1>YouTube Transcript</h1>
+  <p class="sub">Paste a link. Works for videos that have captions.</p>
+
+  <input id="url" type="text" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off">
+  <div class="row">
+    <select id="lang" style="width:auto">
+      <option value="en">English</option>
+      <option value="af">Afrikaans</option>
+      <option value="de">German</option>
+      <option value="fr">French</option>
+      <option value="es">Spanish</option>
+      <option value="pt">Portuguese</option>
+    </select>
+    <label><input id="ts" type="checkbox"> Timestamps</label>
+    <button id="go">Get transcript</button>
+  </div>
+
+  <div id="status"></div>
+  <div id="meta" hidden></div>
+  <div class="row" id="actions" hidden>
+    <button class="alt" id="copy">Copy</button>
+    <button class="alt" id="save">Save .txt</button>
+  </div>
+  <div id="out" hidden></div>
+</main>
+
+<script>
+const API = "/api/transcript";
+const $ = (id) => document.getElementById(id);
+let data = null;
+
+function videoId(s) {
+  s = s.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function mmss(t) { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); }
+function render() {
+  if (!data) return;
+  const body = $("ts").checked
+    ? data.segments.map((s) => `[${mmss(s.t)}] ${s.text}`).join("\n")
+    : data.text;
+  $("out").textContent = body;
+}
+function setStatus(msg, err) { const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
+
+$("go").onclick = async () => {
+  const id = videoId($("url").value);
+  if (!id) return setStatus("Paste a valid YouTube link.", true);
+  $("go").disabled = true; data = null;
+  ["meta", "actions", "out"].forEach((x) => ($(x).hidden = true));
+  setStatus("Fetching...");
+  try {
+    const r = await fetch(`${API}?v=${id}&lang=${$("lang").value}`);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Failed (" + r.status + ")");
+    data = j;
+    $("meta").innerHTML = "";
+    $("meta").append(j.title || id);
+    const sm = document.createElement("small");
+    sm.textContent = `${j.channel} · ${j.kind} ${j.language} captions · ${j.segments.length} lines · also: ${j.available.join(", ")}`;
+    $("meta").append(sm);
+    ["meta", "actions", "out"].forEach((x) => ($(x).hidden = false));
+    setStatus("");
+    render();
+  } catch (e) { setStatus(e.message, true); }
+  $("go").disabled = false;
+};
+$("ts").onchange = render;
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").textContent); setStatus("Copied."); }
+  catch { setStatus("Press and hold the text to select it.", true); }
+};
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("out").textContent], { type: "text/plain" }));
+  a.download = (data.title || data.id).replace(/[^\w -]+/g, "").slice(0, 60) + ".txt";
+  a.click();
+};
+$("url").addEventListener("keydown", (e) => e.key === "Enter" && $("go").click());
+</script>
+</body>
+</html>
