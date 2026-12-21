@@ -9,7 +9,7 @@
      data-href   where the button goes            default "/"
      data-label  name read out by screen readers  default "Back to ADBio"
      data-theme  "aura" or "casino"               default "aura"
-     data-pos    "tl", "tr", "bl" or "br" corner   default "tl"
+     data-pos    "tl" (top-left, the site standard), "tr", "bl", "br"
      data-only   "standalone" = show only when opened as a home-screen app
 */
 (() => {
@@ -52,4 +52,6 @@
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>';
   }
   document.body.appendChild(a);
+  // lets a page move anything the button would cover: .adbio-home-on .logo { margin-left: 52px }
+  document.documentElement.classList.add('adbio-home-on');
 })();
