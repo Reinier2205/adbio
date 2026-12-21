@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ADBio — Apps by Reinier</title>
+  <meta name="description" content="ADBio is a collection of browser-based apps, games, and tools built by Reinier. Open and use — no downloads, no sign-ups.">
+  <meta name="theme-color" content="#0B101B">
+
+  <link rel="stylesheet" href="/assets/aura-theme.css">
+
+  <style>
+    /* ── Page tokens → aura-theme.css (/assets/aura-theme.css) ── */
+    :root {
+      /* legacy names kept so the markup below needs no changes */
+      --surface:        var(--bg-surface);
+      --surface-2:      var(--bg-elevated);
+      --border:         var(--border-subtle);
+      --text-tertiary:  var(--text-muted);
+      --yellow:         var(--accent-amber);
+      --yellow-hover:   var(--accent-amber-hi);
+
+      /* iOS HIG spacing (8pt grid) */
+      --sp-xs:  4px;
+      --sp-sm:  8px;
+      --sp-md:  16px;
+      --sp-lg:  24px;
+      --sp-xl:  32px;
+      --sp-2xl: 48px;
+      --sp-3xl: 64px;
+
+      /* iOS HIG radii */
+      --r-sm:   8px;
+      --r-md:   12px;
+      --r-lg:   var(--radius-card);
+      --r-xl:   20px;
+
+      --shadow-card: 0 12px 32px -14px rgba(0,0,0,0.65);
+      --shadow-card-hover: 0 18px 40px -14px rgba(0,0,0,0.75), 0 0 0 1px var(--border-strong);
+      --transition: all 0.2s ease;
+
+      --font: var(--font-sans);
+    }
+
+    /* ── Reset ────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+    img { display: block; }
+
+    /* ── Nav bar ──────────────────────────────────────────── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11,16,27,0.78);
+      backdrop-filter: saturate(160%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-lg);
+    }
+    .navbar-inner {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+    }
+    .navbar-logo {
+      width: 28px;
+      height: 28px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .navbar-logo svg { width: 16px; height: 16px; }
+    .navbar-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+    .navbar-link {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--accent-teal);
+    }
+    .navbar-link:hover { color: var(--accent-teal-hi); }
+
+    /* ── Hero ─────────────────────────────────────────────── */
+    .hero {
+      padding: var(--sp-3xl) var(--sp-lg);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 55% 75% at 78% 45%, rgba(247,201,72,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 60% at 10% 90%, var(--accent-teal-glow) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(26,37,58,0.55) 0%, rgba(11,16,27,0) 100%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-2xl);
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Left: text */
+    .hero-text { }
+    .hero-badge { margin-bottom: var(--sp-md); }
+    .hero-title {
+      font-size: clamp(2.4rem, 5vw, 3.4rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -1.5px;
+      line-height: 1.08;
+      margin-bottom: var(--sp-md);
+    }
+    .hero-title span {
+      color: var(--accent-amber);
+      background: linear-gradient(180deg, var(--accent-amber-hi) 0%, var(--accent-amber) 55%, var(--accent-brass) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: var(--sp-xl);
+      max-width: 420px;
+    }
+    .hero-cta { padding: 13px 28px; font-size: 15px; }
+    .hero-stats {
+      display: flex;
+      gap: var(--sp-xl);
+      margin-top: var(--sp-xl);
+      padding-top: var(--sp-xl);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .hero-stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      letter-spacing: -0.5px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Right: photo */
+    .hero-photo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .hero-photo-frame {
+      position: relative;
+      width: 340px;
+      max-width: 100%;
+    }
+    /* Decorative ring */
+    .hero-photo-frame::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 28px;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 0 60px -10px rgba(247,201,72,0.35), 0 0 0 6px rgba(205,187,148,0.06);
+    }
+    /* Subtle glow */
+    .hero-photo-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .hero-photo {
+      width: 100%;
+      border-radius: 20px;
+      display: block;
+      object-fit: cover;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      z-index: 1;
+    }
+
+
+    /* ── Responsive hero ──────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero { padding: var(--sp-2xl) var(--sp-md) var(--sp-3xl); }
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: var(--sp-xl);
+        text-align: center;
+      }
+      .hero-text { order: 2; }
+      .hero-photo-wrap { order: 1; }
+      .hero-subtitle { max-width: 100%; margin-left: auto; margin-right: auto; }
+      .hero-photo-frame { width: 200px; }
+      .hero-stats { justify-content: center; }
+    }
+
+    /* ── Section ──────────────────────────────────────────── */
+    .section {
+      padding: var(--sp-2xl) var(--sp-lg);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-header {
+      margin-bottom: var(--sp-xl);
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-brass);
+      margin-bottom: var(--sp-xs);
+    }
+    .section-title {
+      font-size: clamp(1.4rem, 3vw, 1.75rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: var(--sp-xs);
+    }
+
+    /* ── Featured row ─────────────────────────────────────── */
+    .feat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-md);
+      margin-bottom: var(--sp-2xl);
+    }
+    a.feat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: var(--sp-lg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+    .feat-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 100% 0%, rgba(247,201,72,0.10), transparent 70%);
+      pointer-events: none;
+    }
+    .feat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card-hover); }
+    .feat-card:active { transform: scale(0.98); }
+    .feat-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 0 1px var(--border-subtle);
+      margin-bottom: 6px;
+    }
+    .feat-name { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; color: var(--text-primary); }
+    .feat-desc { font-size: 14px; line-height: 1.5; color: var(--text-secondary); flex: 1; }
+    .feat-go { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--accent-amber); }
+
+    /* ── Finder: search + chips ───────────────────────────── */
+    .finder {
+      position: sticky;
+      top: 52px;
+      z-index: 50;
+      margin: 0 calc(-1 * var(--sp-lg));
+      padding: var(--sp-sm) var(--sp-lg) var(--sp-md);
+      background: rgba(11,16,27,0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .finder-head { margin-bottom: var(--sp-md); }
+    .app-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 16px;
+    }
+    .app-search::placeholder { color: var(--text-muted); }
+    .app-search:focus { outline: none; border-color: var(--accent-teal); box-shadow: 0 0 0 3px var(--accent-teal-glow); }
+    .chips {
+      display: flex;
+      gap: var(--sp-sm);
+      margin-top: var(--sp-sm);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .chip-n { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .chip:active { transform: scale(0.96); }
+    .chip[aria-pressed="true"] { background: var(--accent-amber); border-color: var(--accent-amber); color: var(--on-amber); }
+    .chip[aria-pressed="true"] .chip-n { color: var(--on-amber); opacity: 0.7; }
+
+    /* ── App list ─────────────────────────────────────────── */
+    .app-list { padding-top: var(--sp-sm); }
+    .app-group { margin-top: var(--sp-lg); }
+    .app-group[hidden] { display: none; }
+    .app-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-brass);
+      margin: 0 0 var(--sp-sm) var(--sp-sm);
+    }
+    .app-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sp-md); }
+    .app-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 68px;
+      padding: 10px var(--sp-sm);
+      border-radius: 14px;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-row[hidden] { display: none; }
+    .app-row:hover { background: var(--bg-surface); }
+    .app-row:active { background: var(--bg-elevated); transform: scale(0.985); }
+    .app-row-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex: none;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4), 0 0 0 1px var(--border-subtle);
+    }
+    .app-row-text { flex: 1; min-width: 0; display: grid; }
+    .app-row-name { font-size: 15.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.2px; }
+    .app-row-tag { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-row-chev { color: var(--accent-brass); opacity: 0.6; font-size: 20px; padding-right: 4px; }
+    .app-empty { padding: var(--sp-xl) var(--sp-sm); text-align: center; color: var(--text-secondary); }
+    .app-reset { background: none; border: 0; font: inherit; cursor: pointer; padding: 10px 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Divider between sections */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: var(--sp-xs) 0 var(--sp-xl);
+    }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    .footer {
+      background: rgba(18,26,42,0.6);
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: var(--sp-2xl) var(--sp-lg) calc(var(--sp-2xl) + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-sm);
+    }
+    .footer-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent-amber-hi), var(--accent-amber) 55%, var(--accent-amber-deep));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .footer-logo-icon svg { width: 18px; height: 18px; }
+    .footer-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .footer-tagline {
+      font-size: 14px;
+      margin-bottom: var(--sp-md);
+    }
+    .footer-gh {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent-teal);
+      transition: var(--transition);
+    }
+    .footer-gh:hover { color: var(--accent-teal-hi); }
+    .footer-copy {
+      font-size: 12px;
+      margin-top: var(--sp-md);
+      color: var(--text-muted);
+    }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .feat-row {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(260px, 82%);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--sp-md);
+        scrollbar-width: none;
+        margin: 0 calc(-1 * var(--sp-md)) var(--sp-xl);
+        padding: 4px var(--sp-md) 8px;
+      }
+      .feat-row::-webkit-scrollbar { display: none; }
+      .feat-card { scroll-snap-align: start; }
+    }
+    @media (max-width: 700px) {
+      .app-rows { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .section { padding: var(--sp-xl) var(--sp-md); }
+      .finder { margin: 0 calc(-1 * var(--sp-md)); padding: var(--sp-sm) var(--sp-md) var(--sp-md); }
+      .hero { padding: var(--sp-2xl) var(--sp-md) var(--sp-2xl); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Navbar ─────────────────────────────────────────────── -->
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+      <div class="navbar-brand">
+        <div class="navbar-logo">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M8 1L14 4.5V11.5L8 15L2 11.5V4.5L8 1Z" fill="#F7C948"/>
+            <path d="M8 5L11 6.75V10.25L8 12L5 10.25V6.75L8 5Z" fill="#0B101B"/>
+          </svg>
+        </div>
+        <span class="navbar-title">ADBio</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+
+      <!-- Left: text -->
+      <div class="hero-text">
+        <div class="hero-badge aura-badge">Apps by Reinier</div>
+        <h1 class="hero-title" id="hero-title"><span>Built for the road,<br>the braai &amp; the fun.</span></h1>
+        <p class="hero-subtitle">A collection of browser-based games, tools, and platforms. Open and use — no installs, no sign-ups, no fuss.</p>
+        <a href="#apps" class="hero-cta aura-btn">
+          Explore the apps
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3l5 5-5 5M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-value" id="app-count">16</div>
+            <div class="hero-stat-label">Apps &amp; tools</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">30+</div>
+            <div class="hero-stat-label">Games in TravelGames</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">0</div>
+            <div class="hero-stat-label">Sign-ups needed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: photo -->
+      <div class="hero-photo-wrap">
+        <div class="hero-photo-frame">
+          <img src="images/reinier.jpg" alt="Reinier — builder of ADBio" class="hero-photo">
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Apps: featured + search & filter list ─────────────── -->
+  <main id="apps">
+    <div class="section">
+
+      <div class="section-header">
+        <p class="section-label">Featured</p>
+        <h2 class="section-title">Start here</h2>
+      </div>
+      <div class="feat-row">
+          <a href="/TravelGames/" class="feat-card aura-card" aria-label="TravelGames — travel games and tools collection">
+            <img class="feat-icon" src="images/aura/travegames.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=TG'">
+            <span class="feat-name">TravelGames</span>
+            <span class="feat-desc">Your portable game room — dice, strategy, board games and handy travel tools, all browser-based.</span>
+            <span class="feat-go">Open <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="/LawnBowls/" class="feat-card aura-card" aria-label="Lawn Bowls — seven habits for better bowls, a camera measure and a searchable rulebook">
+            <img class="feat-icon" src="images/aura/lawnbowls.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=LB'">
+            <span class="feat-name">Lawn Bowls</span>
+            <span class="feat-desc">Seven habits for better lawn bowls, a phone camera measure for close shots, and a searchable rulebook.</span>
+            <span class="feat-go">Open <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="https://eventbingo.pages.dev/info" target="_blank" rel="noopener" class="feat-card aura-card" aria-label="EventBingo — live event bingo">
+            <img class="feat-icon" src="images/aura/eventbingo.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=EB'">
+            <span class="feat-name">EventBingo</span>
+            <span class="feat-desc">Host calls items, players mark their cards in real time — concerts, sports, conferences.</span>
+            <span class="feat-go">Open <span aria-hidden="true">→</span></span>
+          </a>
+      </div>
+
+      <div class="finder" id="finder">
+        <div class="section-header finder-head">
+          <p class="section-label">All apps</p>
+          <h2 class="section-title">Find an app</h2>
+        </div>
+        <label class="sr-only" for="app-q">Search the apps</label>
+        <input class="app-search" id="app-q" type="search" placeholder="Search 16 apps…" autocomplete="off" enterkeyhint="search">
+        <div class="chips" id="app-chips" role="group" aria-label="Filter by category">
+          <button type="button" class="chip" data-f="all" aria-pressed="true">All <span class="chip-n">16</span></button><button type="button" class="chip" data-f="games" aria-pressed="false">Games &amp; play <span class="chip-n">2</span></button><button type="button" class="chip" data-f="sport" aria-pressed="false">Sport &amp; fitness <span class="chip-n">3</span></button><button type="button" class="chip" data-f="tools" aria-pressed="false">Tools <span class="chip-n">6</span></button><button type="button" class="chip" data-f="platform" aria-pressed="false">Platforms <span class="chip-n">2</span></button><button type="button" class="chip" data-f="clients" aria-pressed="false">For clients <span class="chip-n">3</span></button>
+        </div>
+      </div>
+
+      <div class="app-list" id="app-list">
+        <section class="app-group" data-grp="games" aria-labelledby="grp-games">
+          <h3 class="app-group-title" id="grp-games">Games &amp; play</h3>
+          <div class="app-rows">
+            <a href="/TravelGames/" class="app-row" data-cat="games" data-k="travelgames games &amp; travel tools your portable game room — dice, strategy, board games and handy travel tools, all browser-based." aria-label="TravelGames — travel games and tools collection">
+              <img class="app-row-icon" src="images/aura/travegames.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=TG'">
+              <span class="app-row-text"><span class="app-row-name">TravelGames</span><span class="app-row-tag">Games &amp; Travel Tools</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/Trigon_Game/Trigon.html" class="app-row" data-cat="games" data-k="trigon 3-player hex board game three-way tic tac toe on a hexagonal board with a per-turn timer and fireworks on win." aria-label="Trigon — 3-player hex board game">
+              <img class="app-row-icon" src="images/aura/trigon.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=Tri'">
+              <span class="app-row-text"><span class="app-row-name">Trigon</span><span class="app-row-tag">3-Player Hex Board Game</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </section>
+        <section class="app-group" data-grp="sport" aria-labelledby="grp-sport">
+          <h3 class="app-group-title" id="grp-sport">Sport &amp; fitness</h3>
+          <div class="app-rows">
+            <a href="https://delnorte.reinier-olivier.workers.dev" target="_blank" rel="noopener" class="app-row" data-cat="sport" data-k="del norte camino training tracker log walks, hikes, and pilates. track gear break-in and follow a 3-phase plan to the camino." aria-label="Del Norte — Camino de Santiago training tracker">
+              <img class="app-row-icon" src="images/aura/delnorte.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=DN'">
+              <span class="app-row-text"><span class="app-row-name">Del Norte</span><span class="app-row-tag">Camino Training Tracker</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/Pilates/" class="app-row" data-cat="sport" data-k="pilates full body guided workout a complete guided pilates session anywhere — hotel room, campsite, living room. no equipment." aria-label="Pilates Full Body — guided pilates workout">
+              <img class="app-row-icon" src="images/aura/pilatus1.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/15803d/fff?text=Pil'">
+              <span class="app-row-text"><span class="app-row-name">Pilates Full Body</span><span class="app-row-tag">Guided Workout</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/LawnBowls/" class="app-row" data-cat="sport" data-k="lawn bowls habits, measure &amp; rules seven habits for better lawn bowls, a phone camera measure for close shots, and a searchable rulebook." aria-label="Lawn Bowls — seven habits for better bowls, a camera measure and a searchable rulebook">
+              <img class="app-row-icon" src="images/aura/lawnbowls.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=LB'">
+              <span class="app-row-text"><span class="app-row-name">Lawn Bowls</span><span class="app-row-tag">Habits, Measure &amp; Rules</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </section>
+        <section class="app-group" data-grp="tools" aria-labelledby="grp-tools">
+          <h3 class="app-group-title" id="grp-tools">Tools</h3>
+          <div class="app-rows">
+            <a href="https://savemylinks.pages.dev/" target="_blank" rel="noopener" class="app-row" data-cat="tools" data-k="savemylinks bookmark manager save links with tags, search instantly, access from any device — no account needed." aria-label="SaveMyLinks — bookmark manager">
+              <img class="app-row-icon" src="images/aura/savemylinks.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=SML'">
+              <span class="app-row-text"><span class="app-row-name">SaveMyLinks</span><span class="app-row-tag">Bookmark Manager</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/paperbook.html" class="app-row" data-cat="tools" data-k="paperbook booklet photo preparer arrange and prepare photos for booklet printing. upload, order, and export a print-ready layout." aria-label="Paperbook — booklet photo preparer">
+              <img class="app-row-icon" src="images/aura/paperbook.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/92620a/fff?text=PB'">
+              <span class="app-row-text"><span class="app-row-name">Paperbook</span><span class="app-row-tag">Booklet Photo Preparer</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/AIPrompter/" class="app-row" data-cat="tools" data-k="ai prompter structured prompts for pm pick a preset, fill in details, get a perfectly structured prompt for copilot or chatgpt." aria-label="AI Prompter — structured AI prompts for project managers">
+              <img class="app-row-icon" src="images/aura/aiprompt.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=AI'">
+              <span class="app-row-text"><span class="app-row-name">AI Prompter</span><span class="app-row-tag">Structured Prompts for PM</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/TravelGames/Navigator.html" class="app-row" data-cat="tools" data-k="vintage compass live compass &amp; sun times live heading from device sensors with gps-based sunrise and sunset azimuths for today." aria-label="Vintage Compass — live compass with sun times">
+              <img class="app-row-icon" src="images/aura/Navigator.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=Nav'">
+              <span class="app-row-text"><span class="app-row-name">Vintage Compass</span><span class="app-row-tag">Live Compass &amp; Sun Times</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="https://portfolio-pulse-7le.pages.dev" target="_blank" rel="noopener" class="app-row" data-cat="tools" data-k="portfolio pulse investment tracker a private, browser-based weekly investment portfolio tracker — all data stays on your device, no sign-up needed." aria-label="Portfolio Pulse — private investment portfolio tracker">
+              <img class="app-row-icon" src="images/aura/portfoliopulse.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/0d2137/d4af37?text=PP'">
+              <span class="app-row-text"><span class="app-row-name">Portfolio Pulse</span><span class="app-row-tag">Investment Tracker</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/ExcelCoach/excel-coach.html" class="app-row" data-cat="tools" data-k="excelcoach interactive excel learning learn excel hands-on with guided exercises and an interactive workbook — no install needed." aria-label="ExcelCoach — interactive Excel learning workbook">
+              <img class="app-row-icon" src="images/aura/excelcoach.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/1D6F42/F4C753?text=EC'">
+              <span class="app-row-text"><span class="app-row-name">ExcelCoach</span><span class="app-row-tag">Interactive Excel Learning</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </section>
+        <section class="app-group" data-grp="platform" aria-labelledby="grp-platform">
+          <h3 class="app-group-title" id="grp-platform">Platforms</h3>
+          <div class="app-rows">
+            <a href="https://aperture.reinier-olivier.workers.dev" target="_blank" rel="noopener" class="app-row" data-cat="platform" data-k="aperture ai solutions platform paste text or drop an image and let gemini ai process it through smart prompt workflows." aria-label="Aperture — AI-powered solutions platform">
+              <img class="app-row-icon" src="images/aura/aperture.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=Ap'">
+              <span class="app-row-text"><span class="app-row-name">Aperture</span><span class="app-row-tag">AI Solutions Platform</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="https://eventbingo.pages.dev/info" target="_blank" rel="noopener" class="app-row" data-cat="platform" data-k="eventbingo live event bingo host calls items, players mark their cards in real time — concerts, sports, conferences." aria-label="EventBingo — live event bingo">
+              <img class="app-row-icon" src="images/aura/eventbingo.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=EB'">
+              <span class="app-row-text"><span class="app-row-name">EventBingo</span><span class="app-row-tag">Live Event Bingo</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </section>
+        <section class="app-group" data-grp="clients" aria-labelledby="grp-clients">
+          <h3 class="app-group-title" id="grp-clients">For clients</h3>
+          <div class="app-rows">
+            <a href="/WAB/" class="app-row" data-cat="clients" data-k="wab whatsapp business hub step-by-step setup guides and checklists for getting whatsapp business running quickly." aria-label="WAB — WhatsApp Business setup hub">
+              <img class="app-row-icon" src="images/aura/wab.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/15803d/fff?text=WAB'">
+              <span class="app-row-text"><span class="app-row-name">WAB</span><span class="app-row-tag">WhatsApp Business Hub</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/InnoFix/InnoFix.html" class="app-row" data-cat="clients" data-k="innofix appliance &amp; solar repair honest, affordable appliance and solar repairs in fourways &amp; sandton. 8 years experience." aria-label="InnoFix — appliance and solar repair Fourways">
+              <img class="app-row-icon" src="images/aura/innofix.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/b91c1c/fff?text=IF'">
+              <span class="app-row-text"><span class="app-row-name">InnoFix</span><span class="app-row-tag">Appliance &amp; Solar Repair</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+            <a href="/KianaCookies/" class="app-row" data-cat="clients" data-k="kiana cookies cookie decorating kits handpacked cookie decorating kits with sugar cookies, royal icing, and sprinkles — order via whatsapp for r125." aria-label="Kiana Cookies — cookie decorating kit shop">
+              <img class="app-row-icon" src="images/aura/kianacookies.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/6b2d0e/d4af37?text=KC'">
+              <span class="app-row-text"><span class="app-row-name">Kiana Cookies</span><span class="app-row-tag">Cookie Decorating Kits</span></span>
+              <span class="app-row-chev" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </section>
+        <p class="app-empty" id="app-empty" hidden>No app matches “<span id="app-empty-q"></span>”. <button type="button" class="aura-link app-reset" id="app-reset">Show all apps</button></p>
+      </div>
+      <p class="sr-only" id="app-status" aria-live="polite"></p>
+
+    </div><!-- /.section -->
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-logo">
+      <div class="footer-logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 2L15 5.5V12.5L9 16L3 12.5V5.5L9 2Z" fill="#0B101B"/>
+          <path d="M9 6L12 7.75V11.25L9 13L6 11.25V7.75L9 6Z" fill="#F7C948"/>
+        </svg>
+      </div>
+      <span class="footer-name">ADBio</span>
+    </div>
+    <p class="footer-tagline">Browser-based apps built with care by Reinier.</p>
+    <p class="footer-copy">&copy; 2026 ADBio. All rights reserved.</p>
+  </footer>
+
+  <script>
+  {
+    // Search + category filter for the app list. Rows are plain links, so the page works without this.
+    const rows = [...document.querySelectorAll('.app-row')];
+    const groups = [...document.querySelectorAll('.app-group')];
+    const q = document.getElementById('app-q');
+    const chips = [...document.querySelectorAll('#app-chips .chip')];
+    const empty = document.getElementById('app-empty');
+    const status = document.getElementById('app-status');
+    let cat = 'all';
+
+    // the app counts follow the list, so adding an app needs no other edit
+    document.getElementById('app-count').textContent = rows.length;
+    q.placeholder = 'Search ' + rows.length + ' apps…';
+    chips.forEach(c => {
+      const n = c.dataset.f === 'all' ? rows.length : rows.filter(r => r.dataset.cat === c.dataset.f).length;
+      c.querySelector('.chip-n').textContent = n;
+    });
+
+    function apply() {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach(r => {
+        const ok = (cat === 'all' || r.dataset.cat === cat) && (!term || r.dataset.k.includes(term));
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      groups.forEach(g => { g.hidden = !g.querySelector('.app-row:not([hidden])'); });
+      empty.hidden = shown > 0;
+      document.getElementById('app-empty-q').textContent = term || cat;
+      status.textContent = shown + (shown === 1 ? ' app' : ' apps') + ' shown';
+    }
+    function setCat(f) {
+      cat = f;
+      chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === f)));
+      apply();
+    }
+    chips.forEach(c => c.addEventListener('click', () => setCat(c.dataset.f)));
+    q.addEventListener('input', apply);
+    document.getElementById('app-reset').addEventListener('click', () => { q.value = ''; setCat('all'); q.focus(); });
+    addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== q && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+    });
+  }
+  </script>
+</body>
+</html>
