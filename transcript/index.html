@@ -4,24 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YouTube Transcript</title>
+<link rel="stylesheet" href="/assets/aura-theme.css">
+<meta name="theme-color" content="#0B101B">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 -apple-system, system-ui, sans-serif; background: #0f1419; color: #e6e9ee; }
-  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; }
-  p.sub { margin: 0 0 18px; color: #8b95a5; font-size: .9rem; }
-  input[type=text], select { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid #2a3340; background: #171d26; color: inherit; }
-  .row { display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
-  .row label { display: flex; gap: 6px; align-items: center; color: #b4bcc8; font-size: .95rem; }
-  button { padding: 12px 18px; font-size: 16px; border: 0; border-radius: 10px; background: #3b82f6; color: #fff; font-weight: 600; }
-  button.alt { background: #26303d; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 16px calc(60px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 6px; color: var(--text-primary); }
+  p.sub { margin: 0 0 20px; color: var(--text-secondary); font-size: .95rem; }
+  input[type=text], select { width: 100%; min-height: 48px; padding: 12px 14px; font: inherit; font-size: 16px; border-radius: 12px;
+    border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-primary); }
+  input[type=text]::placeholder { color: var(--text-muted); }
+  input[type=text]:focus, select:focus { outline: none; border-color: var(--accent-teal); box-shadow: 0 0 0 3px var(--accent-teal-glow); }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent-teal); }
+  .row { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .row label { display: flex; gap: 8px; align-items: center; color: var(--text-secondary); font-size: .95rem; min-height: 48px; }
   button:disabled { opacity: .5; }
-  #status { margin-top: 16px; color: #8b95a5; }
-  #status.err { color: #f87171; }
-  #meta { margin-top: 18px; font-weight: 600; }
-  #meta small { display: block; color: #8b95a5; font-weight: 400; }
-  #out { margin-top: 12px; white-space: pre-wrap; background: #171d26; border: 1px solid #2a3340; border-radius: 10px; padding: 14px; max-height: 55vh; overflow: auto; -webkit-user-select: text; user-select: text; }
+  #status { margin-top: 16px; color: var(--text-secondary); }
+  #status.err { color: #F2A0A0; }
+  #meta { margin-top: 20px; font-weight: 600; color: var(--text-primary); }
+  #meta small { display: block; color: var(--text-secondary); font-weight: 400; margin-top: 2px; }
+  #out { margin-top: 12px; white-space: pre-wrap; padding: 16px; max-height: 55vh; overflow: auto; color: var(--text-primary);
+    -webkit-user-select: text; user-select: text; }
 </style>
 </head>
 <body>
@@ -40,16 +42,16 @@
       <option value="pt">Portuguese</option>
     </select>
     <label><input id="ts" type="checkbox"> Timestamps</label>
-    <button id="go">Get transcript</button>
+    <button id="go" class="aura-btn">Get transcript</button>
   </div>
 
   <div id="status"></div>
   <div id="meta" hidden></div>
   <div class="row" id="actions" hidden>
-    <button class="alt" id="copy">Copy</button>
-    <button class="alt" id="save">Save .txt</button>
+    <button class="alt aura-btn-ghost" id="copy">Copy</button>
+    <button class="alt aura-btn-ghost" id="save">Save .txt</button>
   </div>
-  <div id="out" hidden></div>
+  <div id="out" class="aura-card" hidden></div>
 </main>
 
 <script>

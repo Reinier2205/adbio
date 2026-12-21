@@ -2,30 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ADBio — Apps by Reinier</title>
   <meta name="description" content="ADBio is a collection of browser-based apps, games, and tools built by Reinier. Open and use — no downloads, no sign-ups.">
-  <meta name="theme-color" content="#2C5F4F">
+  <meta name="theme-color" content="#0B101B">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/aura-theme.css">
 
   <style>
-    /* ── Variables (DelNorte / iOS HIG) ───────────────────── */
+    /* ── Page tokens → aura-theme.css (/assets/aura-theme.css) ── */
     :root {
-      --green:        #2C5F4F;
-      --green-dark:   #1F4438;
-      --green-light:  #3a7a65;
-      --yellow:       #F4C753;
-      --yellow-hover: #E6B940;
-      --cream:        #FAF9F6;
-      --surface:      #FFFFFF;
-      --surface-2:    #F2F2F7;   /* iOS grouped background */
-      --border:       #E2E8F0;
-      --text-primary: #1E293B;
-      --text-secondary:#64748B;
-      --text-tertiary: #94A3B8;
+      /* legacy names kept so the markup below needs no changes */
+      --surface:        var(--bg-surface);
+      --surface-2:      var(--bg-elevated);
+      --border:         var(--border-subtle);
+      --text-tertiary:  var(--text-muted);
+      --yellow:         var(--accent-amber);
+      --yellow-hover:   var(--accent-amber-hi);
 
       /* iOS HIG spacing (8pt grid) */
       --sp-xs:  4px;
@@ -39,14 +32,14 @@
       /* iOS HIG radii */
       --r-sm:   8px;
       --r-md:   12px;
-      --r-lg:   16px;
+      --r-lg:   var(--radius-card);
       --r-xl:   20px;
 
-      --shadow-card: 0 2px 8px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06);
+      --shadow-card: 0 12px 32px -14px rgba(0,0,0,0.65);
+      --shadow-card-hover: 0 18px 40px -14px rgba(0,0,0,0.75), 0 0 0 1px var(--border-strong);
       --transition: all 0.2s ease;
 
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font: var(--font-sans);
     }
 
     /* ── Reset ────────────────────────────────────────────── */
@@ -54,7 +47,6 @@
     html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
     body {
       font-family: var(--font);
-      background: var(--cream);
       color: var(--text-primary);
       line-height: 1.5;
       overflow-x: hidden;
@@ -63,15 +55,15 @@
     button { font-family: var(--font); cursor: pointer; border: none; background: none; }
     img { display: block; }
 
-    /* ── Nav bar (iOS navigation bar style) ──────────────── */
+    /* ── Nav bar ──────────────────────────────────────────── */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255,255,255,0.85);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid rgba(0,0,0,0.08);
+      background: rgba(11,16,27,0.78);
+      backdrop-filter: saturate(160%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
       height: 52px;
       display: flex;
       align-items: center;
@@ -93,7 +85,8 @@
     .navbar-logo {
       width: 28px;
       height: 28px;
-      background: var(--green);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
       border-radius: 7px;
       display: flex;
       align-items: center;
@@ -109,33 +102,26 @@
     .navbar-link {
       font-size: 15px;
       font-weight: 500;
-      color: var(--green);
+      color: var(--accent-teal);
     }
-    .navbar-link:hover { color: var(--green-light); }
+    .navbar-link:hover { color: var(--accent-teal-hi); }
 
     /* ── Hero ─────────────────────────────────────────────── */
     .hero {
-      background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
       padding: var(--sp-3xl) var(--sp-lg);
       position: relative;
       overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
     }
     .hero::before {
       content: '';
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 60% 80% at 70% 50%, rgba(244,199,83,0.07) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 60% at 20% 20%, rgba(255,255,255,0.04) 0%, transparent 60%);
+        radial-gradient(ellipse 55% 75% at 78% 45%, rgba(247,201,72,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 60% at 10% 90%, var(--accent-teal-glow) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(26,37,58,0.55) 0%, rgba(11,16,27,0) 100%);
       pointer-events: none;
-    }
-    .hero::after {
-      content: '';
-      position: absolute;
-      bottom: -1px; left: 0; right: 0;
-      height: 40px;
-      background: var(--cream);
-      border-radius: 40px 40px 0 0;
     }
     .hero-inner {
       max-width: 1100px;
@@ -150,75 +136,51 @@
 
     /* Left: text */
     .hero-text { }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--sp-xs);
-      background: rgba(244,199,83,0.15);
-      border: 1px solid rgba(244,199,83,0.3);
-      color: var(--yellow);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 100px;
-      margin-bottom: var(--sp-md);
-    }
+    .hero-badge { margin-bottom: var(--sp-md); }
     .hero-title {
       font-size: clamp(2.4rem, 5vw, 3.4rem);
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text-primary);
       letter-spacing: -1.5px;
       line-height: 1.08;
       margin-bottom: var(--sp-md);
     }
     .hero-title span {
-      color: var(--yellow);
+      color: var(--accent-amber);
+      background: linear-gradient(180deg, var(--accent-amber-hi) 0%, var(--accent-amber) 55%, var(--accent-brass) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
     .hero-subtitle {
       font-size: 16px;
       font-weight: 400;
-      color: rgba(255,255,255,0.7);
+      color: var(--text-secondary);
       line-height: 1.65;
       margin-bottom: var(--sp-xl);
       max-width: 420px;
     }
-    .hero-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--sp-sm);
-      background: var(--yellow);
-      color: var(--green-dark);
-      font-size: 15px;
-      font-weight: 600;
-      padding: 13px 28px;
-      border-radius: 100px;
-      transition: var(--transition);
-      box-shadow: 0 4px 20px rgba(244,199,83,0.4);
-    }
-    .hero-cta:hover {
-      background: var(--yellow-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(244,199,83,0.5);
-    }
+    .hero-cta { padding: 13px 28px; font-size: 15px; }
     .hero-stats {
       display: flex;
       gap: var(--sp-xl);
       margin-top: var(--sp-xl);
       padding-top: var(--sp-xl);
-      border-top: 1px solid rgba(255,255,255,0.12);
+      border-top: 1px solid var(--border-subtle);
     }
     .hero-stat-value {
       font-size: 1.6rem;
       font-weight: 700;
-      color: var(--yellow);
+      color: var(--accent-amber);
       letter-spacing: -0.5px;
       line-height: 1;
+      font-variant-numeric: tabular-nums;
     }
     .hero-stat-label {
       font-size: 12px;
-      color: rgba(255,255,255,0.55);
+      color: var(--text-secondary);
       margin-top: 4px;
       letter-spacing: 0.3px;
     }
@@ -240,7 +202,8 @@
       position: absolute;
       inset: -8px;
       border-radius: 28px;
-      border: 2px solid rgba(244,199,83,0.3);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 0 60px -10px rgba(247,201,72,0.35), 0 0 0 6px rgba(205,187,148,0.06);
     }
     /* Subtle glow */
     .hero-photo-frame::after {
@@ -248,7 +211,7 @@
       position: absolute;
       inset: 0;
       border-radius: 20px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
     .hero-photo {
       width: 100%;
@@ -290,7 +253,7 @@
       font-weight: 600;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      color: var(--green);
+      color: var(--accent-brass);
       margin-bottom: var(--sp-xs);
     }
     .section-title {
@@ -312,11 +275,8 @@
       gap: var(--sp-md);
     }
 
-    /* ── App card (iOS HIG list-card hybrid) ──────────────── */
+    /* ── App card (on .aura-card) ─────────────────────────── */
     .app-card {
-      background: var(--surface);
-      border-radius: var(--r-lg);
-      border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
       padding: var(--sp-lg);
       display: flex;
@@ -330,7 +290,6 @@
     .app-card:hover {
       transform: translateY(-3px);
       box-shadow: var(--shadow-card-hover);
-      border-color: rgba(44,95,79,0.2);
     }
     .app-card:active { transform: translateY(-1px); }
 
@@ -340,7 +299,7 @@
       border-radius: var(--r-md);
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 0 1px var(--border-subtle);
     }
     .app-card-icon img {
       width: 100%;
@@ -365,6 +324,7 @@
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.45;
+      margin-top: 4px;
     }
 
     /* iOS-style disclosure chevron */
@@ -373,40 +333,33 @@
       top: 50%;
       right: var(--sp-md);
       transform: translateY(-50%);
-      color: var(--text-tertiary);
+      color: var(--accent-brass);
+      opacity: 0.6;
       font-size: 14px;
       pointer-events: none;
     }
 
-    /* Category pill */
-    .cat-pill {
-      display: inline-flex;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      padding: 3px 9px;
-      border-radius: 100px;
-      margin-top: 4px;
-    }
-    .cat-games    { background: #e8f5f0; color: var(--green); }
-    .cat-tools    { background: #fef9ec; color: #92620a; }
-    .cat-platform { background: #eef2ff; color: #3b4fc4; }
-    .cat-service  { background: #fef2f2; color: #b91c1c; }
-    .cat-fitness  { background: #f0fdf4; color: #15803d; }
+    /* Category pill (on .aura-badge) */
+    .cat-pill { margin-top: 6px; font-size: 10.5px; }
+    .cat-games    { color: var(--accent-teal-hi); background: rgba(61,155,233,0.12); border-color: rgba(61,155,233,0.30); }
+    .cat-tools    { color: var(--accent-amber);   background: rgba(247,201,72,0.10); border-color: rgba(247,201,72,0.28); }
+    .cat-platform { /* champagne brass: .aura-badge default */ }
+    .cat-service  { color: var(--text-secondary); background: rgba(166,178,197,0.08); border-color: rgba(166,178,197,0.22); }
+    .cat-fitness  { color: #8FD6B4;               background: rgba(143,214,180,0.10); border-color: rgba(143,214,180,0.26); }
 
     /* Divider between sections */
     .divider {
       border: none;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-subtle);
       margin: var(--sp-xs) 0 var(--sp-xl);
     }
 
     /* ── Footer ───────────────────────────────────────────── */
     .footer {
-      background: var(--green-dark);
-      color: rgba(255,255,255,0.7);
-      padding: var(--sp-2xl) var(--sp-lg);
+      background: rgba(18,26,42,0.6);
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: var(--sp-2xl) var(--sp-lg) calc(var(--sp-2xl) + env(safe-area-inset-bottom));
       text-align: center;
     }
     .footer-logo {
@@ -419,7 +372,7 @@
     .footer-logo-icon {
       width: 32px;
       height: 32px;
-      background: var(--yellow);
+      background: linear-gradient(135deg, var(--accent-amber-hi), var(--accent-amber) 55%, var(--accent-amber-deep));
       border-radius: 8px;
       display: flex;
       align-items: center;
@@ -429,7 +382,7 @@
     .footer-name {
       font-size: 17px;
       font-weight: 600;
-      color: #fff;
+      color: var(--text-primary);
     }
     .footer-tagline {
       font-size: 14px;
@@ -441,14 +394,14 @@
       gap: 6px;
       font-size: 14px;
       font-weight: 500;
-      color: var(--yellow);
+      color: var(--accent-teal);
       transition: var(--transition);
     }
-    .footer-gh:hover { color: var(--yellow-hover); }
+    .footer-gh:hover { color: var(--accent-teal-hi); }
     .footer-copy {
       font-size: 12px;
       margin-top: var(--sp-md);
-      color: rgba(255,255,255,0.35);
+      color: var(--text-muted);
     }
 
     /* ── Responsive ───────────────────────────────────────── */
@@ -473,8 +426,8 @@
       <div class="navbar-brand">
         <div class="navbar-logo">
           <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M8 1L14 4.5V11.5L8 15L2 11.5V4.5L8 1Z" fill="#F4C753"/>
-            <path d="M8 5L11 6.75V10.25L8 12L5 10.25V6.75L8 5Z" fill="#1F4438"/>
+            <path d="M8 1L14 4.5V11.5L8 15L2 11.5V4.5L8 1Z" fill="#F7C948"/>
+            <path d="M8 5L11 6.75V10.25L8 12L5 10.25V6.75L8 5Z" fill="#0B101B"/>
           </svg>
         </div>
         <span class="navbar-title">ADBio</span>
@@ -489,10 +442,10 @@
 
       <!-- Left: text -->
       <div class="hero-text">
-        <div class="hero-badge">Apps by Reinier</div>
+        <div class="hero-badge aura-badge">Apps by Reinier</div>
         <h1 class="hero-title" id="hero-title"><span>Built for the road,<br>the braai &amp; the fun.</span></h1>
         <p class="hero-subtitle">A collection of browser-based games, tools, and platforms. Open and use — no installs, no sign-ups, no fuss.</p>
-        <a href="#apps" class="hero-cta">
+        <a href="#apps" class="hero-cta aura-btn">
           Explore the apps
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M8 3l5 5-5 5M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -538,221 +491,221 @@
       <div class="app-grid" role="list">
 
         <!-- TravelGames -->
-        <a href="https://adbio.pages.dev/TravelGames/" class="app-card" role="listitem" aria-label="TravelGames — travel games and tools collection">
+        <a href="https://adbio.pages.dev/TravelGames/" class="app-card aura-card" role="listitem" aria-label="TravelGames — travel games and tools collection">
           <div class="app-card-icon">
             <img src="images/travegames.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=TG'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">TravelGames</div>
             <div class="app-card-tag">Games &amp; Travel Tools</div>
-            <span class="cat-pill cat-games">Games</span>
+            <span class="cat-pill aura-badge cat-games">Games</span>
             <p class="app-card-desc">Your portable game room — dice, strategy, board games and handy travel tools, all browser-based.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- Trigon -->
-        <a href="https://adbio.pages.dev/Trigon_Game/Trigon.html" class="app-card" role="listitem" aria-label="Trigon — 3-player hex board game">
+        <a href="https://adbio.pages.dev/Trigon_Game/Trigon.html" class="app-card aura-card" role="listitem" aria-label="Trigon — 3-player hex board game">
           <div class="app-card-icon">
             <img src="images/trigon.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=Tri'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Trigon</div>
             <div class="app-card-tag">3-Player Hex Board Game</div>
-            <span class="cat-pill cat-games">Games</span>
+            <span class="cat-pill aura-badge cat-games">Games</span>
             <p class="app-card-desc">Three-way Tic Tac Toe on a hexagonal board with a per-turn timer and fireworks on win.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- Aperture -->
-        <a href="https://aperture.reinier-olivier.workers.dev" target="_blank" rel="noopener" class="app-card" role="listitem" aria-label="Aperture — AI-powered solutions platform">
+        <a href="https://aperture.reinier-olivier.workers.dev" target="_blank" rel="noopener" class="app-card aura-card" role="listitem" aria-label="Aperture — AI-powered solutions platform">
           <div class="app-card-icon">
             <img src="TravelGames/images/aperture.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=Ap'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Aperture</div>
             <div class="app-card-tag">AI Solutions Platform</div>
-            <span class="cat-pill cat-platform">Platform</span>
+            <span class="cat-pill aura-badge cat-platform">Platform</span>
             <p class="app-card-desc">Paste text or drop an image and let Gemini AI process it through smart prompt workflows.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- Del Norte -->
-        <a href="https://delnorte.reinier-olivier.workers.dev" target="_blank" rel="noopener" class="app-card" role="listitem" aria-label="Del Norte — Camino de Santiago training tracker">
+        <a href="https://delnorte.reinier-olivier.workers.dev" target="_blank" rel="noopener" class="app-card aura-card" role="listitem" aria-label="Del Norte — Camino de Santiago training tracker">
           <div class="app-card-icon">
             <img src="TravelGames/images/delnorte.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=DN'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Del Norte</div>
             <div class="app-card-tag">Camino Training Tracker</div>
-            <span class="cat-pill cat-fitness">Fitness</span>
+            <span class="cat-pill aura-badge cat-fitness">Fitness</span>
             <p class="app-card-desc">Log walks, hikes, and Pilates. Track gear break-in and follow a 3-phase plan to the Camino.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- EventBingo -->
-        <a href="https://eventbingo.pages.dev/info" target="_blank" rel="noopener" class="app-card" role="listitem" aria-label="EventBingo — live event bingo">
+        <a href="https://eventbingo.pages.dev/info" target="_blank" rel="noopener" class="app-card aura-card" role="listitem" aria-label="EventBingo — live event bingo">
           <div class="app-card-icon">
             <img src="TravelGames/images/eventbingo.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=EB'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">EventBingo</div>
             <div class="app-card-tag">Live Event Bingo</div>
-            <span class="cat-pill cat-platform">Platform</span>
+            <span class="cat-pill aura-badge cat-platform">Platform</span>
             <p class="app-card-desc">Host calls items, players mark their cards in real time — concerts, sports, conferences.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- SaveMyLinks -->
-        <a href="https://savemylinks.pages.dev/" target="_blank" rel="noopener" class="app-card" role="listitem" aria-label="SaveMyLinks — bookmark manager">
+        <a href="https://savemylinks.pages.dev/" target="_blank" rel="noopener" class="app-card aura-card" role="listitem" aria-label="SaveMyLinks — bookmark manager">
           <div class="app-card-icon">
             <img src="TravelGames/images/savemylinks.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=SML'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">SaveMyLinks</div>
             <div class="app-card-tag">Bookmark Manager</div>
-            <span class="cat-pill cat-tools">Tools</span>
+            <span class="cat-pill aura-badge cat-tools">Tools</span>
             <p class="app-card-desc">Save links with tags, search instantly, access from any device — no account needed.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- WAB -->
-        <a href="https://adbio.pages.dev/WAB/" class="app-card" role="listitem" aria-label="WAB — WhatsApp Business setup hub">
+        <a href="https://adbio.pages.dev/WAB/" class="app-card aura-card" role="listitem" aria-label="WAB — WhatsApp Business setup hub">
           <div class="app-card-icon">
             <img src="images/wab.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/15803d/fff?text=WAB'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">WAB</div>
             <div class="app-card-tag">WhatsApp Business Hub</div>
-            <span class="cat-pill cat-service">Service</span>
+            <span class="cat-pill aura-badge cat-service">Service</span>
             <p class="app-card-desc">Step-by-step setup guides and checklists for getting WhatsApp Business running quickly.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- InnoFix -->
-        <a href="https://adbio.pages.dev/InnoFix/InnoFix.html" class="app-card" role="listitem" aria-label="InnoFix — appliance and solar repair Fourways">
+        <a href="https://adbio.pages.dev/InnoFix/InnoFix.html" class="app-card aura-card" role="listitem" aria-label="InnoFix — appliance and solar repair Fourways">
           <div class="app-card-icon">
             <img src="images/innofix.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/b91c1c/fff?text=IF'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">InnoFix</div>
             <div class="app-card-tag">Appliance &amp; Solar Repair</div>
-            <span class="cat-pill cat-service">Service</span>
+            <span class="cat-pill aura-badge cat-service">Service</span>
             <p class="app-card-desc">Honest, affordable appliance and solar repairs in Fourways &amp; Sandton. 8 years experience.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- Paperbook -->
-        <a href="https://adbio.pages.dev/paperbook.html" class="app-card" role="listitem" aria-label="Paperbook — booklet photo preparer">
+        <a href="https://adbio.pages.dev/paperbook.html" class="app-card aura-card" role="listitem" aria-label="Paperbook — booklet photo preparer">
           <div class="app-card-icon">
             <img src="images/paperbook.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/92620a/fff?text=PB'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Paperbook</div>
             <div class="app-card-tag">Booklet Photo Preparer</div>
-            <span class="cat-pill cat-tools">Tools</span>
+            <span class="cat-pill aura-badge cat-tools">Tools</span>
             <p class="app-card-desc">Arrange and prepare photos for booklet printing. Upload, order, and export a print-ready layout.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- AI Prompter -->
-        <a href="https://adbio.pages.dev/TravelGames/aiprompt.html" class="app-card" role="listitem" aria-label="AI Prompter — structured AI prompts for project managers">
+        <a href="https://adbio.pages.dev/TravelGames/aiprompt.html" class="app-card aura-card" role="listitem" aria-label="AI Prompter — structured AI prompts for project managers">
           <div class="app-card-icon">
             <img src="TravelGames/images/aiprompt.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/3b4fc4/fff?text=AI'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">AI Prompter</div>
             <div class="app-card-tag">Structured Prompts for PM</div>
-            <span class="cat-pill cat-tools">Tools</span>
+            <span class="cat-pill aura-badge cat-tools">Tools</span>
             <p class="app-card-desc">Pick a preset, fill in details, get a perfectly structured prompt for Copilot or ChatGPT.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- Pilates Full Body -->
-        <a href="https://adbio.pages.dev/TravelGames/pilatus1.html" class="app-card" role="listitem" aria-label="Pilates Full Body — guided pilates workout">
+        <a href="https://adbio.pages.dev/TravelGames/pilatus1.html" class="app-card aura-card" role="listitem" aria-label="Pilates Full Body — guided pilates workout">
           <div class="app-card-icon">
             <img src="TravelGames/images/pilatus1.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/15803d/fff?text=Pil'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Pilates Full Body</div>
             <div class="app-card-tag">Guided Workout</div>
-            <span class="cat-pill cat-fitness">Fitness</span>
+            <span class="cat-pill aura-badge cat-fitness">Fitness</span>
             <p class="app-card-desc">A complete guided Pilates session anywhere — hotel room, campsite, living room. No equipment.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- Vintage Compass -->
-        <a href="https://adbio.pages.dev/TravelGames/Navigator.html" class="app-card" role="listitem" aria-label="Vintage Compass — live compass with sun times">
+        <a href="https://adbio.pages.dev/TravelGames/Navigator.html" class="app-card aura-card" role="listitem" aria-label="Vintage Compass — live compass with sun times">
           <div class="app-card-icon">
             <img src="TravelGames/images/Navigator.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=Nav'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Vintage Compass</div>
             <div class="app-card-tag">Live Compass &amp; Sun Times</div>
-            <span class="cat-pill cat-tools">Tools</span>
+            <span class="cat-pill aura-badge cat-tools">Tools</span>
             <p class="app-card-desc">Live heading from device sensors with GPS-based sunrise and sunset azimuths for today.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
 
         <!-- KianaCookies -->
-        <a href="https://adbio.pages.dev/KianaCookies/" class="app-card" role="listitem" aria-label="Kiana Cookies — cookie decorating kit shop">
+        <a href="https://adbio.pages.dev/KianaCookies/" class="app-card aura-card" role="listitem" aria-label="Kiana Cookies — cookie decorating kit shop">
           <div class="app-card-icon">
             <img src="images/kianacookies.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/6b2d0e/d4af37?text=KC'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Kiana Cookies</div>
             <div class="app-card-tag">Cookie Decorating Kits</div>
-            <span class="cat-pill cat-service">Service</span>
+            <span class="cat-pill aura-badge cat-service">Service</span>
             <p class="app-card-desc">Handpacked cookie decorating kits with sugar cookies, royal icing, and sprinkles — order via WhatsApp for R125.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
         <!-- Portfolio Pulse -->
-        <a href="https://portfolio-pulse-7le.pages.dev" target="_blank" rel="noopener" class="app-card" role="listitem" aria-label="Portfolio Pulse — private investment portfolio tracker">
+        <a href="https://portfolio-pulse-7le.pages.dev" target="_blank" rel="noopener" class="app-card aura-card" role="listitem" aria-label="Portfolio Pulse — private investment portfolio tracker">
           <div class="app-card-icon">
             <img src="images/portfoliopulse.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/0d2137/d4af37?text=PP'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Portfolio Pulse</div>
             <div class="app-card-tag">Investment Tracker</div>
-            <span class="cat-pill cat-tools">Tools</span>
+            <span class="cat-pill aura-badge cat-tools">Tools</span>
             <p class="app-card-desc">A private, browser-based weekly investment portfolio tracker — all data stays on your device, no sign-up needed.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
         <!-- ExcelCoach -->
-        <a href="https://adbio.pages.dev/ExcelCoach/excel-coach.html" class="app-card" role="listitem" aria-label="ExcelCoach — interactive Excel learning workbook">
+        <a href="https://adbio.pages.dev/ExcelCoach/excel-coach.html" class="app-card aura-card" role="listitem" aria-label="ExcelCoach — interactive Excel learning workbook">
           <div class="app-card-icon">
             <img src="images/excelcoach.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/1D6F42/F4C753?text=EC'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">ExcelCoach</div>
             <div class="app-card-tag">Interactive Excel Learning</div>
-            <span class="cat-pill cat-tools">Tools</span>
+            <span class="cat-pill aura-badge cat-tools">Tools</span>
             <p class="app-card-desc">Learn Excel hands-on with guided exercises and an interactive workbook — no install needed.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
         </a>
         <!-- LawnBowls -->
-        <a href="https://adbio.pages.dev/LawnBowls/" class="app-card" role="listitem" aria-label="Lawn Bowls — seven habits for better bowls, a camera measure and a searchable rulebook">
+        <a href="https://adbio.pages.dev/LawnBowls/" class="app-card aura-card" role="listitem" aria-label="Lawn Bowls — seven habits for better bowls, a camera measure and a searchable rulebook">
           <div class="app-card-icon">
             <img src="images/lawnbowls.svg" alt="" aria-hidden="true" onerror="this.src='https://placehold.co/56x56/2C5F4F/F4C753?text=LB'">
           </div>
           <div class="app-card-body">
             <div class="app-card-name">Lawn Bowls</div>
             <div class="app-card-tag">Habits, Measure &amp; Rules</div>
-            <span class="cat-pill cat-games">Games</span>
+            <span class="cat-pill aura-badge cat-games">Games</span>
             <p class="app-card-desc">Seven habits for better lawn bowls, a phone camera measure for close shots, and a searchable rulebook.</p>
           </div>
           <span class="app-card-chevron" aria-hidden="true">›</span>
@@ -766,8 +719,8 @@
     <div class="footer-logo">
       <div class="footer-logo-icon" aria-hidden="true">
         <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M9 2L15 5.5V12.5L9 16L3 12.5V5.5L9 2Z" fill="#2C5F4F"/>
-          <path d="M9 6L12 7.75V11.25L9 13L6 11.25V7.75L9 6Z" fill="#1F4438"/>
+          <path d="M9 2L15 5.5V12.5L9 16L3 12.5V5.5L9 2Z" fill="#0B101B"/>
+          <path d="M9 6L12 7.75V11.25L9 13L6 11.25V7.75L9 6Z" fill="#F7C948"/>
         </svg>
       </div>
       <span class="footer-name">ADBio</span>

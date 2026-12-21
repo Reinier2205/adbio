@@ -1,0 +1,225 @@
+/* ==========================================================================
+   aura-theme.css — adbio.pages.dev "Soul Aura" design system
+   Mobile-first, dark mode. Coastal Indigo · Sunflower Yellow · Champagne Brass · Aura Azure
+   (token names kept from the original spec: --accent-amber now holds sunflower yellow,
+    --accent-brass now holds champagne brass,
+    --accent-teal now holds aura azure)
+
+   SCOPE: linked ONLY by the non-TravelGames pages:
+     /index.html  /404.html  /paperbook.html  /transcript/index.html
+     /ExcelCoach/excel-coach.html  /LawnBowls/index.html  /LawnBowls/measure.html (accents only)
+   NEVER link from: TravelGames/  Trigon_Game/  KianaCookies/  InnoFix/  WAB/
+   Usage: <link rel="stylesheet" href="/assets/aura-theme.css">
+   ========================================================================== */
+
+/* 1. Design tokens ------------------------------------------------------- */
+:root {
+  --bg-void: #0B101B;        /* Coastal Indigo deepest background */
+  --bg-surface: #121A2A;     /* Card / container surface */
+  --bg-elevated: #1A253A;    /* Hover / active card state */
+  --border-subtle: rgba(205, 187, 148, 0.18); /* Champagne Brass subtle */
+  --border-strong: rgba(205, 187, 148, 0.45); /* Champagne Brass strong */
+  --text-primary: #F4EFE6;   /* Warm cream white */
+  --text-secondary: #A6B2C5; /* Muted slate */
+  --text-muted: #7F8CA3;     /* lifted from #6C7A91: 5.1:1 on cards */
+  --accent-amber: #F7C948;   /* Sunflower Yellow primary CTAs (was #E07A2F) */
+  --accent-amber-glow: rgba(247, 201, 72, 0.24);
+  --accent-brass: #CDBB94;   /* Champagne Brass badges, headings, icons (was #D4A853) */
+  --accent-teal: #3D9BE9;    /* Aura Azure links, live indicators (was teal #3B9EA0) */
+  --accent-teal-glow: rgba(61, 155, 233, 0.22);
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Derived tokens (built from the palette above) */
+  --accent-amber-hi: #FFE07A;            /* gradient highlight */
+  --accent-amber-deep: #E9B530;          /* gradient shadow end */
+  --accent-teal-hi: #6DB8F2;             /* link hover */
+  --accent-teal-line: rgba(61, 155, 233, 0.55); /* link underline */
+  --on-amber: #0B101B;                   /* text on sunflower yellow: 12.1:1 */
+  --surface-glass: rgba(18, 26, 42, 0.72);
+  --tap-min: 48px;                       /* minimum touch target */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+/* 2. Mobile-first baseline --------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;            /* no double-tap zoom; pinch-zoom still allowed */
+  background-color: var(--bg-void);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;                     /* fallback */
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background-color: var(--bg-void);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Ambient glows on a fixed layer: avoids iOS background-attachment:fixed bugs
+   and keeps scrolling cheap. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 0% 0%,   var(--accent-amber-glow), transparent 65%),
+    radial-gradient(ellipse 75% 55% at 100% 100%, var(--accent-teal-glow), transparent 65%),
+    var(--bg-void);
+}
+
+::selection { background: var(--accent-amber-glow); color: var(--text-primary); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 3px;
+}
+
+/* 3. Components ---------------------------------------------------------- */
+
+/* .aura-card — frosted slate glass with subtle brass border */
+.aura-card {
+  background: var(--bg-surface);         /* fallback without backdrop-filter */
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow:
+    0 1px 0 rgba(244, 239, 230, 0.04) inset,
+    0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  transition: background-color 0.25s var(--ease-out),
+              border-color 0.25s var(--ease-out),
+              transform 0.25s var(--ease-out);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .aura-card {
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+}
+.aura-card:active { background: var(--bg-elevated); }
+@media (hover: hover) {
+  .aura-card:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+}
+a.aura-card { display: block; color: inherit; text-decoration: none; }
+a.aura-card:active { transform: scale(0.985); }
+
+/* .aura-btn — sunflower-yellow gradient pill, brass border, press scale */
+.aura-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--tap-min);
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-amber-hi) 0%, var(--accent-amber) 50%, var(--accent-amber-deep) 100%);
+  color: var(--on-amber);
+  font: 650 1rem/1.2 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 6px 20px -6px var(--accent-amber-glow), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+  transition: transform 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.2s var(--ease-out);
+}
+@media (hover: hover) {
+  .aura-btn:hover { filter: brightness(1.06); box-shadow: 0 10px 28px -6px var(--accent-amber-glow), 0 1px 0 rgba(255, 255, 255, 0.25) inset; }
+}
+.aura-btn:active { transform: scale(0.96); }
+.aura-btn:disabled, .aura-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* .aura-btn-ghost — outlined champagne brass, turns azure on interaction */
+.aura-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--tap-min);
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--accent-brass);
+  font: 600 1rem/1.2 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.15s var(--ease-out), color 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.aura-btn-ghost:active {
+  transform: scale(0.96);
+  color: var(--accent-teal-hi);
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-glow);
+}
+@media (hover: hover) {
+  .aura-btn-ghost:hover {
+    color: var(--accent-teal-hi);
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 4px var(--accent-teal-glow);
+  }
+}
+.aura-btn-ghost:disabled, .aura-btn-ghost[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* .aura-link — aura azure underlined link */
+.aura-link {
+  color: var(--accent-teal);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--accent-teal-line);
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.aura-link:active { color: var(--accent-teal-hi); }
+@media (hover: hover) {
+  .aura-link:hover { color: var(--accent-teal-hi); text-decoration-color: currentColor; }
+}
+
+/* .aura-badge — small brass-tinted pill tag */
+.aura-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: rgba(205, 187, 148, 0.12);
+  color: var(--accent-brass);
+  font: 600 0.75rem/1.3 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* 4. Motion safety ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .aura-btn:active, .aura-btn-ghost:active, a.aura-card:active { transform: none; }
+}
