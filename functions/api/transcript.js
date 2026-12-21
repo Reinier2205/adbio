@@ -57,7 +57,8 @@ function pickTrack(tracks, lang) {
 }
 
 function parseJson3(body) {
-  const j = JSON.parse(body);
+  let j;
+  try { j = JSON.parse(body); } catch { return []; }
   const out = [];
   for (const e of j.events || []) {
     if (!e.segs) continue;
@@ -79,16 +80,32 @@ function parseXml(body) {
   return out;
 }
 
+const BROWSER_HEADERS = {
+  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "accept-language": "en-US,en;q=0.9",
+  referer: "https://www.youtube.com/",
+};
+
+// Try the caption URL exactly as YouTube gave it first (its signed parameters matter),
+// then with explicit formats. Returns the segments plus a short log of what each try got back.
 async function fetchTrack(track) {
-  const url = track.baseUrl.replace(/&fmt=[^&]*/, "");
-  let r = await fetch(url + "&fmt=json3");
-  let body = await r.text();
-  if (body.trim().startsWith("{")) {
-    const segs = parseJson3(body);
-    if (segs.length) return segs;
+  const base = track.baseUrl;
+  const bare = base.replace(/&fmt=[^&]*/, "");
+  const tries = [base, bare + "&fmt=json3", bare + "&fmt=srv3"];
+  const log = [];
+  for (const url of tries) {
+    try {
+      const r = await fetch(url, { headers: BROWSER_HEADERS });
+      const body = await r.text();
+      log.push(`${r.status}/${body.length}b`);
+      if (!body.trim()) continue;
+      const segs = body.trim().startsWith("{") ? parseJson3(body) : parseXml(body);
+      if (segs.length) return { segs, log };
+    } catch (e) {
+      log.push("err:" + e.message);
+    }
   }
-  r = await fetch(url);
-  return parseXml(await r.text());
+  return { segs: [], log };
 }
 
 export async function onRequestGet({ request }) {
@@ -129,8 +146,9 @@ export async function onRequestGet({ request }) {
   }
 
   const track = pickTrack(tracks, lang);
-  let segments;
-  try { segments = await fetchTrack(track); } catch (e) { segments = []; how.push("track:" + e.message); }
+  const got = await fetchTrack(track);
+  const segments = got.segs;
+  how.push("track:" + got.log.join(","));
   if (!segments.length) {
     return json({ error: "Found a caption track but YouTube returned no text for it (likely blocked). Try again, or use the PC script.", debug: how }, 502);
   }
