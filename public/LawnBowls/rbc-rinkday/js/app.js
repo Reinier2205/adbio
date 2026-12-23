@@ -3,37 +3,64 @@ import { loadPerson, signOut } from './account.js';
 import { config } from './config.js';
 import { el } from './dom.js';
 import { forgetPlayers } from './players.js';
+import { forgetUnsaved } from './save-queue.js';
+import { drawScreen } from './screens/draw.js';
+import { handicapsScreen } from './screens/handicaps.js';
 import { homeScreen } from './screens/home.js';
+import { playerScreen } from './screens/player.js';
 import { playersScreen } from './screens/players.js';
+import { resultsScreen } from './screens/results.js';
+import { scoreScreen } from './screens/score.js';
+import { scoresScreen } from './screens/scores.js';
+import { sessionFormScreen } from './screens/session-form.js';
+import { sessionScreen } from './screens/session.js';
 import { signInScreen } from './screens/sign-in.js';
 import { waitingScreen } from './screens/waiting.js';
+import { forgetSession } from './sessions.js';
 import { loadingMessage, problem } from './ui/states.js';
 
-const screens = { '#/': homeScreen, '#/players': playersScreen };
+const everyone = [[/^#\/players$/, playersScreen]];
+const adminsOnly = [
+  [/^#\/players\/([\w-]+)$/, playerScreen],
+  [/^#\/sessions\/new$/, sessionFormScreen],
+  [/^#\/sessions\/([\w-]+)$/, sessionScreen],
+  [/^#\/sessions\/([\w-]+)\/details$/, sessionFormScreen],
+  [/^#\/sessions\/([\w-]+)\/draw(?:\/(\w+))?$/, drawScreen],
+  [/^#\/sessions\/([\w-]+)\/scores$/, scoresScreen],
+  [/^#\/sessions\/([\w-]+)\/scores\/(\w+)$/, scoreScreen],
+  [/^#\/sessions\/([\w-]+)\/results$/, resultsScreen],
+  [/^#\/sessions\/([\w-]+)\/handicaps$/, handicapsScreen],
+];
 const container = document.getElementById('screen');
 let person = null;
-let shown = null;
+let shown = null; // The address on show, and how deep it is: Home is 0, a rink's score is 4.
 let swiped = false;
 
-function currentScreen() {
-  if (!person) return signInScreen;
-  if (!person.approved) return waitingScreen;
-  return screens[location.hash] ?? homeScreen;
+function find() {
+  if (!person) return { address: 'sign-in', depth: 0, screen: signInScreen };
+  if (!person.approved) return { address: 'waiting', depth: 0, screen: waitingScreen };
+  const address = location.hash;
+  for (const [pattern, screen] of person.role === 'admin' ? [...everyone, ...adminsOnly] : everyone) {
+    const match = address.match(pattern);
+    if (match) return { address, depth: address.split('/').length - 1, screen, params: match.slice(1) };
+  }
+  return { address: '#/', depth: 0, screen: homeScreen };
 }
 
-function show(screen, details = {}) {
-  const { title, node } = screen({ person, reload, leave, expired, ...details });
-  const move = screen === homeScreen ? 'back' : 'forward';
+function show(next = find(), details = {}) {
+  const { title, node } = next.screen({ person, params: next.params, reload, leave, expired, ...details });
+  const move = shown && next.depth < shown.depth ? 'back' : 'forward';
+  const first = !shown;
   const draw = () => {
     container.replaceChildren(node);
     document.title = title === 'Home' ? config.appName : `${title} · ${config.appName}`;
     scrollTo(0, 0);
-    if (shown) node.querySelector('h1').focus({ preventScroll: true });
-    shown = screen;
+    if (!first) node.querySelector('h1').focus({ preventScroll: true });
   };
+  shown = next;
   // Safari already slides the page when someone swipes back, so do not slide it twice.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!shown || shown === screen || swiped || still || !document.startViewTransition) draw();
+  if (first || swiped || still || !document.startViewTransition) draw();
   else {
     document.documentElement.dataset.move = move;
     document.startViewTransition(draw);
@@ -45,7 +72,7 @@ async function start() {
   container.replaceChildren(loadingMessage('Opening…'));
   try {
     person = await loadPerson();
-    show(currentScreen());
+    show();
   } catch (error) {
     if (error.signedOut) expired(error);
     else container.replaceChildren(el('div', { class: 'page page-centred' }, problem(error, start)));
@@ -54,7 +81,7 @@ async function start() {
 
 async function reload() {
   person = await loadPerson();
-  if (currentScreen() !== shown) show(currentScreen());
+  if (find().address !== shown.address) show();
 }
 
 async function leave() {
@@ -65,12 +92,14 @@ async function leave() {
 function expired(error) {
   person = null;
   forgetPlayers();
+  forgetSession();
+  forgetUnsaved();
   history.replaceState(null, '', location.pathname);
-  show(signInScreen, { error });
+  show(find(), { error });
 }
 
 addEventListener('popstate', (event) => { swiped = event.hasUAVisualTransition === true; });
-addEventListener('hashchange', () => { if (person && currentScreen() !== shown) show(currentScreen()); });
+addEventListener('hashchange', () => { if (person && find().address !== shown?.address) show(); });
 
 document.title = config.appName;
 start();

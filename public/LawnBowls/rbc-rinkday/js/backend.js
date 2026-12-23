@@ -5,9 +5,11 @@ const TIMEOUT = 15000;
 const NO_SIGNAL = 'We could not reach the club’s records. Check your signal, then try again.';
 
 export class AppError extends Error {
-  constructor(message, { signedOut = false } = {}) {
+  // refused: the club's records said no, so sending the same thing again will not help.
+  constructor(message, { signedOut = false, refused = false } = {}) {
     super(message);
     this.signedOut = signedOut;
+    this.refused = refused;
   }
 }
 
@@ -35,7 +37,7 @@ export async function request(ask) {
 export function explain(error, status = error.status) {
   if (!status) return new AppError(NO_SIGNAL);
   if (status === 401) return new AppError('Please sign in again.', { signedOut: true });
-  if (error.code === 'P0001') return new AppError(error.message);
+  if (error.code === 'P0001') return new AppError(error.message, { refused: true });
   return new AppError('Something went wrong. Please try again. If it keeps happening, tell the convenor.');
 }
 
