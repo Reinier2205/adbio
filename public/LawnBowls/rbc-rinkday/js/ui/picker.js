@@ -6,10 +6,11 @@ import { oneDecimal } from '../words.js';
 let made = 0;
 
 // Type to search, Enter or tap to choose.
-// candidates() lists every player as { ...player, taken } where taken is the rink they are already on.
+// candidates() lists every player as { ...player, taken } where taken says why they cannot be chosen, such as "On rink A3".
+// visitors: false leaves out the offer to add a typed name as a visitor.
 // onpick gets { player }, { visitor: 'typed name' } or null when the box was emptied.
 // onnext runs when Enter is pressed without changing anything.
-export function picker({ label, candidates, onpick, onnext }) {
+export function picker({ label, candidates, visitors = true, onpick, onnext }) {
   const listId = `picker-${++made}`;
   let chosen = '';
   let options = [];
@@ -31,7 +32,7 @@ export function picker({ label, candidates, onpick, onnext }) {
     options = [
       ...found.filter(({ taken }) => !taken).map((player) => ({ player })),
       ...(typed ? found.filter(({ taken }) => taken).map((player) => ({ player, taken: player.taken })) : []),
-      ...(typed.length > 1 ? [{ visitor: typed }] : []),
+      ...(visitors && typed.length > 1 ? [{ visitor: typed }] : []),
     ];
     list.replaceChildren(...options.map((option, i) => el('li', {
       class: 'picker-option', id: `${listId}-${i}`, role: 'option', 'aria-selected': 'false', 'aria-disabled': option.taken ? 'true' : undefined,
@@ -109,6 +110,6 @@ function describe({ player, visitor, taken }) {
   if (visitor) return [el('span', {}, `Add “${visitor}” as a visitor`)];
   return [
     el('span', { class: 'picker-name' }, player.name),
-    el('span', { class: 'soft' }, taken ? `On rink ${taken}` : `${player.grade}, ${oneDecimal(player.handicap)}`),
+    el('span', { class: 'soft' }, taken ?? `${player.grade}, ${oneDecimal(player.handicap)}`),
   ];
 }

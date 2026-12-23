@@ -29,7 +29,7 @@ export async function loadPerson() {
 
   const person = await request((client) => client
     .from('rbc_profiles')
-    .select('email, display_name, role, approved, claimed_name, claims_player')
+    .select('email, display_name, role, approved, player_id, claimed_name, claims_player')
     .eq('user_id', session.user.id)
     .maybeSingle());
   if (!person) {

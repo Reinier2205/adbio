@@ -43,7 +43,7 @@ function editForm(player) {
   });
   const handicap = textInput({ inputmode: 'decimal', maxlength: '4', value: oneDecimal(player?.handicap ?? STARTING_HANDICAP), oninput: showReason });
   const reason = textInput({ maxlength: '200' });
-  const reasonField = field('Why does the handicap change?', reason, 'Kept in the player’s history.');
+  const reasonField = field('Why does the handicap change?', reason, 'Kept in the player’s history, where they can read it.');
   reasonField.hidden = true;
   const save = el('button', { class: 'button', type: 'submit' }, player ? 'Save' : 'Add player');
 
@@ -96,7 +96,8 @@ function editForm(player) {
       field('Grade', grade),
       field('Handicap', handicap, player ? undefined : 'New players start at 10. The strongest players are 1.'),
       reasonField, message, save),
-    ...(player ? [el('button', { class: 'button button-quiet', type: 'button', onclick: remove }, 'Remove from the club list')] : []),
+    ...(player ? [el('a', { class: 'button button-plain', href: `#/players/${player.id}/history` }, 'Games and handicap history'),
+      el('button', { class: 'button button-quiet', type: 'button', onclick: remove }, 'Remove from the club list')] : []),
   ];
 }
 

@@ -98,7 +98,7 @@ a.button { text-decoration: none; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-6); }
 
 /* Grouped lists */
-.group > li + li { border-top: 1px solid var(--line); }
+.group > li + li, .links > * + * { border-top: 1px solid var(--line); }
 .row-code { min-width: 2.2em; }
 .group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .row {
@@ -243,6 +243,7 @@ a.player:active { background: var(--teal-tint); }
   position: absolute; z-index: 2; top: calc(100% + 2px); left: 0; min-width: min(100%, 20rem); width: max-content; max-width: min(24rem, calc(100vw - 2rem)); max-height: 17rem; overflow-y: auto; overscroll-behavior: contain;
   background: var(--surface); border: 1.5px solid var(--teal); border-radius: var(--radius);
 }
+.field .picker-list { right: 0; width: auto; max-width: none; }
 .picker-option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--touch); padding: var(--space-1) var(--space-3); cursor: pointer; }
 .picker-option + .picker-option { border-top: 1px solid var(--line); }
 .picker-option[aria-selected="true"] { background: var(--teal-tint); }
@@ -260,7 +261,7 @@ a.player:active { background: var(--teal-tint); }
   .rink h3 { display: none; }
   .teams { margin-top: 0; }
   .slot { margin-top: var(--space-2); }
-  .picker-list { left: calc(-2.9rem - var(--space-2)); right: calc(-1.7rem - var(--space-2)); width: auto; max-width: none; }
+  .slot .picker-list { left: calc(-2.9rem - var(--space-2)); right: calc(-1.7rem - var(--space-2)); width: auto; max-width: none; }
   .draw-foot .rink-chooser .button { display: flex; }
   .draw-foot { padding-bottom: 45vh; }
 }
@@ -285,6 +286,8 @@ a.player:active { background: var(--teal-tint); }
 .score-input, .score-final { font-size: var(--text-score); font-weight: 600; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
 .score-input { padding: var(--space-3) 0; }
 .score-names { display: grid; }
+.team-positions { gap: var(--space-2); }
+.team-positions > span { display: grid; line-height: 1.25; }
 .score-stack { position: relative; }
 .bonus-chip { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--text-score); font-weight: 600; color: var(--teal); opacity: 0; pointer-events: none; }
 .outcome { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
@@ -296,6 +299,12 @@ a.player:active { background: var(--teal-tint); }
 .winner > * + * { margin-top: var(--space-2); }
 .rank { display: flex; gap: var(--space-4); padding-block: var(--space-3); border-top: 1px solid var(--line); }
 .rank-number { width: 2.2rem; font-size: 1.5rem; line-height: 1.1; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.rank summary { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch); list-style: none; cursor: pointer; }
+.rank summary::-webkit-details-marker { display: none; }
+.rank summary .row-main { display: grid; }
+.rank summary .icon { color: var(--teal); rotate: 90deg; transition: rotate var(--quick) ease-out; }
+.rank details[open] summary .icon { rotate: -90deg; }
+.rank .score-pair { margin-block: var(--space-3); }
 .moves h2 { padding-bottom: var(--space-2); border-bottom: 1.5px solid var(--control-line); }
 .move {
   display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: calc(var(--touch) + var(--space-3)); padding: var(--space-2) 0;
@@ -308,6 +317,25 @@ button.move:active { background: var(--teal-tint); }
 .move-size { font-weight: 600; font-variant-numeric: tabular-nums; }
 .actions { position: sticky; bottom: 0; margin-inline: calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--background); border-top: 1px solid var(--line); }
 .actions .button { max-width: var(--reading-width); margin-inline: auto; }
+
+/* Members */
+.waiting-count { color: var(--teal); }
+.waiting { padding: var(--space-4); }
+
+/* One player's history */
+.handicap-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.chart { display: block; width: 100%; max-width: 26rem; height: auto; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-label { fill: var(--ink-soft); font-size: 18px; text-anchor: end; font-variant-numeric: tabular-nums; }
+.chart-line { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-point { fill: var(--teal); stroke: var(--background); stroke-width: 2; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--space-4); margin: 0; padding-block: var(--space-3); border-block: 1px solid var(--line); }
+.facts dd { margin: 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.changes { border-top: 1.5px solid var(--control-line); }
+.change { text-align: right; }
+
+/* Sharing */
+.share-text { padding: var(--space-4); white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 
 /* The winner, once, when results are released */
 .moment { width: 100%; height: 100%; max-width: none; max-height: none; padding: var(--space-6); background: var(--background); border: 0; overflow: hidden; }

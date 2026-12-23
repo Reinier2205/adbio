@@ -1,15 +1,19 @@
 import { el } from '../dom.js';
+import { icon } from '../icons.js';
 import { releaseSession } from '../sessions.js';
 import { showReleaseMoment } from '../ui/release-moment.js';
+import { teamPair, teamPositions } from '../ui/score-form.js';
 import { sessionPage } from '../ui/session-page.js';
 import { problem, whileBusy } from '../ui/states.js';
 import { bonusText, fixAddress, isCounted, playersIn, resultText, whyNotCounted, winningRinks } from '../words.js';
 
-export function resultsScreen({ params: [id], expired }) {
-  return sessionPage({ id, title: 'Results', expired, draw });
+// The convenor sees this as soon as scores are in. Members see it once it is released.
+export function resultsScreen({ params: [id], person, expired }) {
+  const isAdmin = person.role === 'admin';
+  return sessionPage({ id, title: 'Results', back: isAdmin ? undefined : null, expired, draw: (session, show) => draw(session, show, isAdmin) });
 }
 
-function draw(session, show) {
+function draw(session, show, isAdmin) {
   const names = session.team_names;
   const ranked = session.rinks.filter(isCounted).sort((a, b) => a.session_rank - b.session_rank);
   const left = session.rinks.filter((rink) => !isCounted(rink));
@@ -37,18 +41,22 @@ function draw(session, show) {
   return [
     winner(session),
     message,
-    nextAction(),
+    isAdmin && nextAction(),
     el('section', { class: 'stack' },
       el('h2', {}, 'All rinks, biggest margin first'),
       el('ol', { class: 'ranking' }, ...ranked.map((rink) => el('li', { class: 'rank' },
         el('p', { class: 'rank-number' }, el('span', { class: 'visually-hidden' }, 'Place '), String(rink.session_rank)),
-        el('div', { class: 'row-main' },
-          el('p', { class: 'strong' }, `Rink ${rink.code}. ${resultText(rink, names)}`),
-          el('p', {}, `${names.teal} ${rink.adjusted_teal}, ${names.gold} ${rink.adjusted_gold}`),
-          rink.bonus_shots > 0 && el('p', { class: 'soft' }, `Includes ${bonusText(rink, names)}`)))))),
+        el('details', { class: 'row-main' },
+          el('summary', {},
+            el('span', { class: 'row-main' },
+              el('span', { class: 'strong' }, `Rink ${rink.code}. ${resultText(rink, names)}`),
+              el('span', {}, `${names.teal} ${rink.adjusted_teal}, ${names.gold} ${rink.adjusted_gold}`),
+              rink.bonus_shots > 0 && el('span', { class: 'soft' }, `Includes ${bonusText(rink, names)}`)),
+            icon('forward')),
+          teamPair(names, (team) => [teamPositions(rink, team, session.game_type)])))))),
     left.length > 0 && el('section', { class: 'stack' },
       el('h2', {}, 'Not counted'),
-      el('ul', { class: 'group' }, ...left.map((rink) => el('li', {}, el('a', { class: 'row', href: fixAddress(session, rink) },
+      el('ul', { class: 'group' }, ...left.map((rink) => el('li', {}, el(isAdmin ? 'a' : 'div', { class: 'row', href: isAdmin && fixAddress(session, rink) },
         el('p', { class: 'row-title row-code' }, rink.code), el('p', { class: 'row-main' }, whyNotCounted(rink, names))))))),
   ];
 
@@ -57,6 +65,7 @@ function draw(session, show) {
     if (!session.released_at) return el('button', { class: 'button', type: 'button', onclick: setReleased(true) }, 'Release the results');
     return el('div', { class: 'stack' },
       el('p', { class: 'note' }, 'Released. Members can see the results and the new handicaps.'),
+      el('a', { class: 'button', href: path('results/share') }, 'Share the results'),
       el('button', { class: 'button button-quiet', type: 'button', onclick: setReleased(false) }, 'Hide the results again'));
   }
 }

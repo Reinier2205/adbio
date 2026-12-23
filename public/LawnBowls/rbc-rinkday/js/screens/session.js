@@ -47,6 +47,7 @@ function overview(session) {
     el('a', { class: 'button', href: path(step) }, action),
     el('ul', { class: 'group' },
       row('draw', 'Draw', placed === places ? 'Everyone is placed' : `${placed} of ${places} places filled`),
+      placed > 0 && row('share', 'Share the draw', 'A message for the club’s WhatsApp group'),
       row('scores', 'Scores', scored),
       row('results', 'Results', session.released_at ? 'Members can see them' : 'Only admins can see them'),
       row('handicaps', 'Handicaps', session.submitted_at ? 'Updated' : 'Change when you submit')),

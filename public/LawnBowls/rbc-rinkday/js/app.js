@@ -2,11 +2,16 @@
 import { loadPerson, signOut } from './account.js';
 import { config } from './config.js';
 import { el } from './dom.js';
+import { forgetMyRinks } from './my-rinks.js';
 import { forgetPlayers } from './players.js';
 import { forgetUnsaved } from './save-queue.js';
 import { drawScreen } from './screens/draw.js';
 import { handicapsScreen } from './screens/handicaps.js';
+import { historyScreen } from './screens/history.js';
 import { homeScreen } from './screens/home.js';
+import { memberScreen } from './screens/member.js';
+import { membersScreen } from './screens/members.js';
+import { myRinkScreen } from './screens/my-rink.js';
 import { playerScreen } from './screens/player.js';
 import { playersScreen } from './screens/players.js';
 import { resultsScreen } from './screens/results.js';
@@ -14,12 +19,19 @@ import { scoreScreen } from './screens/score.js';
 import { scoresScreen } from './screens/scores.js';
 import { sessionFormScreen } from './screens/session-form.js';
 import { sessionScreen } from './screens/session.js';
+import { shareDrawScreen, shareResultsScreen } from './screens/share.js';
 import { signInScreen } from './screens/sign-in.js';
 import { waitingScreen } from './screens/waiting.js';
 import { forgetSession } from './sessions.js';
 import { loadingMessage, problem } from './ui/states.js';
 
-const everyone = [[/^#\/players$/, playersScreen]];
+// The database decides what each person gets. This only decides which screens are offered.
+const everyone = [
+  [/^#\/players$/, playersScreen],
+  [/^#\/players\/([\w-]+)\/history$/, historyScreen],
+  [/^#\/my-rink\/([\w-]+)$/, myRinkScreen],
+  [/^#\/sessions\/([\w-]+)\/results$/, resultsScreen],
+];
 const adminsOnly = [
   [/^#\/players\/([\w-]+)$/, playerScreen],
   [/^#\/sessions\/new$/, sessionFormScreen],
@@ -28,7 +40,10 @@ const adminsOnly = [
   [/^#\/sessions\/([\w-]+)\/draw(?:\/(\w+))?$/, drawScreen],
   [/^#\/sessions\/([\w-]+)\/scores$/, scoresScreen],
   [/^#\/sessions\/([\w-]+)\/scores\/(\w+)$/, scoreScreen],
-  [/^#\/sessions\/([\w-]+)\/results$/, resultsScreen],
+  [/^#\/sessions\/([\w-]+)\/share$/, shareDrawScreen],
+  [/^#\/sessions\/([\w-]+)\/results\/share$/, shareResultsScreen],
+  [/^#\/members$/, membersScreen],
+  [/^#\/members\/([\w-]+)$/, memberScreen],
   [/^#\/sessions\/([\w-]+)\/handicaps$/, handicapsScreen],
 ];
 const container = document.getElementById('screen');
@@ -93,6 +108,7 @@ function expired(error) {
   person = null;
   forgetPlayers();
   forgetSession();
+  forgetMyRinks();
   forgetUnsaved();
   history.replaceState(null, '', location.pathname);
   show(find(), { error });

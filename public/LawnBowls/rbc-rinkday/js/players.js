@@ -36,6 +36,11 @@ export async function deletePlayer(id) {
   forgetPlayers();
 }
 
+// One player's games and handicap changes, or null when the player is gone.
+export const loadProfile = (id) => request((db) => db.rpc('rbc_player_profile', { at_player: id }));
+
+export const sameName = (a, b) => simplify(a) === simplify(b);
+
 // "oconnell" finds O’Connell, "morne" finds Mornè, and words can be in any order.
 export function findPlayers(players, typed) {
   const words = typed.split(/\s+/).map(simplify).filter(Boolean);

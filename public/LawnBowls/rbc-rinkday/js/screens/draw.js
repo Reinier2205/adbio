@@ -87,7 +87,7 @@ function drawBoard(start, players, startAt) {
       const person = other === slot ? null : personIn(other);
       if (person?.player_id) taken.set(person.player_id, other.rink.code);
     }
-    return players.map((player) => ({ ...player, taken: taken.get(player.id) }));
+    return players.map((player) => ({ ...player, taken: taken.has(player.id) ? `On rink ${taken.get(player.id)}` : undefined }));
   }
 
   function moveOn(slot) {

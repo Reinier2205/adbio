@@ -23,8 +23,19 @@ export const sessionName = ({ date, period }) => `${dayName(date)}, ${period}`;
 export const sessionKind = ({ title, game_type: type, ends }) =>
   `${title ? `${title}. ` : ''}${GAME_TYPES.find(({ value }) => value === type).label}, ${plural(ends, 'end')}`;
 
+const timeOfDay = ({ period }) => PERIODS.findIndex(({ value }) => value === period);
+export const byTime = (a, b) => a.date.localeCompare(b.date) || timeOfDay(a) - timeOfDay(b);
+export const dayOf = (moment) => new Date(moment)
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Johannesburg' });
+
 export const oneDecimal = (number) => number.toFixed(1);
 export const moveText = (move) => (move === 0 ? 'No change' : `${move < 0 ? '−' : '+'}${oneDecimal(Math.abs(move))}`);
+
+// "skip for Teal", or "for Teal" in singles where there is only one position.
+export function whereYouPlay({ game_type: type, my_slot: slot, my_team: team, team_names: names }) {
+  const position = positionsIn(type).length > 1 ? `${positionsIn(type)[slot - 1].toLowerCase()} ` : '';
+  return `${position}for ${names[team]}`;
+}
 
 export const playersIn = (rink, team) => rink.players.filter((player) => player.team === team);
 export const placedIn = (session) => session.rinks.reduce((sum, rink) => sum + rink.players.length, 0);
