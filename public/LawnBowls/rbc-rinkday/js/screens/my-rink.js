@@ -53,6 +53,8 @@ export function myRinkScreen({ params: [id], expired }) {
   };
 }
 
+const ASK = 'Please ask the convenor to complete the draw.';
+
 function rinkDetails(session, onsave) {
   const { rink, team_names: names } = session;
   const people = (team) => teamPositions(rink, team, session.game_type, { team: session.my_team, slot: session.my_slot });
@@ -61,7 +63,7 @@ function rinkDetails(session, onsave) {
 
   if (session.can_score) {
     return [you, ...scoreForm({
-      rink, names, people,
+      rink, names, people, fix: ASK,
       save: async (teal, gold) => {
         const latest = await setMyScore(rink.id, teal, gold);
         onsave(latest);
@@ -73,7 +75,7 @@ function rinkDetails(session, onsave) {
   return [
     you,
     teamPair(names, (team) => [people(team)]),
-    ...(played ? rinkOutcome(rink, names) : [el('p', { class: 'soft' }, 'The skips enter the score here after the game.')]),
+    ...(played ? rinkOutcome(rink, names, ASK) : [el('p', { class: 'soft' }, 'The skips enter the score here after the game.')]),
     session.submitted_at && el('p', { class: 'note' }, 'The convenor has closed the scores. You will see the full results on Home when they are released.'),
   ].filter(Boolean);
 }

@@ -52,14 +52,18 @@ export function bonusText(rink, names) {
 
 export function whyNotCounted(rink, names) {
   const [teal, gold] = TEAMS.map((team) => playersIn(rink, team).length);
+  const missing = TEAMS.find((team) => !playersIn(rink, team).length);
   return {
     empty: 'Nobody is drawn here',
-    unequal: `${names.teal} has ${plural(teal, 'player')} and ${names.gold} has ${gold}`,
+    unequal: missing ? `${names[missing]} has nobody in the draw` : `${names.teal} has ${plural(teal, 'player')} and ${names.gold} has ${gold}`,
     handicap_needed: 'A visitor needs a handicap',
     no_score: 'No score yet',
     one_score: 'Only one score is in',
   }[rink.status];
 }
+
+// The score is in and saved, but the draw still stops it from counting.
+export const waitsForDraw = (rink) => !isCounted(rink) && rink.score_teal !== null && rink.score_gold !== null;
 
 // Where the convenor can put right a rink that is not counted.
 export const fixAddress = (session, rink) =>

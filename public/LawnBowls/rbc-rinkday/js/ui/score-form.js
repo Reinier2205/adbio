@@ -1,13 +1,13 @@
 import { el } from '../dom.js';
 import { icon } from '../icons.js';
-import { TEAMS, bonusText, isCounted, playersIn, plural, positionsIn, resultText, whyNotCounted } from '../words.js';
+import { TEAMS, bonusText, isCounted, playersIn, plural, positionsIn, resultText, waitsForDraw, whyNotCounted } from '../words.js';
 import { readNumber } from './fields.js';
 import { problem, whileBusy } from './states.js';
 
 // Two big fields, then the result with the bonus shots added.
 // save(teal, gold) returns { rink, next } as they now stand, where next is a link to show under the result.
-// people(team) returns what to show under each field.
-export function scoreForm({ rink: start, next: startNext, names, people, save }) {
+// people(team) returns what to show under each field. fix is how to complete a draw that stops the score from counting.
+export function scoreForm({ rink: start, next: startNext, names, people, fix, save }) {
   let rink = start;
   const message = el('div');
   const outcome = el('div', { class: 'page-body', role: 'status' });
@@ -49,11 +49,11 @@ export function scoreForm({ rink: start, next: startNext, names, people, save })
 
   function showOutcome(next, justSaved) {
     button.classList.add('button-plain');
-    outcome.replaceChildren(...rinkOutcome(rink, names, justSaved), ...(next ? [next] : []));
+    outcome.replaceChildren(...rinkOutcome(rink, names, fix, justSaved), ...(next ? [next] : []));
     if (justSaved) outcome.scrollIntoView({ block: 'nearest' });
   }
 
-  if (isCounted(rink)) showOutcome(startNext, false);
+  if (rink.score_teal !== null || rink.score_gold !== null) showOutcome(startNext, false);
   return [
     el('form', { class: 'form', novalidate: true, onsubmit: submit },
       teamPair(names, (team) => [fields[team], people(team)], 'label'),
@@ -69,11 +69,12 @@ export function teamPair(names, content, tag = 'div') {
 }
 
 // Who won, and the sum behind it once both scores are in.
-export function rinkOutcome(rink, names, justSaved = false) {
+export function rinkOutcome(rink, names, fix, justSaved = false) {
+  const headline = isCounted(rink) ? resultText(rink, names) : `Score saved: ${names.teal} ${rink.score_teal ?? '–'}, ${names.gold} ${rink.score_gold ?? '–'}`;
   return [
-    el('div', { class: 'outcome-line' }, justSaved && icon('tick'),
-      el('p', { class: 'outcome' }, isCounted(rink) ? resultText(rink, names) : `${justSaved ? 'Saved. ' : ''}${whyNotCounted(rink, names)}.`)),
-    ...(isCounted(rink) ? [scoreSum(rink, names, justSaved)] : []),
+    el('div', { class: 'outcome-line' }, justSaved && icon('tick'), el('p', { class: 'outcome' }, headline)),
+    isCounted(rink) ? scoreSum(rink, names, justSaved)
+      : el('p', { class: 'note' }, `It does not count yet. ${whyNotCounted(rink, names)}. `, waitsForDraw(rink) && fix),
   ];
 }
 

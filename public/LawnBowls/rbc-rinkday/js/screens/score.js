@@ -22,6 +22,7 @@ function enterScore(session, code) {
     ...scoreForm({
       rink, next: nextStep(session, code), names: session.team_names,
       people: (team) => teamNames(rink, team),
+      fix: el('a', { class: 'text-link', href: `#/sessions/${session.id}/draw/${code}` }, 'Complete the draw'),
       save: async (teal, gold) => {
         const latest = await setScores(rink.id, teal, gold);
         return { rink: find(latest), next: nextStep(latest, code) };

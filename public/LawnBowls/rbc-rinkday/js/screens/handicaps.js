@@ -6,7 +6,7 @@ import { showSaved } from '../ui/saved.js';
 import { sessionPage } from '../ui/session-page.js';
 import { openSheet } from '../ui/sheet.js';
 import { problem, whileBusy } from '../ui/states.js';
-import { fixAddress, isCounted, moveText, oneDecimal, plural, resultText, whyNotCounted } from '../words.js';
+import { fixAddress, isCounted, moveText, oneDecimal, plural, resultText, waitsForDraw, whyNotCounted } from '../words.js';
 
 const LISTED_AT_MOST = 3;
 
@@ -21,9 +21,12 @@ function draw(session, show, justSubmitted) {
   const counted = session.rinks.filter(isCounted);
   const left = session.rinks.filter((rink) => !isCounted(rink) && rink.players.length);
   if (!counted.length && !session.submitted_at) {
+    const stuck = left.find(waitsForDraw);
     return [
-      el('p', {}, 'No rink has a result yet, so no handicap changes.'),
-      el('a', { class: 'button', href: path('scores') }, 'Enter the scores'),
+      el('p', {}, stuck ? `The score of rink ${stuck.code} is saved, but it does not count yet. ${whyNotCounted(stuck, names)}.`
+        : 'No rink has a result yet, so no handicap changes.'),
+      stuck ? el('a', { class: 'button', href: fixAddress(session, stuck) }, 'Complete the draw')
+        : el('a', { class: 'button', href: path('scores') }, 'Enter the scores'),
     ];
   }
 

@@ -5,7 +5,7 @@ import { showReleaseMoment } from '../ui/release-moment.js';
 import { teamPair, teamPositions } from '../ui/score-form.js';
 import { sessionPage } from '../ui/session-page.js';
 import { problem, whileBusy } from '../ui/states.js';
-import { bonusText, fixAddress, isCounted, playersIn, resultText, whyNotCounted, winningRinks } from '../words.js';
+import { bonusText, fixAddress, isCounted, playersIn, resultText, waitsForDraw, whyNotCounted, winningRinks } from '../words.js';
 
 // The convenor sees this as soon as scores are in. Members see it once it is released.
 export function resultsScreen({ params: [id], person, expired }) {
@@ -19,9 +19,13 @@ function draw(session, show, isAdmin) {
   const left = session.rinks.filter((rink) => !isCounted(rink));
   const path = (step) => `#/sessions/${session.id}/${step}`;
   if (!ranked.length) {
+    const stuck = left.find(waitsForDraw);
     return [
-      el('p', {}, 'There are no results yet. A rink appears here as soon as both its scores are in.'),
-      el('a', { class: 'button', href: path('scores') }, 'Enter the scores'),
+      el('p', {}, stuck ? 'The scores are saved, but no rink counts yet. The list shows what is missing.'
+        : 'There are no results yet. A rink appears here as soon as both its scores are in.'),
+      isAdmin && (stuck ? el('a', { class: 'button', href: fixAddress(session, stuck) }, `Complete the draw for rink ${stuck.code}`)
+        : el('a', { class: 'button', href: path('scores') }, 'Enter the scores')),
+      stuck && notCounted(),
     ];
   }
 
@@ -54,11 +58,15 @@ function draw(session, show, isAdmin) {
               rink.bonus_shots > 0 && el('span', { class: 'soft' }, `Includes ${bonusText(rink, names)}`)),
             icon('forward')),
           teamPair(names, (team) => [teamPositions(rink, team, session.game_type)])))))),
-    left.length > 0 && el('section', { class: 'stack' },
+    left.length > 0 && notCounted(),
+  ];
+
+  function notCounted() {
+    return el('section', { class: 'stack' },
       el('h2', {}, 'Not counted'),
       el('ul', { class: 'group' }, ...left.map((rink) => el('li', {}, el(isAdmin ? 'a' : 'div', { class: 'row', href: isAdmin && fixAddress(session, rink) },
-        el('p', { class: 'row-title row-code' }, rink.code), el('p', { class: 'row-main' }, whyNotCounted(rink, names))))))),
-  ];
+        el('p', { class: 'row-title row-code' }, rink.code), el('p', { class: 'row-main' }, whyNotCounted(rink, names)))))));
+  }
 
   function nextAction() {
     if (!session.submitted_at) return el('a', { class: 'button', href: path('handicaps') }, 'Check handicaps and submit');
