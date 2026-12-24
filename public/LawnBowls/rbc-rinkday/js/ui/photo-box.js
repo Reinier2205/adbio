@@ -31,7 +31,10 @@ export function photoBox({ id, code }, mayChange) {
         el('button', { class: 'button button-quiet', type: 'button', onclick: askToRemove }, 'Remove the photo'),
       ] : []));
     } else {
-      body.replaceChildren(choose('Add a photo'), el('p', { class: 'soft' }, 'Only the scoreboard, please. No people.'));
+      body.replaceChildren(
+        el('p', { class: 'soft' }, 'Optional. The photo is proof if someone asks about the score later. The score you type is what counts.'),
+        choose('Add a photo'),
+        el('p', { class: 'soft' }, 'Only the scoreboard, please. No people.'));
     }
   }
 
