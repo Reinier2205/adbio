@@ -5,6 +5,7 @@ const drawings = {
   forward: line('<path d="M9 5l7 7-7 7"/>'),
   search: line('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
   clear: line('<path d="M6 6l12 12M18 6L6 18"/>'),
+  download: line('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
   tick: '<svg class="icon tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12.5l5.5 5.5L20 6.5"/></svg>',
   // A bowl resting beside the jack.
   mark: `<svg class="mark" viewBox="4 12 59 44" aria-hidden="true">

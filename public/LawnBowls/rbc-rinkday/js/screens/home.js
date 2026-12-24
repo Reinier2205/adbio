@@ -94,7 +94,8 @@ function clubLinks(person, isAdmin) {
   return el('nav', { class: 'group links', 'aria-label': 'Club' },
     person.player_id && link(`#/players/${person.player_id}/history`, 'My handicap', mine),
     isAdmin && link('#/members', 'Members', waiting),
-    link('#/players', 'Players', count));
+    link('#/players', 'Players', count),
+    isAdmin && link('#/club', 'Reports and settings', 'Fairness, rules, downloads, changes'));
 }
 
 const link = (href, title, details) => el('a', { class: 'row', href },

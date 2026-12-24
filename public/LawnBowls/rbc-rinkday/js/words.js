@@ -28,6 +28,10 @@ export const byTime = (a, b) => a.date.localeCompare(b.date) || timeOfDay(a) - t
 export const dayOf = (moment) => new Date(moment)
   .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Johannesburg' });
 
+export const momentOf = (moment) => new Date(moment).toLocaleString('en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg',
+});
+
 export const oneDecimal = (number) => number.toFixed(1);
 export const moveText = (move) => (move === 0 ? 'No change' : `${move < 0 ? '−' : '+'}${oneDecimal(Math.abs(move))}`);
 

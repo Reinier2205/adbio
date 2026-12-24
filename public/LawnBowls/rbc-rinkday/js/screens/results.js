@@ -1,6 +1,7 @@
 import { el } from '../dom.js';
 import { icon } from '../icons.js';
 import { releaseSession } from '../sessions.js';
+import { photoBox } from '../ui/photo-box.js';
 import { showReleaseMoment } from '../ui/release-moment.js';
 import { teamPair, teamPositions } from '../ui/score-form.js';
 import { sessionPage } from '../ui/session-page.js';
@@ -50,7 +51,7 @@ function draw(session, show, isAdmin) {
       el('h2', {}, 'All rinks, biggest margin first'),
       el('ol', { class: 'ranking' }, ...ranked.map((rink) => el('li', { class: 'rank' },
         el('p', { class: 'rank-number' }, el('span', { class: 'visually-hidden' }, 'Place '), String(rink.session_rank)),
-        el('details', { class: 'row-main' },
+        el('details', { class: 'row-main', ontoggle: ({ target }) => showPhoto(target, rink) },
           el('summary', {},
             el('span', { class: 'row-main' },
               el('span', { class: 'strong' }, `Rink ${rink.code}. ${resultText(rink, names)}`),
@@ -60,6 +61,11 @@ function draw(session, show, isAdmin) {
           teamPair(names, (team) => [teamPositions(rink, team, session.game_type)])))))),
     left.length > 0 && notCounted(),
   ];
+
+  // The database only hands a photo to an admin or a skip of that rink. For anyone else nothing appears.
+  function showPhoto(details, rink) {
+    if (details.open && !details.querySelector('.rank-photo')) details.append(el('div', { class: 'rank-photo' }, photoBox(rink, false).node));
+  }
 
   function notCounted() {
     return el('section', { class: 'stack' },

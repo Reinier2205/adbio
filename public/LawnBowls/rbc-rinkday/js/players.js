@@ -2,11 +2,18 @@ import { request } from './backend.js';
 
 export const GRADES = ['Lead', 'Lead+', '2nd', '2nd+', '3rd', '3rd+', 'Skip'];
 
+const FRESH_FOR = 60_000;
 let loading;
+let loadedAt = 0;
 
-// Loaded once and shared, so opening the list after the home screen is instant.
+// Shared for a minute, so opening the list after the home screen is instant.
+// After that it is loaded again, because an app can stay open for days while someone else changes the list.
 // Admins also get players who were removed, with active set to false.
 export function loadPlayers() {
+  if (Date.now() - loadedAt > FRESH_FOR) {
+    loading = undefined;
+    loadedAt = Date.now();
+  }
   loading ??= request((db) => db.rpc('rbc_list_players'))
     .then((players) => players.sort(byName))
     .catch((error) => { loading = undefined; throw error; });

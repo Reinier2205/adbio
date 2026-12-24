@@ -3,9 +3,15 @@ import { loadPerson, signOut } from './account.js';
 import { config } from './config.js';
 import { el } from './dom.js';
 import { forgetMyRinks } from './my-rinks.js';
+import { tidyPhotos } from './photos.js';
 import { forgetPlayers } from './players.js';
 import { forgetUnsaved } from './save-queue.js';
+import { changesScreen } from './screens/changes.js';
+import { clubScreen } from './screens/club.js';
+import { downloadsScreen } from './screens/downloads.js';
 import { drawScreen } from './screens/draw.js';
+import { fairnessScreen } from './screens/fairness.js';
+import { greensScreen } from './screens/greens.js';
 import { handicapsScreen } from './screens/handicaps.js';
 import { historyScreen } from './screens/history.js';
 import { homeScreen } from './screens/home.js';
@@ -15,6 +21,7 @@ import { myRinkScreen } from './screens/my-rink.js';
 import { playerScreen } from './screens/player.js';
 import { playersScreen } from './screens/players.js';
 import { resultsScreen } from './screens/results.js';
+import { rulesScreen } from './screens/rules.js';
 import { scoreScreen } from './screens/score.js';
 import { scoresScreen } from './screens/scores.js';
 import { sessionFormScreen } from './screens/session-form.js';
@@ -45,6 +52,12 @@ const adminsOnly = [
   [/^#\/members$/, membersScreen],
   [/^#\/members\/([\w-]+)$/, memberScreen],
   [/^#\/sessions\/([\w-]+)\/handicaps$/, handicapsScreen],
+  [/^#\/club$/, clubScreen],
+  [/^#\/club\/fairness$/, fairnessScreen],
+  [/^#\/club\/rules$/, rulesScreen],
+  [/^#\/club\/greens$/, greensScreen],
+  [/^#\/club\/downloads$/, downloadsScreen],
+  [/^#\/club\/changes$/, changesScreen],
 ];
 const container = document.getElementById('screen');
 let person = null;
@@ -88,6 +101,7 @@ async function start() {
   try {
     person = await loadPerson();
     show();
+    if (person?.role === 'admin') tidyPhotos();
   } catch (error) {
     if (error.signedOut) expired(error);
     else container.replaceChildren(el('div', { class: 'page page-centred' }, problem(error, start)));

@@ -2,6 +2,7 @@
 import { config } from './config.js';
 
 const TIMEOUT = 15000;
+const TIMEOUT_PHOTO = 60000; // A photo takes a while on mobile data.
 const NO_SIGNAL = 'We could not reach the club’s records. Check your signal, then try again.';
 
 export class AppError extends Error {
@@ -37,6 +38,7 @@ export async function request(ask) {
 export function explain(error, status = error.status) {
   if (!status) return new AppError(NO_SIGNAL);
   if (status === 401) return new AppError('Please sign in again.', { signedOut: true });
+  if (error.statusCode === '403') return new AppError('You can no longer change this photo. Ask the convenor.', { refused: true });
   if (error.code === 'P0001') return new AppError(error.message, { refused: true });
   return new AppError('Something went wrong. Please try again. If it keeps happening, tell the convenor.');
 }
@@ -55,7 +57,7 @@ function loadLibrary() {
 
 function fetchWithTimeout(url, options = {}) {
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), TIMEOUT);
+  const timer = setTimeout(() => stop.abort(), String(url).includes('/storage/v1/') ? TIMEOUT_PHOTO : TIMEOUT);
   options.signal?.addEventListener('abort', () => stop.abort());
   return fetch(url, { ...options, signal: stop.signal }).finally(() => clearTimeout(timer));
 }

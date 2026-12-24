@@ -1,3 +1,4 @@
+import { hasShareSheet } from '../device.js';
 import { el } from '../dom.js';
 import { drawText, resultsText } from '../share-text.js';
 import { dropdown, field } from '../ui/fields.js';
@@ -5,9 +6,6 @@ import { showSaved } from '../ui/saved.js';
 import { sessionPage } from '../ui/session-page.js';
 import { problem } from '../ui/states.js';
 import { placedIn, plural, positionsIn } from '../words.js';
-
-// A phone has its own share sheet with WhatsApp in it. On a laptop, copying is quicker.
-const ON_PHONE = Boolean(navigator.share) && matchMedia('(pointer: coarse)').matches;
 
 export function shareDrawScreen({ params: [id], expired }) {
   return sessionPage({ id, title: 'Share the draw', expired, draw: shareDraw });
@@ -39,6 +37,7 @@ function shareDraw(session) {
   ];
 }
 
+// A phone has its own share sheet with WhatsApp in it. On a laptop, copying is quicker.
 function shareBox(text) {
   const message = el('div');
   const preview = el('p', { class: 'share-text', tabindex: '0', 'aria-label': 'The message' });
@@ -75,7 +74,7 @@ function shareBox(text) {
     update,
     nodes: [
       message,
-      el('div', { class: 'stack' }, ...(ON_PHONE
+      el('div', { class: 'stack' }, ...(hasShareSheet
         ? [button('Share', '', share), button('Copy the message', 'button-plain', copy)]
         : [button('Copy the message', '', copy), whatsApp])),
       el('section', { class: 'stack' }, el('h2', {}, 'The message'), preview),

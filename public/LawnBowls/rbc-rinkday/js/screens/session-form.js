@@ -47,9 +47,14 @@ function form(greens, sessions, session) {
   const name = textInput({ maxlength: '80', value: session?.title });
   const save = el('button', { class: 'button', type: 'submit' }, session ? 'Save' : 'Continue to the draw');
   const inPlay = session ? session.rinks.map(({ code }) => code) : null;
-  const boxes = greens.flatMap(({ code, rinks }) => Array.from({ length: rinks }, (_, i) => el('input', {
-    type: 'checkbox', name: code, value: `${code}${i + 1}`, checked: inPlay ? inPlay.includes(`${code}${i + 1}`) : true,
-  })));
+  const boxes = greens.flatMap(({ code, rinks }) => {
+    const names = Array.from({ length: rinks }, (_, i) => `${code}${i + 1}`);
+    // A rink that was taken out of the settings later still belongs to this session.
+    const older = session?.rinks.filter((rink) => rink.green === code && !names.includes(rink.code)).map((rink) => rink.code) ?? [];
+    return [...names, ...older].map((value) => el('input', {
+      type: 'checkbox', name: code, value, checked: inPlay ? inPlay.includes(value) : true,
+    }));
+  });
 
   function checkSameTime() {
     const clash = sessions.some((other) => other.id !== id && other.date === date.value && other.period === period);

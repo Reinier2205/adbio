@@ -1,6 +1,7 @@
 import { el } from '../dom.js';
 import { icon } from '../icons.js';
 import { setScores } from '../sessions.js';
+import { photoBox } from '../ui/photo-box.js';
 import { scoreForm, teamNames } from '../ui/score-form.js';
 import { sessionPage } from '../ui/session-page.js';
 import { problem } from '../ui/states.js';
@@ -28,6 +29,7 @@ function enterScore(session, code) {
         return { rink: find(latest), next: nextStep(latest, code) };
       },
     }),
+    photoBox(rink, true).node,
   ];
 }
 

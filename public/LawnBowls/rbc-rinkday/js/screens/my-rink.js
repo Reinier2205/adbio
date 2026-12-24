@@ -1,9 +1,10 @@
 import { el } from '../dom.js';
 import { heldRink, loadMyRinks, setMyScore } from '../my-rinks.js';
 import { bar } from '../ui/bar.js';
+import { photoBox } from '../ui/photo-box.js';
 import { rinkOutcome, scoreForm, teamPair, teamPositions } from '../ui/score-form.js';
 import { loadingMessage, problem } from '../ui/states.js';
-import { bonusText, isCounted, sessionKind, sessionName, whereYouPlay } from '../words.js';
+import { bonusText, isCounted, positionsIn, sessionKind, sessionName, whereYouPlay } from '../words.js';
 
 // Who you play with and against. A skip also enters the score here, until the convenor submits.
 export function myRinkScreen({ params: [id], expired }) {
@@ -11,13 +12,18 @@ export function myRinkScreen({ params: [id], expired }) {
   const about = el('div', { class: 'soft' });
   const body = el('div', { class: 'page-body' });
   let shown = null;
+  let photo = null; // Kept while the rest is drawn again, because someone may be adding one.
 
   function show(session) {
     if (JSON.stringify(session) === JSON.stringify(shown)) return;
     shown = session;
     heading.textContent = `Rink ${session.rink.code}`;
     about.replaceChildren(el('p', {}, sessionName(session)), el('p', {}, sessionKind(session)));
-    body.replaceChildren(...rinkDetails(session, (latest) => { shown = latest; }));
+    if (session.my_slot === positionsIn(session.game_type).length) {
+      photo ??= photoBox(session.rink, session.can_score);
+      photo.allow(session.can_score);
+    } else photo = null;
+    body.replaceChildren(...rinkDetails(session, (latest) => { shown = latest; }), ...(photo ? [photo.node] : []));
   }
 
   async function load() {
