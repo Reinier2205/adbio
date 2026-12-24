@@ -67,6 +67,8 @@ Change the model with `vars.GEMINI_MODEL` in `wrangler.jsonc` (default `gemini-2
 
 Optional `gemini` settings in `manifest.json` change the call for one solution: `maxOutputTokens` (default 2048) and `timeoutMs` (default 45000). See `solutions/reel-check`.
 
+For a guided page, use `stepsHtml`, `bindSteps` and `peek` from `src/ui.js`: numbered steps with one open at a time, and small buttons that hide prompts and details.
+
 Saved rows are generic JSON in D1, keyed by `solution_id`.
 
 ## Scripts

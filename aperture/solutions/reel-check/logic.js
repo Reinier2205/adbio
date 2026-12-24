@@ -1,20 +1,20 @@
 /** Pure helpers for Reel Check: no DOM, no network. */
 
 export const AIS = {
-  'claude-code': { name: 'Claude Code', app: 'Claude Code', url: 'https://claude.ai/code' },
-  'claude-opus': { name: 'Claude, using an Opus model', app: 'Claude', url: 'https://claude.ai/new' },
-  'claude-sonnet': { name: 'Claude, using a Sonnet model', app: 'Claude', url: 'https://claude.ai/new' },
-  'chatgpt-thinking': { name: 'ChatGPT, using a thinking model', app: 'ChatGPT', url: 'https://chatgpt.com/' },
-  'chatgpt-deep-research': { name: 'ChatGPT, with Deep research on', app: 'ChatGPT', url: 'https://chatgpt.com/' },
-  'gemini-pro': { name: 'Gemini, using a Pro model', app: 'Gemini', url: 'https://gemini.google.com/app' },
-  'gemini-deep-research': { name: 'Gemini, with Deep Research on', app: 'Gemini', url: 'https://gemini.google.com/app' },
-  'meta-ai': { name: 'Meta AI', app: 'Meta AI', url: 'https://www.meta.ai/' },
+  'claude-code': { app: 'Claude Code', url: 'https://claude.ai/code', tip: '' },
+  'claude-opus': { app: 'Claude', url: 'https://claude.ai/new', tip: 'If it lets you choose a model, pick Opus.' },
+  'claude-sonnet': { app: 'Claude', url: 'https://claude.ai/new', tip: 'If it lets you choose a model, pick Sonnet.' },
+  'chatgpt-thinking': { app: 'ChatGPT', url: 'https://chatgpt.com/', tip: 'If it lets you choose, pick a Thinking model.' },
+  'chatgpt-deep-research': { app: 'ChatGPT', url: 'https://chatgpt.com/', tip: 'Turn on Deep research before you send it.' },
+  'gemini-pro': { app: 'Gemini', url: 'https://gemini.google.com/app', tip: 'If it lets you choose a model, pick Pro.' },
+  'gemini-deep-research': { app: 'Gemini', url: 'https://gemini.google.com/app', tip: 'Turn on Deep Research before you send it.' },
+  'meta-ai': { app: 'Meta AI', url: 'https://www.meta.ai/', tip: '' },
 };
 
 export const VERDICT_LABELS = {
-  no_dm_needed: 'Probably no DM needed',
-  partly: 'The post gives some leads',
-  dm_needed: 'No public leads in the post',
+  no_dm_needed: 'Probably not',
+  partly: 'Maybe not, there are some clues',
+  dm_needed: 'You might have to',
 };
 
 const CLOSING = 'What would you like to do with this information? I can help you analyze it, explain it, reverse-engineer it, write code based on it, or create a tutorial from it.';
@@ -113,6 +113,7 @@ export function buildHandover({ context, goal, analysis, repos = [] }) {
     '1. Verify the claims that matter. Mark each one as backed up, partly true, contradicted or no proof found, and link your source.',
     '2. Find where the setup or guide is already public: official docs, the original GitHub repository or a free tutorial. Give me the links so I do not have to message the creator.',
     goal ? `3. Help me with my goal: ${goal}` : '3. Summarise what this post is and what the creator is really offering.',
+    'Explain everything in simple, everyday language, as if to a friend who is new to this.',
     'Then ask me:',
   );
   out.push(`"${CLOSING}"`);

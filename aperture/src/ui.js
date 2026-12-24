@@ -28,7 +28,6 @@ export function layout({ title, subtitle, actions = '', body, showBack = false }
       <main class="content">
         <section class="welcome">
           <div>
-            <p class="eyebrow">Reusable pipeline</p>
             <h1>${title}</h1>
             ${subtitle ? `<p>${subtitle}</p>` : ''}
           </div>

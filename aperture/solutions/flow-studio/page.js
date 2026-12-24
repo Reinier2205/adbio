@@ -1,4 +1,4 @@
-import { bindInternalLinks, escapeHtml, layout } from '../../src/ui.js';
+import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } from '../../src/ui.js';
 
 const META_AI_PROMPT =
   `Analyze the audio and overall vibe of this Instagram/Facebook post and return ONLY a valid, compact JSON object describing the musical style so I can recreate a sound-alike track in Google Flow Music (Lyria). Ignore all lyrics, spoken words, captions, and song/artist names. Focus strictly on musical and sonic attributes.
@@ -277,73 +277,85 @@ export function render(root, { api, toast, navigate, solution }) {
   root.innerHTML = layout({
     title: escapeHtml(solution.title),
     subtitle: escapeHtml(solution.description),
-    backHref: '/',
+    showBack: true,
     body: `
       <div class="stack">
 
-        <section class="card panel">
-          <h2>1. Get song info from Meta AI</h2>
-          <p class="hint">When you hear a song on Instagram, open Meta AI and paste this prompt:</p>
-          <div class="meta-prompt-box">
-            <code id="metaPrompt" class="meta-prompt-text">${escapeHtml(META_AI_PROMPT)}</code>
-            <button class="button secondary" type="button" id="copyMetaPromptBtn" style="align-self:flex-end;margin-top:8px;">Copy prompt</button>
-          </div>
-          <p class="hint">Then paste Meta AI\u2019s response below.</p>
-          <label class="field">Meta AI song analysis
-            <textarea id="songAnalysis" rows="6" placeholder="Paste Meta AI\u2019s response here\u2026"></textarea>
-          </label>
-        </section>
-
-        <section class="card panel">
-          <h2>2. Your creative direction</h2>
-          <label class="field">What should your new song be about?
-            <textarea id="myIdea" rows="3" placeholder="e.g. A late-night drive through the city, feeling free and unstoppable\u2026"></textarea>
-          </label>
-          <label class="field" style="margin-top:12px;">Vocals preference
-            <select id="vocalMode">
-              <option value="auto" selected>Auto (follow song analysis)</option>
-              <option value="female">Female vocals</option>
-              <option value="male">Male vocals</option>
-              <option value="duet">Duet (male + female)</option>
-              <option value="choir">Choir / group harmonies</option>
-              <option value="instrumental">Instrumental only</option>
-              <option value="custom">Custom\u2026</option>
-            </select>
-          </label>
-          <label class="field" id="customVocalField" style="margin-top:8px;display:none;">Custom vocal description
-            <input type="text" id="customVocal" placeholder="e.g. Raspy baritone with gospel inflections\u2026">
-          </label>
-        </section>
-
-        <section class="card panel">
-          <h2>3. Song structure</h2>
-          <p class="hint">Toggle the sections you want. Flow will write and generate each one.</p>
-          <div class="structure-grid" id="structureGrid">
-            ${buildStructureHTML()}
-          </div>
-        </section>
-
-        <section class="card panel">
-          <div class="actions">
-            <button class="button primary" type="button" id="generateBtn">Generate for Flow</button>
-          </div>
-        </section>
-
-        <section class="card panel" id="outputSection" style="display:none">
-          <h2>4. Paste into Google Flow</h2>
-          <label class="field" style="margin-bottom:6px;">Flow prompt (copy this into Flow Music)
-            <textarea id="flowPasteBlock" rows="14" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;" readonly></textarea>
-          </label>
-          <p class="hint" style="margin-bottom:14px;">Tap <strong>Copy for Flow</strong> and paste it into Google Flow Music. Flow will write singable lyrics matching your story and structure, then generate the song immediately.</p>
-          <div class="actions">
-            <button class="button primary" type="button" id="copyFlowBtn">Copy for Flow</button>
-          </div>
-        </section>
-
-        <section class="card panel">
-          <h2>Jukebox</h2>
-          <div class="history" id="history"></div>
-        </section>
+        ${stepsHtml([
+    {
+      label: 'Get the sound',
+      title: "First, let's get the sound",
+      body: `
+        <ol class="step-list">
+          <li>Tap <strong>Copy message</strong>.</li>
+          <li>Open the reel on Instagram, tap Meta AI, and paste the message.</li>
+          <li>Copy everything it says, then come back here.</li>
+        </ol>
+        <div class="actions">
+          <button class="button primary" type="button" id="copyMetaPromptBtn">Copy message</button>
+          <button class="button secondary" type="button" data-go="2">Done, next</button>
+        </div>
+        ${peek("See what you're copying", `<div class="meta-prompt-box"><code id="metaPrompt" class="meta-prompt-text">${escapeHtml(META_AI_PROMPT)}</code></div>`)}`,
+    },
+    {
+      label: 'Paste it',
+      title: 'Now paste it here',
+      body: `
+        <p>Paste the whole thing, even if it looks like gibberish. It describes the sound.</p>
+        <label class="field">What Meta AI said
+          <textarea id="songAnalysis" rows="6" placeholder="Paste it here\u2026"></textarea>
+        </label>
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="1">Back</button>
+          <button class="button primary" type="button" data-go="3">Next: your idea</button>
+        </div>`,
+    },
+    {
+      label: 'Your idea',
+      title: "What's your song about?",
+      body: `
+        <label class="field">Tell me in your own words
+          <textarea id="myIdea" rows="3" placeholder="e.g. A late-night drive through the city, feeling free\u2026"></textarea>
+        </label>
+        <label class="field" style="margin-top:12px;">Who should sing it?
+          <select id="vocalMode">
+            <option value="auto" selected>Same as the reel</option>
+            <option value="female">A woman</option>
+            <option value="male">A man</option>
+            <option value="duet">A man and a woman</option>
+            <option value="choir">A choir or group</option>
+            <option value="instrumental">Nobody, just music</option>
+            <option value="custom">Something else\u2026</option>
+          </select>
+        </label>
+        <label class="field" id="customVocalField" style="margin-top:8px;display:none;">Describe the voice
+          <input type="text" id="customVocal" placeholder="e.g. Deep and raspy, a bit like gospel\u2026">
+        </label>
+        ${peek('Change the parts of the song', `<p class="hint">Tap to add or remove a part. If you're not sure, leave it as it is.</p>
+          <div class="structure-grid" id="structureGrid">${buildStructureHTML()}</div>`)}
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="2">Back</button>
+          <button class="button primary" type="button" id="generateBtn">Make my song</button>
+        </div>`,
+    },
+    {
+      label: 'Your song',
+      title: 'Your song is ready to make',
+      body: `
+        <ol class="step-list">
+          <li>Tap <strong>Copy for Flow</strong>.</li>
+          <li>Open Google Flow Music and paste it in. Flow writes the words and makes the song.</li>
+          <li>Come back and save the link in <strong>Saved songs</strong> below, so you can play it again.</li>
+        </ol>
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="3">Back</button>
+          <button class="button primary" type="button" id="copyFlowBtn">Copy for Flow</button>
+        </div>
+        ${peek("See what you're copying", `<textarea id="flowPasteBlock" rows="14" aria-label="Message for Flow" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;" readonly></textarea>`)}`,
+    },
+  ])}
+        ${peek('Saved songs', `<p class="history-meta">Everyone who uses this page can see and delete these.</p>
+          <div class="history" id="history"></div>`)}
 
       </div>
 
@@ -382,7 +394,7 @@ export function render(root, { api, toast, navigate, solution }) {
   const vocalMode      = root.querySelector('#vocalMode');
   const customVocalField = root.querySelector('#customVocalField');
   const customVocalInput = root.querySelector('#customVocal');
-  const outputSection  = root.querySelector('#outputSection');
+  const steps          = bindSteps(root, { unlocked: 3 });
   const flowPasteBlock = root.querySelector('#flowPasteBlock');
   const historyEl      = root.querySelector('#history');
   const generateBtn    = root.querySelector('#generateBtn');
@@ -397,7 +409,7 @@ export function render(root, { api, toast, navigate, solution }) {
   });
 
   root.querySelector('#copyMetaPromptBtn').addEventListener('click', () => {
-    copyText(META_AI_PROMPT, () => toast('Prompt copied!'));
+    copyText(META_AI_PROMPT, () => toast('Copied! Now paste it to Meta AI.'));
   });
 
   // Show / hide custom vocal input
@@ -406,7 +418,7 @@ export function render(root, { api, toast, navigate, solution }) {
   });
 
   root.querySelector('#copyFlowBtn').addEventListener('click', () => {
-    copyText(flowPasteBlock.value, () => toast('Copied \u2014 paste into Google Flow Music!'));
+    copyText(flowPasteBlock.value, () => toast('Copied! Now paste it into Google Flow Music.'));
   });
 
   // Generate: build paste block locally, save to Jukebox, show output
@@ -414,9 +426,9 @@ export function render(root, { api, toast, navigate, solution }) {
     const analysis  = songAnalysis.value.trim();
     const idea      = myIdea.value.trim();
     const structure = getSelectedStructure(root);
-    if (!analysis)  { toast('Paste the Meta AI song analysis first.'); return; }
+    if (!analysis)  { steps.go(2); toast('Paste what Meta AI said first.'); return; }
     if (!idea)      { toast('Tell me what your new song should be about.'); return; }
-    if (!structure) { toast('Select at least one song section.'); return; }
+    if (!structure) { toast('Pick at least one part of the song.'); return; }
 
     const block = buildFlowPasteBlock({
       rawAnalysis: analysis,
@@ -427,8 +439,8 @@ export function render(root, { api, toast, navigate, solution }) {
     });
 
     flowPasteBlock.value = block;
-    outputSection.style.display = '';
-    outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    steps.unlock(4);
+    steps.go(4);
 
     // Save to Jukebox immediately with pending-link status
     const title = idea.slice(0, 60);
@@ -446,10 +458,10 @@ export function render(root, { api, toast, navigate, solution }) {
           status: 'pending-link',
         },
       });
-      toast('Saved to Jukebox \u2014 paste the link once Flow generates your song.');
+      toast('Saved to Saved songs.');
       await loadHistory();
     } catch (err) {
-      toast(`Saved locally but couldn\u2019t reach the server: ${err.message}`);
+      toast(`Your song is ready, but it couldn\u2019t be saved: ${err.message}`);
     }
   });
 
@@ -467,7 +479,7 @@ export function render(root, { api, toast, navigate, solution }) {
         const linkRow = savedLink
           ? `<div class="jukebox-link-row">
                <a class="button primary" href="${escapeHtml(savedLink)}" target="_blank" rel="noopener">\u25b6\ufe0f Play</a>
-               <button class="button secondary copy-prompt-btn" type="button" data-id="${row.id}">Copy prompt</button>
+               <button class="button secondary copy-prompt-btn" type="button" data-id="${row.id}">Copy for Flow</button>
                <button class="button secondary btn-danger clear-link-btn" type="button" data-id="${row.id}">Remove link</button>
              </div>`
           : `<div class="jukebox-link-row">
@@ -482,7 +494,7 @@ export function render(root, { api, toast, navigate, solution }) {
               ${desc ? `<p class="jukebox-desc">${escapeHtml(desc)}</p>` : ''}
             </div>
             <div class="jukebox-actions">
-              <button class="button secondary load-btn" type="button" data-id="${row.id}">Load</button>
+              <button class="button secondary load-btn" type="button" data-id="${row.id}">Open</button>
               <button class="button secondary btn-danger delete-btn" type="button" data-id="${row.id}">Delete</button>
             </div>
           </div>
@@ -514,12 +526,12 @@ export function render(root, { api, toast, navigate, solution }) {
           }
           if (p.flow_paste_block) {
             flowPasteBlock.value = p.flow_paste_block;
-            outputSection.style.display = '';
-            outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            steps.unlock(4);
+            steps.go(4);
           } else {
-            songAnalysis.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            steps.go(2);
           }
-          toast('Loaded \u2014 tap Copy for Flow to re-use the prompt.');
+          toast('Here it is again.');
         });
       });
 
@@ -529,15 +541,15 @@ export function render(root, { api, toast, navigate, solution }) {
           const row = rows.find((r) => String(r.id) === btn.dataset.id);
           if (!row) return;
           const block = (row.payload || {}).flow_paste_block || '';
-          if (!block) { toast('No prompt saved for this entry.'); return; }
-          copyText(block, () => toast('Prompt copied \u2014 paste into Flow Music!'));
+          if (!block) { toast('There is nothing saved to copy for this one.'); return; }
+          copyText(block, () => toast('Copied! Now paste it into Google Flow Music.'));
         });
       });
 
       // Delete
       historyEl.querySelectorAll('.delete-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          if (!confirm('Delete this entry from your Jukebox?')) return;
+          if (!confirm('Delete this song for everyone?')) return;
           try { await api.deleteRecord(btn.dataset.id); toast('Deleted.'); await loadHistory(); }
           catch (err) { toast(err.message); }
         });
@@ -556,7 +568,7 @@ export function render(root, { api, toast, navigate, solution }) {
               title: row.title,
               payload: { ...row.payload, flow_link: link, status: 'linked' },
             });
-            toast('Link saved \u2014 \u25b6\ufe0f Play button added!');
+            toast('Saved! You can play it from here now.');
             await loadHistory();
           } catch (err) { toast(err.message); }
         });

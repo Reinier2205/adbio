@@ -1,4 +1,4 @@
-﻿import { bindInternalLinks, escapeHtml, layout } from '../../src/ui.js';
+﻿import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } from '../../src/ui.js';
 
 // The command the user copies and pastes into Meta AI on a Reel. Meta AI then returns
 // ONE block = the app link at the top + the Suno design JSON (Block 1) + the plain
@@ -146,134 +146,107 @@ export function render(root, { api, toast, navigate, solution }) {
   root.innerHTML = layout({
     title: escapeHtml(solution.title),
     subtitle: escapeHtml(solution.description),
-    backHref: '/',
-    actions: `<button class="button secondary" type="button" id="setupMetaAiBtn">Setup Meta AI</button>`,
+    showBack: true,
     body: `
       <div class="stack">
 
-        <section class="card panel">
-          <h2>1. Paste Meta AI's response</h2>
-          <p class="hint">Run the Meta AI command (see “Setup Meta AI”) on any Instagram Reel, then paste its whole response here. The Suno style JSON and the source link split automatically — tap “Split response” if they don't.</p>
-          <label class="field">Meta AI response
-            <textarea id="songAnalysis" rows="7" placeholder="Paste Meta AI's response — the app link, the Suno style JSON, and the source link…"></textarea>
-          </label>
-          <div class="actions" style="margin-top:8px;">
-            <button class="button secondary" type="button" id="splitBtn">Save Insta link</button>
-          </div>
-          <label class="field" style="margin-top:10px;">Source URL <span class="hint" style="display:inline;font-size:12px;">(auto-filled on paste / Split — saved to your Jukebox as 🔗 Source)</span>
-            <input type="url" id="sourceUrl" placeholder="https://…" style="margin-top:4px;">
-          </label>
-        </section>
-
-        <section class="card panel">
-          <h2>2. Your creative direction</h2>
-          <label class="field">What should your new song be about?
-            <textarea id="myIdea" rows="3" placeholder="e.g. A late-night drive through the city, feeling free and unstoppable…"></textarea>
-          </label>
-        </section>
-
-        <section class="card panel">
-          <h2>3. Song structure</h2>
-          <p class="hint">Toggle the sections you want. Gemini will write lyrics for each one. The Suno style stays exactly as Meta AI gave it.</p>
-          <div class="structure-grid" id="structureGrid">
-            ${buildStructureHTML()}
-          </div>
-        </section>
-
-        <section class="card panel">
-          <div class="actions">
-            <button class="button secondary" type="button" id="saveInputsBtn">Save inputs</button>
-            <button class="button primary" type="button" id="generateBtn">
-              <span id="generateLabel">Generate with Gemini</span>
-              <span id="spinner" class="spinner" style="display:none"></span>
-            </button>
-          </div>
-        </section>
-
-        <section class="card panel fallback-panel" id="fallbackSection" style="display:none">
-          <div class="fallback-header">
-            <div>
-              <h2 class="fallback-title">Gemini is unavailable</h2>
-              <p class="hint" style="margin:4px 0 0;">Copy the prompt, paste it into ChatGPT, Claude, or Gemini on the web, then paste the JSON response into the box below and tap “Use this response”.</p>
-            </div>
-            <button class="button secondary" type="button" id="dismissFallbackBtn" aria-label="Dismiss">✕</button>
-          </div>
-          <div class="actions" style="margin-top:14px;margin-bottom:14px;">
-            <button class="button primary" type="button" id="copyFallbackBtn">Copy prompt</button>
-          </div>
-          <details class="fallback-details">
-            <summary class="hint" style="cursor:pointer;">Show the prompt that was sent</summary>
-            <textarea id="fallbackPrompt" class="fallback-textarea" readonly rows="10" style="margin-top:8px;"></textarea>
-          </details>
-          <label class="field" style="margin-top:14px;">Paste the AI's response here
-            <textarea id="fallbackResponse" rows="10" placeholder='Paste the JSON here, e.g. {"new_title":"…","new_style":"…","new_lyrics":"[Intro]\\n…"}' style="font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical;min-height:160px;"></textarea>
-          </label>
-          <div class="actions" style="margin-top:12px;">
-            <button class="button primary" type="button" id="useResponseBtn">Use this response →</button>
-          </div>
-        </section>
-
-        <section class="card panel" id="outputSection" style="display:none">
-          <h2>4. Your Suno song</h2>
-
-          <label class="field" style="margin-bottom:12px;">Title
-            <input type="text" id="newTitle">
-          </label>
-
-          <label class="field" style="margin-bottom:4px;">Style tags
-            <input type="text" id="newStyle">
-          </label>
-          <p class="hint" style="margin-bottom:16px;">Paste directly into Suno's Style field</p>
-
-          <label class="field" style="margin-bottom:4px;">Lyrics
-            <textarea id="newLyrics" rows="20" style="font-family:ui-monospace,Consolas,monospace;font-size:13px;"></textarea>
-          </label>
-          <p class="hint" style="margin-bottom:16px;">Paste directly into Suno's Lyrics field. Edit freely before copying.</p>
-
-          <div class="actions">
-            <button class="button secondary" type="button" id="copyLyricsBtn">Copy lyrics</button>
-            <button class="button secondary" type="button" id="copyStyleBtn">Copy style tags</button>
-          </div>
-        </section>
-
-        <section class="card panel">
-          <h2>Jukebox</h2>
-          <div class="history" id="history"></div>
-        </section>
-
-      </div>
-
-      <!-- Setup Meta AI modal -->
-      <div class="modal-overlay" id="metaAiModal" hidden>
-        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-          <div class="modal-header">
-            <h2 id="modalTitle">Setup Meta AI</h2>
-            <button class="button secondary modal-close" type="button" id="closeModalBtn" aria-label="Close setup">✕</button>
-          </div>
-          <div class="modal-body">
-            <section class="modal-section">
-              <h3>How to use it · about 30 seconds</h3>
-              <ol class="setup-steps">
-                <li>Open Instagram and go to any Reel you want to turn into a song &nbsp;<a class="inline-link" href="https://www.instagram.com/" target="_blank" rel="noopener">Open Instagram →</a></li>
-                <li>Tap the Meta AI button in the comment box</li>
-                <li>Paste the command below and send it</li>
-                <li>Copy Meta AI's whole response and paste it into Song Creator — it splits automatically</li>
-              </ol>
-            </section>
-            <section class="modal-section">
-              <h3>The command</h3>
-              <div class="meta-prompt-box">
-                <code id="setupCommand" class="meta-prompt-text">${escapeHtml(META_AI_SETUP_COMMAND)}</code>
-                <button class="button primary" type="button" id="copyCommandBtn" style="align-self:flex-start;margin-top:8px;">Copy command</button>
-              </div>
-              <p class="hint" style="margin-top:12px;">Meta AI returns the app link, the Suno style JSON, and the source link in one block — paste it straight into Song Creator and it splits automatically.</p>
-            </section>
-          </div>
+        ${stepsHtml([
+    {
+      label: 'Get the sound',
+      title: "First, let's get the sound",
+      body: `
+        <ol class="step-list">
+          <li>Tap <strong>Copy message</strong>.</li>
+          <li>Open the reel on Instagram, tap Meta AI in the comment box, and paste the message.</li>
+          <li>Copy everything it says, then come back here.</li>
+        </ol>
+        <div class="actions">
+          <button class="button primary" type="button" id="copyCommandBtn">Copy message</button>
+          <button class="button secondary" type="button" data-go="2">Done, next</button>
         </div>
+        ${peek("See what you're copying", `<div class="meta-prompt-box"><code id="setupCommand" class="meta-prompt-text">${escapeHtml(META_AI_SETUP_COMMAND)}</code></div>`)}`,
+    },
+    {
+      label: 'Paste it',
+      title: 'Now paste it here',
+      body: `
+        <p>Paste the whole thing, even if it looks like gibberish. It describes the sound.</p>
+        <label class="field">What Meta AI said
+          <textarea id="songAnalysis" rows="7" placeholder="Paste it here…"></textarea>
+        </label>
+        ${peek('Link to the reel', `<p class="hint">This usually fills itself in. If not, paste the link here so you can find the reel again.</p>
+          <label class="field">Reel link
+            <input type="url" id="sourceUrl" placeholder="https://…">
+          </label>
+          <div class="actions"><button class="button secondary" type="button" id="splitBtn">Find the link for me</button></div>`)}
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="1">Back</button>
+          <button class="button primary" type="button" data-go="3">Next: your idea</button>
+        </div>`,
+    },
+    {
+      label: 'Your idea',
+      title: "What's your song about?",
+      body: `
+        <label class="field">Tell me in your own words
+          <textarea id="myIdea" rows="3" placeholder="e.g. A late-night drive through the city, feeling free…"></textarea>
+        </label>
+        ${peek('Change the parts of the song', `<p class="hint">Tap to add or remove a part. If you're not sure, leave it as it is.</p>
+          <div class="structure-grid" id="structureGrid">${buildStructureHTML()}</div>`)}
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="2">Back</button>
+          <button class="button primary" type="button" id="generateBtn">
+            <span id="generateLabel">Write my song</span>
+            <span id="spinner" class="spinner" style="display:none"></span>
+          </button>
+        </div>
+        <div class="actions"><button class="button secondary" type="button" id="saveInputsBtn">Save for later</button></div>
+
+        <div class="card panel fallback-panel" id="fallbackSection" style="display:none;margin-top:18px;">
+          <div class="fallback-header">
+            <h2 class="fallback-title">I couldn't write it just now</h2>
+            <button class="button secondary" type="button" id="dismissFallbackBtn" aria-label="Close">✕</button>
+          </div>
+          <p class="hint">Another AI can do it. Here's how:</p>
+          <ol class="step-list">
+            <li>Tap <strong>Copy message</strong> and paste it into ChatGPT, Claude or Gemini.</li>
+            <li>Copy its whole answer and paste it below.</li>
+          </ol>
+          <div class="actions"><button class="button primary" type="button" id="copyFallbackBtn">Copy message</button></div>
+          ${peek("See what you're copying", `<textarea id="fallbackPrompt" class="fallback-textarea" aria-label="Message" readonly rows="10"></textarea>`)}
+          <label class="field" style="margin-top:14px;">Its answer
+            <textarea id="fallbackResponse" class="fallback-textarea" rows="6" placeholder="Paste it here…"></textarea>
+          </label>
+          <div class="actions"><button class="button primary" type="button" id="useResponseBtn">Use this answer</button></div>
+        </div>`,
+    },
+    {
+      label: 'Your song',
+      title: 'Your song is ready',
+      body: `
+        <p>Open Suno, choose Custom, and copy each part across. Change anything you like first.</p>
+        <label class="field" style="margin-bottom:12px;">Title
+          <input type="text" id="newTitle">
+        </label>
+        <label class="field">The sound (goes in Suno's Style box)
+          <input type="text" id="newStyle">
+        </label>
+        <div class="actions" style="margin:8px 0 16px;"><button class="button secondary" type="button" id="copyStyleBtn">Copy the sound</button></div>
+        <label class="field">The words (go in Suno's Lyrics box)
+          <textarea id="newLyrics" rows="14" style="font-size:13px;"></textarea>
+        </label>
+        <div class="actions" style="margin-top:8px;"><button class="button primary" type="button" id="copyLyricsBtn">Copy the words</button></div>
+        <p style="margin-top:16px;">Made your song? Save its link in <strong>Saved songs</strong> below, so you can play it again.</p>
+        <div class="actions"><button class="button secondary" type="button" data-go="3">Back</button></div>`,
+    },
+  ])}
+        ${peek('Saved songs', `<p class="history-meta">Everyone who uses this page can see and delete these.</p>
+          <div class="history" id="history"></div>`)}
+
       </div>
 
       <style>
-        /* Meta AI prompt / command box (used in the setup modal) */
+        /* Meta AI prompt / command box */
         .meta-prompt-box { display:flex; flex-direction:column; background:#f6f1e8; border-radius:10px; padding:12px 14px; margin-bottom:12px; overflow:hidden; }
         .meta-prompt-text { white-space:pre-wrap; font-size:12px; word-break:break-word; overflow-wrap:anywhere; display:block; background:transparent; padding:0; border-radius:0; }
 
@@ -310,20 +283,7 @@ export function render(root, { api, toast, navigate, solution }) {
         .fallback-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
         .fallback-title { margin:0; font-size:16px; color:#c0392b; }
         .fallback-textarea { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--ink); background:#f6f1e8; border-color:var(--line); resize:vertical; min-height:180px; cursor:text; }
-        .fallback-details summary { list-style:none; }
-        .fallback-details summary::-webkit-details-marker { display:none; }
 
-        /* Setup Meta AI modal */
-        .modal-overlay { position:fixed; inset:0; background:rgba(26,24,20,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; z-index:60; overflow-y:auto; }
-        .modal-overlay[hidden] { display:none; }
-        .modal-card { background:var(--paper); border-radius:16px; box-shadow:0 20px 60px rgba(26,24,20,0.25); max-width:560px; width:100%; border:1px solid var(--line); margin:auto; }
-        .modal-header { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; border-bottom:1px solid var(--line); gap:12px; }
-        .modal-header h2 { margin:0; font-size:18px; }
-        .modal-close { min-height:36px; padding:0 12px; font-size:16px; }
-        .modal-body { padding:22px; display:grid; gap:20px; }
-        .modal-section h3 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); }
-        .setup-steps { margin:0; padding-left:20px; display:grid; gap:8px; color:var(--ink); font-size:14px; line-height:1.5; }
-        .setup-steps .inline-link { color:var(--accent); font-weight:700; text-decoration:none; white-space:nowrap; }
 
         @media (max-width: 430px) {
           .jukebox-top { flex-direction:column; gap:8px; }
@@ -331,7 +291,6 @@ export function render(root, { api, toast, navigate, solution }) {
           .jukebox-link-row { flex-wrap:wrap; }
           .jukebox-link-row input[type=url] { width:100%; }
           .jukebox-link-row .button { flex:1; }
-          .modal-overlay { padding:16px 12px; }
         }
       </style>
     `,
@@ -342,7 +301,7 @@ export function render(root, { api, toast, navigate, solution }) {
   const songAnalysis  = root.querySelector('#songAnalysis');
   const sourceUrl     = root.querySelector('#sourceUrl');
   const myIdea        = root.querySelector('#myIdea');
-  const outputSection = root.querySelector('#outputSection');
+  const steps         = bindSteps(root, { unlocked: 3 });
   const newTitle      = root.querySelector('#newTitle');
   const newStyle      = root.querySelector('#newStyle');
   const newLyrics     = root.querySelector('#newLyrics');
@@ -353,7 +312,6 @@ export function render(root, { api, toast, navigate, solution }) {
   const fallbackSection = root.querySelector('#fallbackSection');
   const fallbackPrompt  = root.querySelector('#fallbackPrompt');
   const fallbackResponse = root.querySelector('#fallbackResponse');
-  const metaAiModal    = root.querySelector('#metaAiModal');
 
   // Structure toggles
   root.querySelector('#structureGrid').addEventListener('click', (e) => {
@@ -364,23 +322,8 @@ export function render(root, { api, toast, navigate, solution }) {
     block.classList.toggle('active', cb.checked);
   });
 
-  // Setup Meta AI modal
-  function openModal() {
-    metaAiModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-  }
-  function closeModal() {
-    metaAiModal.hidden = true;
-    document.body.style.overflow = '';
-  }
-  root.querySelector('#setupMetaAiBtn').addEventListener('click', openModal);
-  root.querySelector('#closeModalBtn').addEventListener('click', closeModal);
-  metaAiModal.addEventListener('click', (e) => { if (e.target === metaAiModal) closeModal(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !metaAiModal.hidden) closeModal();
-  });
   root.querySelector('#copyCommandBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(META_AI_SETUP_COMMAND).then(() => toast('Command copied — paste it into Meta AI!'));
+    navigator.clipboard.writeText(META_AI_SETUP_COMMAND).then(() => toast('Copied! Now paste it to Meta AI.'));
   });
 
   root.querySelector('#dismissFallbackBtn').addEventListener('click', () => {
@@ -388,13 +331,13 @@ export function render(root, { api, toast, navigate, solution }) {
   });
 
   root.querySelector('#copyFallbackBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(fallbackPrompt.value).then(() => toast('Prompt copied — paste into any AI!'));
+    navigator.clipboard.writeText(fallbackPrompt.value).then(() => toast('Copied! Now paste it to the other AI.'));
   });
   root.querySelector('#copyStyleBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(newStyle.value).then(() => toast('Style tags copied!'));
+    navigator.clipboard.writeText(newStyle.value).then(() => toast('Copied! Paste it in the Style box.'));
   });
   root.querySelector('#copyLyricsBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(newLyrics.value).then(() => toast('Lyrics copied!'));
+    navigator.clipboard.writeText(newLyrics.value).then(() => toast('Copied! Paste it in the Lyrics box.'));
   });
 
   // Split Meta AI's response: Suno JSON into the analysis field, source link into Source URL.
@@ -418,26 +361,26 @@ export function render(root, { api, toast, navigate, solution }) {
     if (!text) return;
     e.preventDefault();
     const res = splitResponse(text);
-    if (res === 'split') toast('Suno style + Insta link split automatically.');
-    else if (res === 'json-only') toast('Suno style ready — no source link found, add it manually if needed.');
-    else if (res === 'source-only') toast('Source link saved — no Suno JSON found, edit if needed.');
-    else toast('Pasted — tap “Split response” to split it.');
+    if (res === 'split') toast('Got the sound and the reel link.');
+    else if (res === 'json-only') toast('Got the sound.');
+    else if (res === 'source-only') toast('Got the reel link, but not the sound. Try copying the whole answer again.');
+    else toast('Pasted.');
   });
 
   // Manual split (in case the paste didn't auto-split, e.g. mobile paste quirks).
   root.querySelector('#splitBtn').addEventListener('click', () => {
     const text = songAnalysis.value.trim();
-    if (!text) { toast('Paste Meta AI\'s response first.'); return; }
+    if (!text) { toast('Paste what Meta AI said first.'); return; }
     const res = splitResponse(text);
-    if (res === 'split') toast('Suno style + Insta link saved.');
-    else if (res === 'json-only') toast('Suno style ready — no source link found. Paste it into Source URL manually if needed.');
-    else if (res === 'source-only') toast('Insta link saved — no Suno JSON found.');
-    else toast('Couldn\'t find a Suno JSON or a source link.');
+    if (res === 'split') toast('Found it.');
+    else if (res === 'json-only') toast('No reel link in there. You can paste it yourself.');
+    else if (res === 'source-only') toast('Found the link, but not the sound. Try copying the whole answer again.');
+    else toast('No reel link in there. You can paste it yourself.');
   });
 
   function setLoading(loading) {
     generateBtn.disabled = loading;
-    generateLabel.textContent = loading ? 'Generating…' : 'Generate with Gemini';
+    generateLabel.textContent = loading ? 'Writing…' : 'Write my song';
     spinner.style.display = loading ? 'inline-block' : 'none';
   }
 
@@ -446,8 +389,8 @@ export function render(root, { api, toast, navigate, solution }) {
     newTitle.value = obj.new_title || '';
     newStyle.value = obj.new_style || '';
     newLyrics.value = obj.new_lyrics || '';
-    outputSection.style.display = '';
-    outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    steps.unlock(4);
+    steps.go(4);
     return api.saveRecord({
       solutionId: solution.id,
       title: obj.new_title || 'Untitled',
@@ -465,7 +408,7 @@ export function render(root, { api, toast, navigate, solution }) {
     const title = idea ? idea.slice(0, 60) : 'Saved inputs';
     try {
       await api.saveRecord({ solutionId: solution.id, title, payload });
-      toast('Inputs saved — come back to generate later.');
+      toast('Saved. Find it in Saved songs when you come back.');
       await loadHistory();
     } catch (err) { toast(err.message); }
   });
@@ -475,9 +418,9 @@ export function render(root, { api, toast, navigate, solution }) {
     const analysis = songAnalysis.value.trim();
     const idea = myIdea.value.trim();
     const structure = getSelectedStructure(root);
-    if (!analysis) { toast('Paste the Meta AI response first.'); return; }
+    if (!analysis) { steps.go(2); toast('Paste what Meta AI said first.'); return; }
     if (!idea) { toast('Tell me what your new song should be about.'); return; }
-    if (!structure) { toast('Select at least one song section.'); return; }
+    if (!structure) { toast('Pick at least one part of the song.'); return; }
 
     // Pull the suno_style_tags out of the pasted JSON so we can hand them to Gemini verbatim.
     const { json } = parseMetaAiResponse(analysis);
@@ -501,7 +444,7 @@ export function render(root, { api, toast, navigate, solution }) {
       const result = await api.generate({ solutionId: solution.id, text: combinedText });
       const out = result.output;
       await applyResult(out);
-      toast('Song ready — copy the style + lyrics to Suno, then add your Suno link in the Jukebox!');
+      toast('Your song is ready!');
     } catch (err) {
       // Show the fallback panel with the full prompt so the user can copy it to another AI,
       // paste the response back, and tap "Use this response".
@@ -510,7 +453,7 @@ export function render(root, { api, toast, navigate, solution }) {
       fallbackResponse.value = '';
       fallbackSection.style.display = '';
       fallbackSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast(`Gemini failed: ${err.message}`);
+      toast(`I couldn't write it: ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -519,7 +462,7 @@ export function render(root, { api, toast, navigate, solution }) {
   // Paste-back: take a manual AI's response, parse it, and populate the output fields.
   root.querySelector('#useResponseBtn').addEventListener('click', async () => {
     const raw = fallbackResponse.value.trim();
-    if (!raw) { toast('Paste the AI\'s response first.'); return; }
+    if (!raw) { toast('Paste its answer first.'); return; }
     let obj = null;
     // Strip markdown fences first.
     const stripped = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
@@ -531,10 +474,10 @@ export function render(root, { api, toast, navigate, solution }) {
       try {
         await applyResult(obj);
         fallbackSection.style.display = 'none';
-        toast('Response applied — copy the style + lyrics to Suno!');
+        toast('Your song is ready!');
       } catch (err) { toast(err.message); }
     } else {
-      toast('Couldn\'t find new_title / new_style / new_lyrics — paste the JSON response.');
+      toast('I couldn\'t find a song in that. Copy the whole answer and try again.');
     }
   });
 
@@ -554,7 +497,7 @@ export function render(root, { api, toast, navigate, solution }) {
         const sourceHref = p.source_url || '';
 
         const sourceLink = sourceHref
-          ? `<a class="button secondary" href="${escapeHtml(sourceHref)}" target="_blank" rel="noopener" title="${escapeHtml(sourceHref)}">🔗 Source</a>`
+          ? `<a class="button secondary" href="${escapeHtml(sourceHref)}" target="_blank" rel="noopener" title="${escapeHtml(sourceHref)}">🔗 Reel</a>`
           : '';
 
         const linkRow = isInputOnly
@@ -579,7 +522,7 @@ export function render(root, { api, toast, navigate, solution }) {
               ${style ? `<p class="jukebox-style">${escapeHtml(style)}</p>` : ''}
             </div>
             <div class="jukebox-actions">
-              <button class="button secondary load-btn" type="button" data-id="${row.id}">Load</button>
+              <button class="button secondary load-btn" type="button" data-id="${row.id}">Open</button>
               <button class="button secondary btn-danger delete-btn" type="button" data-id="${row.id}">Delete</button>
             </div>
           </div>
@@ -606,16 +549,16 @@ export function render(root, { api, toast, navigate, solution }) {
                 cb.closest('.structure-block').classList.toggle('active', active);
               });
             }
-            songAnalysis.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            toast('Inputs loaded — ready to generate.');
+            steps.go(3);
+            toast('Here it is again, ready when you are.');
           } else {
             newTitle.value = p.new_title || '';
             newStyle.value = p.new_style || '';
             newLyrics.value = p.new_lyrics || '';
             sourceUrl.value = p.source_url || '';
-            outputSection.style.display = '';
-            outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            toast('Song loaded.');
+            steps.unlock(4);
+            steps.go(4);
+            toast('Here it is again.');
           }
         });
       });
@@ -623,7 +566,7 @@ export function render(root, { api, toast, navigate, solution }) {
       // Delete
       historyEl.querySelectorAll('.delete-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          if (!confirm('Delete this entry from your Jukebox?')) return;
+          if (!confirm('Delete this song for everyone?')) return;
           try { await api.deleteRecord(btn.dataset.id); toast('Deleted.'); await loadHistory(); }
           catch (err) { toast(err.message); }
         });
@@ -639,7 +582,7 @@ export function render(root, { api, toast, navigate, solution }) {
           if (!row) return;
           try {
             await api.updateRecord(btn.dataset.id, { title: row.title, payload: { ...row.payload, suno_link: link } });
-            toast('Suno link saved — ▶️ Play button added!');
+            toast('Saved! You can play it from here now.');
             await loadHistory();
           } catch (err) { toast(err.message); }
         });

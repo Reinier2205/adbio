@@ -1,5 +1,5 @@
 import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } from '../../src/ui.js';
-import { AIS, VERDICT_LABELS, buildHandover, findRepos, linksInPost, repoSummary, safeUrl } from './logic.js';
+import { AIS, VERDICT_LABELS, buildHandover, findRepos, linksInPost, safeUrl } from './logic.js';
 
 // The prompt people copy into Meta AI on the Instagram post.
 const META_AI_PROMPT = `Paste the FULL CONTEXT of this Instagram post so I can copy it for another AI.
@@ -28,7 +28,6 @@ const STYLES = `
   .step-panel p { margin: 0 0 10px; line-height: 1.55; font-size: 15px; }
   .step-panel .eyebrow { font-size: 10px; margin-bottom: 8px; }
   .step-panel h3 { margin: 18px 0 6px; font-size: 16px; }
-  .rc-list { margin: 0; padding-left: 20px; line-height: 1.55; font-size: 15px; }
   .rc-row { padding: 14px 0; border-top: 1px solid var(--line); }
   .rc-row:first-child { border-top: 0; padding-top: 0; }
   .step-panel .rc-row p { margin: 6px 0 0; }
@@ -40,7 +39,6 @@ const STYLES = `
   .rc-link { color: var(--accent); font-weight: 650; }
   .rc-notice { border-left: 4px solid var(--gold); background: #faf3e4; padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
   .rc-handover { min-height: 260px; }
-  #context, #goal, #handover { font-weight: 400; }
   @media (max-width: 700px) { .rc-apps .button { flex: 1 1 40%; } }
   .rc-apps .button { text-align: center; }
   .rc-saved { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; }
@@ -49,7 +47,7 @@ const STYLES = `
 const VERDICT_TONE = { no_dm_needed: 'good', partly: 'warn' };
 
 const tag = (label, tone = '') => `<span class="rc-tag ${tone}">${escapeHtml(label)}</span>`;
-const bullets = (items) => `<ul class="rc-list">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+const bullets = (items) => `<ul class="step-list">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
 const link = (url, label) => `<a class="rc-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
 
 async function copyText(text) {
@@ -94,27 +92,32 @@ async function checkRepo({ repo, inPost }) {
 }
 
 function repoRow(item) {
-  const label = { found: 'Exists', missing: 'Not found' }[item.state] || 'Could not check';
+  const label = { found: "It's there", missing: 'Not there' }[item.state] || "Couldn't check";
   const tone = { found: item.archived ? 'warn' : 'good', missing: 'bad' }[item.state] || '';
+  const note = {
+    found: `${item.stars?.toLocaleString('en-US')} people have starred it. Last updated ${item.pushed}.${item.archived ? ' The owner has stopped looking after it.' : ''}`,
+    missing: "This page doesn't exist, or it's private.",
+  }[item.state] || 'GitHub did not answer. Tap the link to look for yourself.';
   return `<div class="rc-row">
     ${tag(label, tone)} ${link(`https://github.com/${item.repo}`, item.repo)}
     ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
-    <p class="rc-note">${escapeHtml(repoSummary(item))}</p>
-    ${item.inPost ? '' : '<p class="rc-note">Gemini\'s guess, not named like this in the post. Check that it is the same project.</p>'}
+    <p class="rc-note">${escapeHtml(note)}</p>
+    ${item.inPost ? '' : '<p class="rc-note">The reel didn\'t name this one exactly, so make sure it\'s the right one.</p>'}
   </div>`;
 }
 
-const orderedSteps = (items) => `<ol class="rc-list">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ol>`;
+const orderedSteps = (items) => `<ol class="step-list">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ol>`;
 
 /** Step 3: the short answer first, details behind toggles. */
 function resultsHtml({ context, analysis, repos, error }) {
-  const github = repos.length ? peek(`GitHub check: ${repos.filter((item) => item.state === 'found').length} of ${repos.length} found`, `
-    <p class="rc-note">Looked up directly on GitHub. A repository that exists is not automatically safe to run.</p>
+  const github = repos.length ? peek(`Free code they mention (${repos.filter((item) => item.state === 'found').length} of ${repos.length} found)`, `
+    <p class="rc-note">GitHub is a website where people share code for free. I looked these up for you. Only use code from people you trust.</p>
     ${repos.map(repoRow).join('')}`) : '';
 
   if (!analysis) {
-    return `<p class="rc-notice">Gemini could not unpack this post. The error was: ${escapeHtml(error.replace(/\.+$/, ''))}.</p>
-      <p>You can still go on. The next AI gets the whole post and is asked to verify the claims.</p>${github}`;
+    return `<p class="rc-notice">Sorry, I couldn't read this one right now.</p>
+      <p>You can still carry on. The next step works without me.</p>${github}
+      ${peek('What went wrong', `<p>${escapeHtml(error)}</p>`)}`;
   }
 
   const route = analysis.free_route || {};
@@ -122,27 +125,27 @@ function resultsHtml({ context, analysis, repos, error }) {
   const links = linksInPost(route.links, context);
   const howTo = [
     route.steps?.length ? orderedSteps(route.steps) : '',
-    links.length ? `<ul class="rc-list">${links.map((item) => `<li>${link(safeUrl(item.url), item.label || item.url)}</li>`).join('')}</ul>` : '',
+    links.length ? `<ul class="step-list">${links.map((item) => `<li>${link(safeUrl(item.url), item.label || item.url)}</li>`).join('')}</ul>` : '',
   ].join('');
 
   return `
     <h3>${escapeHtml(analysis.title)}</h3>
     <p>${escapeHtml(analysis.what_it_is)}</p>
-    <h3>Can you skip the DM?</h3>
+    <h3>Do you need to message them?</h3>
     <p>${tag(VERDICT_LABELS[route.verdict] || 'Unclear', VERDICT_TONE[route.verdict])}</p>
     <p>${escapeHtml(route.explanation)}</p>
-    ${analysis.red_flags?.length ? `<h3>Warning signs</h3>${bullets(analysis.red_flags)}` : ''}
-    <h3>Details</h3>
-    ${howTo ? peek('How to start without the creator', howTo) : ''}
-    ${claims.length ? peek(`Claims to verify (${claims.length})`, `
-      <p class="rc-note">Not checked yet. The next AI is asked to verify these with a web search.</p>
+    ${analysis.red_flags?.length ? `<h3>Watch out for</h3>${bullets(analysis.red_flags)}` : ''}
+    <h3>Want to know more?</h3>
+    ${howTo ? peek('How to do it yourself', howTo) : ''}
+    ${claims.length ? peek(`Things to double-check (${claims.length})`, `
+      <p class="rc-note">I haven't checked these yet. The next step helps you find out.</p>
       ${claims.map((item) => `<div class="rc-row">
         <p><strong>${escapeHtml(item.claim)}</strong></p>
         ${item.how_to_check ? `<p class="rc-note">${escapeHtml(item.how_to_check)}</p>` : ''}
       </div>`).join('')}`) : ''}
     ${github}
     ${analysis.creator_notes ? peek(`About the creator${analysis.creator_handle ? `: ${analysis.creator_handle}` : ''}`, `<p>${escapeHtml(analysis.creator_notes)}</p>`) : ''}
-    ${analysis.missing_info?.length ? peek('What the post leaves out', bullets(analysis.missing_info)) : ''}`;
+    ${analysis.missing_info?.length ? peek("What they didn't say", bullets(analysis.missing_info)) : ''}`;
 }
 
 /** Step 4: where to take it, with the prompt itself tucked away. */
@@ -151,18 +154,19 @@ function nextAiHtml({ analysis }) {
   const second = AIS[analysis?.runner_up?.id];
   const apps = new Map([best, second, ...Object.values(AIS).filter((ai) => ai.app !== 'Claude Code')]
     .filter(Boolean).map((ai) => [ai.app, ai]));
-  const buttons = [...apps.values()].map((ai, index) => `<a class="button ${index === 0 ? 'primary' : 'secondary'}" data-open-ai href="${ai.url}" target="_blank" rel="noopener noreferrer">${index === 0 ? 'Copy and open ' : ''}${escapeHtml(ai.app)}</a>`);
+  const buttons = [...apps.values()].map((ai, index) => `<a class="button ${index === 0 ? 'primary' : 'secondary'}" data-open-ai href="${ai.url}" target="_blank" rel="noopener noreferrer">Ask ${escapeHtml(ai.app)}</a>`);
 
   return `
-    ${best ? `<p><strong>Best fit: ${escapeHtml(best.name)}.</strong> ${escapeHtml(analysis.best_ai.reason)}</p>` : ''}
-    ${second ? `<p><strong>Or: ${escapeHtml(second.name)}.</strong> ${escapeHtml(analysis.runner_up.reason)}</p>` : ''}
-    <p>Each button copies a ready-made prompt and opens the app. Paste it there and send.</p>
+    <p>I wrote a message that asks an AI helper to check the facts and find the free version for you.</p>
+    <p>Tap a button below. It copies the message and opens the app, so you just paste and send.</p>
+    ${best ? `<p><strong>I'd ask ${escapeHtml(best.app)}.</strong> ${escapeHtml(analysis.best_ai.reason)} ${best.tip}</p>` : ''}
+    ${second && second.app !== best?.app ? `<p><strong>${escapeHtml(second.app)} is good too.</strong> ${escapeHtml(analysis.runner_up.reason)} ${second.tip}</p>` : ''}
     <div class="actions rc-apps">${buttons.slice(0, 2).join('')}</div>
-    ${peek('Use a different AI', `<div class="actions rc-apps" style="margin-top:0;">${buttons.slice(2).join('')}</div>`)}
-    ${peek('See or edit the prompt', `<label class="field">Prompt for the next AI
+    ${peek('Ask a different one', `<div class="actions rc-apps" style="margin-top:0;">${buttons.slice(2).join('')}</div>`)}
+    ${peek('See or change the message', `<label class="field">Your message
       <textarea class="rc-handover" id="handover"></textarea></label>
-      <div class="actions"><button class="button secondary" type="button" id="copyHandover">Copy prompt</button></div>`)}
-    ${analysis ? '<div class="actions"><button class="button secondary" type="button" id="saveBtn">Save this check</button></div>' : ''}`;
+      <div class="actions"><button class="button secondary" type="button" id="copyHandover">Copy message</button></div>`)}
+    ${analysis ? '<div class="actions"><button class="button secondary" type="button" id="saveBtn">Save this one</button></div>' : ''}`;
 }
 
 export function render(root, { api, toast, navigate, solution }) {
@@ -175,58 +179,58 @@ export function render(root, { api, toast, navigate, solution }) {
       <div class="stack">
         ${stepsHtml([
     {
-      label: 'Copy prompt',
-      title: 'Ask Meta AI about the post',
+      label: 'Get details',
+      title: "First, let's get the details",
       body: `
-        <ol class="rc-list">
-          <li>Copy the prompt with the button below.</li>
-          <li>Open the Instagram post, ask Meta AI about it, and paste the prompt.</li>
-          <li>Copy Meta AI's whole answer and come back here.</li>
+        <ol class="step-list">
+          <li>Tap <strong>Copy message</strong>.</li>
+          <li>Open the reel on Instagram, tap Meta AI, and paste the message.</li>
+          <li>Copy everything it says, then come back here.</li>
         </ol>
         <div class="actions">
-          <button class="button primary" type="button" id="copyMeta">Copy prompt</button>
-          <button class="button secondary" type="button" data-go="2">Next: paste the answer</button>
+          <button class="button primary" type="button" id="copyMeta">Copy message</button>
+          <button class="button secondary" type="button" data-go="2">Done, next</button>
         </div>
-        ${peek('See the prompt', `<pre class="rc-prompt">${escapeHtml(META_AI_PROMPT)}</pre>`)}`,
+        ${peek("See what you're copying", `<pre class="rc-prompt">${escapeHtml(META_AI_PROMPT)}</pre>`)}`,
     },
     {
-      label: 'Paste answer',
-      title: "Paste Meta AI's answer",
+      label: 'Paste it',
+      title: 'Now paste it here',
       body: `
-        <p>Paste all of it. If a bio or GitHub link is missing, add it at the end.</p>
-        <label class="field">Meta AI's answer
-          <textarea id="context" placeholder="Caption, transcript, comments, creator bio…"></textarea>
+        <p>Paste the whole thing, even if it looks long and messy. Saw a website or link in the reel? Add it at the end.</p>
+        <label class="field">What Meta AI said
+          <textarea id="context" placeholder="Paste it here…"></textarea>
         </label>
-        <label class="field" style="margin-top:14px;">What do you want from it? (optional)
-          <input type="text" id="goal" placeholder="e.g. Build the same thing myself, for free">
+        <label class="field" style="margin-top:14px;">What are you hoping to do with it? (optional)
+          <input type="text" id="goal" placeholder="e.g. Make one myself, for free">
         </label>
         <div class="actions">
           <button class="button secondary" type="button" data-go="1">Back</button>
-          <button class="button primary" type="button" id="checkBtn">Check this post</button>
+          <button class="button primary" type="button" id="checkBtn">Check it for me</button>
         </div>`,
     },
     {
-      label: 'See results',
-      title: 'What the post really is',
+      label: 'What I found',
+      title: "Here's what I found",
       body: `
         <div id="results"></div>
         <div class="actions">
           <button class="button secondary" type="button" data-go="2">Back</button>
-          <button class="button primary" type="button" data-go="4">Next: verify it with an AI</button>
+          <button class="button primary" type="button" data-go="4">Next: dig deeper</button>
         </div>`,
     },
     {
-      label: 'Ask an AI',
-      title: 'Verify it and explore further',
+      label: 'Dig deeper',
+      title: 'Want to dig deeper?',
       body: `
         <div id="nextAi"></div>
         <div class="actions">
           <button class="button secondary" type="button" data-go="3">Back</button>
-          <button class="button secondary" type="button" id="restartBtn">Check another post</button>
+          <button class="button secondary" type="button" id="restartBtn">Check another reel</button>
         </div>`,
     },
   ])}
-        ${peek('Saved checks', `<p class="history-meta">Shared: everyone who uses this page can see and delete these.</p>
+        ${peek('Saved reels', `<p class="history-meta">Everyone who uses this page can see and delete these.</p>
           <div class="history" id="history"></div>`)}
       </div>`,
   });
@@ -243,7 +247,7 @@ export function render(root, { api, toast, navigate, solution }) {
   let saved = [];
 
   async function copy(text, message) {
-    toast(await copyText(text) ? message : 'Could not copy. Select the text and copy it yourself.');
+    toast(await copyText(text) ? message : "That didn't copy. Open the message and copy it by hand.");
   }
 
   function show(check) {
@@ -270,7 +274,7 @@ export function render(root, { api, toast, navigate, solution }) {
     }
   }
 
-  $('#copyMeta').addEventListener('click', () => copy(META_AI_PROMPT, 'Copied. Paste it into Meta AI on the post.'));
+  $('#copyMeta').addEventListener('click', () => copy(META_AI_PROMPT, 'Copied! Now paste it to Meta AI.'));
 
   // Changed input makes the old results stale, so close the later steps again.
   [contextEl, goalEl].forEach((el) => el.addEventListener('input', () => steps.unlock(2)));
@@ -285,10 +289,10 @@ export function render(root, { api, toast, navigate, solution }) {
   $('#checkBtn').addEventListener('click', async () => {
     const context = contextEl.value.trim();
     const goal = goalEl.value.trim();
-    if (!context) return toast("Paste Meta AI's answer first.");
+    if (!context) return toast("Paste what Meta AI said first.");
     const button = $('#checkBtn');
     button.disabled = true;
-    button.textContent = 'Checking… this can take a moment';
+    button.textContent = 'Having a look…';
     let analysis = null;
     let error = '';
     try {
@@ -298,7 +302,7 @@ export function render(root, { api, toast, navigate, solution }) {
     }
     const repos = await Promise.all(findRepos(context, analysis?.github_repos).map(checkRepo));
     button.disabled = false;
-    button.textContent = 'Check this post';
+    button.textContent = 'Check it for me';
     if (root.contains(resultsEl)) show({ context, goal, analysis, repos, error });
   });
 
@@ -306,13 +310,13 @@ export function render(root, { api, toast, navigate, solution }) {
     const target = event.target.closest('a, button');
     if (!target) return;
     // The link itself opens the app; this only copies first.
-    if (target.hasAttribute('data-open-ai')) copy($('#handover').value, 'Prompt copied. Paste it in the app.');
-    if (target.id === 'copyHandover') copy($('#handover').value, 'Prompt copied.');
+    if (target.hasAttribute('data-open-ai')) copy($('#handover').value, 'Copied! Now paste it in the app.');
+    if (target.id === 'copyHandover') copy($('#handover').value, 'Copied!');
     if (target.id === 'saveBtn') {
       target.disabled = true;
       try {
         const { error, ...payload } = current;
-        await api.saveRecord({ solutionId: solution.id, title: current.analysis.title || 'Untitled post', payload });
+        await api.saveRecord({ solutionId: solution.id, title: current.analysis.title || 'Untitled reel', payload });
         toast('Saved.');
         await loadHistory();
       } catch (err) {
@@ -330,7 +334,7 @@ export function render(root, { api, toast, navigate, solution }) {
       goalEl.value = payload.goal || '';
       show({ ...payload, repos: payload.repos || [] });
     }
-    if (remove && confirm('Delete this saved check for everyone?')) {
+    if (remove && confirm('Delete this for everyone?')) {
       try {
         await api.deleteRecord(remove);
         toast('Deleted.');
