@@ -30,7 +30,11 @@ function extractText(data) {
   return parts.map((part) => part.text || '').join('').trim();
 }
 
-export async function generateWithGemini({ apiKey, model, prompt, schema, imageBase64, mimeType }) {
+/** `maxOutputTokens` and `timeoutMs` can be set per solution under `gemini` in manifest.json. */
+export async function generateWithGemini({
+  apiKey, model, prompt, schema, imageBase64, mimeType,
+  maxOutputTokens = 2048, timeoutMs = 45_000,
+}) {
   const parts = [{ text: prompt }];
   if (imageBase64) {
     parts.push({
@@ -48,13 +52,13 @@ export async function generateWithGemini({ apiKey, model, prompt, schema, imageB
       'Content-Type': 'application/json',
       'x-goog-api-key': apiKey,
     },
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: toGeminiSchema(schema),
-        maxOutputTokens: 2048,
+        maxOutputTokens,
       },
     }),
   });

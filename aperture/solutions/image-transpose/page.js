@@ -1,4 +1,4 @@
-import { bindInternalLinks, escapeHtml, layout } from '../../src/ui.js';
+import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } from '../../src/ui.js';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -137,154 +137,118 @@ export function render(root, { api, toast, navigate, solution }) {
   root.innerHTML = layout({
     title: escapeHtml(solution.title),
     subtitle: escapeHtml(solution.description),
-    backHref: '/',
+    showBack: true,
     body: `
       <div class="stack">
 
-        <!-- STEP 1 + 2: Upload both images side by side -->
-        <section class="card panel">
-          <h2>Upload images</h2>
-
-          <div class="upload-row">
-            <div class="upload-col">
-              <p class="upload-col-label">Scene image</p>
-              <p class="hint">The image you want to appear in</p>
-              <div class="drop-zone" id="sceneDropZone" tabindex="0" role="button" aria-label="Upload scene image">
-                <input type="file" id="sceneInput" accept="image/*" hidden>
-                <div class="drop-inner" id="sceneDropInner">
-                  <span class="drop-icon">🖼️</span>
-                  <span class="drop-label">Click or drag</span>
-                </div>
-                <img id="scenePreview" class="img-preview" alt="Scene preview" style="display:none">
-              </div>
-            </div>
-
-            <div class="upload-col">
-              <p class="upload-col-label">Your photo</p>
-              <p class="hint">Clear front-facing photo of your face</p>
-              <div class="drop-zone" id="selfieDropZone" tabindex="0" role="button" aria-label="Upload your photo">
-                <input type="file" id="selfieInput" accept="image/*" hidden>
-                <div class="drop-inner" id="selfieDropInner">
-                  <span class="drop-icon">🤳</span>
-                  <span class="drop-label">Click or drag</span>
-                </div>
-                <img id="selfiePreview" class="img-preview" alt="Your photo preview" style="display:none">
-              </div>
-            </div>
+        ${stepsHtml([
+    {
+      label: 'The picture',
+      title: 'Which picture do you want to be in?',
+      body: `
+        <div class="drop-zone" id="sceneDropZone" tabindex="0" role="button" aria-label="Choose the picture">
+          <input type="file" id="sceneInput" accept="image/*" hidden>
+          <div class="drop-inner" id="sceneDropInner">
+            <span class="drop-icon">🖼️</span>
+            <span class="drop-label">Tap to choose a photo</span>
           </div>
-
-          <div id="step1Actions" class="actions" style="margin-top:20px;">
-            <button class="button primary full-btn" type="button" id="analyseBtn" disabled>
-              <span id="analyseLabel">Analyse Scene</span>
-              <span id="analyseSpinner" class="spinner" style="display:none"></span>
-            </button>
-          </div>
-
-          <div id="step2Actions" class="actions" style="margin-top:12px;display:none;">
-            <button class="button primary full-btn" type="button" id="transposeBtn" disabled>
-              <span id="transposeLabel">Generate Transpose Prompt</span>
-              <span id="transposeSpinner" class="spinner" style="display:none"></span>
-            </button>
-          </div>
-
-          <!-- Progress indicator -->
-          <div id="progressRow" style="display:none;margin-top:16px;" class="progress-row">
-            <span class="progress-step done" id="prog1">\u2713 Scene analysed</span>
-            <span class="progress-sep">\u2192</span>
-            <span class="progress-step" id="prog2">Generate prompt</span>
-          </div>
-
-          <!-- Technical details (hidden by default) -->
-          <details style="margin-top:16px;" id="designDetails">
-            <summary class="detail-toggle">View scene analysis</summary>
-            <div class="design-grid" id="designGrid" style="margin-top:12px;"></div>
-            <details style="margin-top:10px;">
-              <summary class="detail-toggle" style="font-size:11px;">View raw JSON</summary>
-              <textarea id="designJson" class="design-json-textarea" readonly rows="6"></textarea>
-            </details>
-          </details>
-        </section>
-
-        <!-- PHASE 1 fallback panel -->
-        <section class="card panel fallback-panel" id="phase1Fallback" style="display:none">
+          <img id="scenePreview" class="img-preview" alt="The picture you chose" style="display:none">
+        </div>
+        <div class="actions">
+          <button class="button primary full-btn" type="button" id="analyseBtn" disabled>
+            <span id="analyseLabel">Next: your photo</span>
+            <span id="analyseSpinner" class="spinner" style="display:none"></span>
+          </button>
+        </div>
+        <div class="card panel fallback-panel" id="phase1Fallback" style="display:none;margin-top:18px;">
           <div class="fallback-header">
-            <div>
-              <h2 class="fallback-title">Gemini couldn\u2019t analyse the scene</h2>
-              <p class="hint" style="margin:4px 0 0;">Copy the prompt and send it to <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> with your scene image attached. Then paste the response below.</p>
-            </div>
-            <button class="button secondary" type="button" id="dismissPhase1Fallback" aria-label="Dismiss">\u2715</button>
+            <h2 class="fallback-title">That didn\u2019t work just now</h2>
+            <button class="button secondary" type="button" id="dismissPhase1Fallback" aria-label="Close">\u2715</button>
           </div>
-          <div class="actions" style="margin-top:14px;">
-            <button class="button primary" type="button" id="copyPhase1Prompt">Copy prompt</button>
-          </div>
-          <details style="margin-top:12px;">
-            <summary class="detail-toggle">View prompt text</summary>
-            <textarea id="phase1FallbackPrompt" class="fallback-textarea" readonly rows="4" style="margin-top:8px;"></textarea>
-          </details>
-          <label class="field" style="margin-top:16px;">Paste Gemini\u2019s response here
-            <textarea id="phase1PasteJson" class="fallback-textarea" rows="6" placeholder="Paste Gemini\u2019s full response here\u2026" style="cursor:text;margin-top:6px;"></textarea>
+          <p class="hint">You can do this part in Gemini yourself:</p>
+          <ol class="step-list">
+            <li>Tap <strong>Copy message</strong>.</li>
+            <li>Open <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>, add the picture, and paste the message.</li>
+            <li>Copy its whole answer and paste it below.</li>
+          </ol>
+          <div class="actions"><button class="button primary" type="button" id="copyPhase1Prompt">Copy message</button></div>
+          ${peek("See what you're copying", `<textarea id="phase1FallbackPrompt" class="fallback-textarea" aria-label="Message" readonly rows="6"></textarea>`)}
+          <label class="field" style="margin-top:16px;">Its answer
+            <textarea id="phase1PasteJson" class="fallback-textarea" rows="6" placeholder="Paste it here\u2026"></textarea>
           </label>
-          <div class="actions" style="margin-top:10px;">
-            <button class="button primary" type="button" id="phase1UseResponse">Use this response \u2192</button>
+          <div class="actions"><button class="button primary" type="button" id="phase1UseResponse">Use this answer</button></div>
+        </div>`,
+    },
+    {
+      label: 'Your photo',
+      title: 'Now add a photo of you',
+      body: `
+        <p>A clear one works best, facing the camera.</p>
+        <p class="photo-note"><strong>Good to know:</strong> this photo isn't saved here. It goes to Google's Gemini, just to write your message.</p>
+        <div class="drop-zone" id="selfieDropZone" tabindex="0" role="button" aria-label="Choose a photo of you">
+          <input type="file" id="selfieInput" accept="image/*" hidden>
+          <div class="drop-inner" id="selfieDropInner">
+            <span class="drop-icon">🤳</span>
+            <span class="drop-label">Tap to choose a photo</span>
           </div>
-        </section>
-
-        <!-- PHASE 2 fallback panel -->
-        <section class="card panel fallback-panel" id="phase2Fallback" style="display:none">
+          <img id="selfiePreview" class="img-preview" alt="Your photo" style="display:none">
+        </div>
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="1">Back</button>
+          <button class="button primary" type="button" id="transposeBtn" disabled>
+            <span id="transposeLabel">Write my message</span>
+            <span id="transposeSpinner" class="spinner" style="display:none"></span>
+          </button>
+        </div>
+        ${peek('See what I noticed in the picture', `<div class="design-grid" id="designGrid"></div>
+          <details style="margin-top:10px;">
+            <summary class="detail-toggle">The technical version</summary>
+            <textarea id="designJson" class="design-json-textarea" aria-label="Technical details" readonly rows="6"></textarea>
+          </details>`)}
+        <div class="card panel fallback-panel" id="phase2Fallback" style="display:none;margin-top:18px;">
           <div class="fallback-header">
-            <div>
-              <h2 class="fallback-title">Gemini couldn\u2019t generate the prompt</h2>
-              <p class="hint" style="margin:4px 0 0;">Copy the prompt and send it to <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> with your photo attached. Then paste the response below.</p>
-            </div>
-            <button class="button secondary" type="button" id="dismissPhase2Fallback" aria-label="Dismiss">\u2715</button>
+            <h2 class="fallback-title">That didn\u2019t work just now</h2>
+            <button class="button secondary" type="button" id="dismissPhase2Fallback" aria-label="Close">\u2715</button>
           </div>
-          <div class="actions" style="margin-top:14px;">
-            <button class="button primary" type="button" id="copyPhase2Prompt">Copy prompt</button>
-          </div>
-          <details style="margin-top:12px;">
-            <summary class="detail-toggle">View prompt text</summary>
-            <textarea id="phase2FallbackPrompt" class="fallback-textarea" readonly rows="6" style="margin-top:8px;"></textarea>
-          </details>
-          <label class="field" style="margin-top:16px;">Paste Gemini\u2019s response here
-            <textarea id="phase2PasteJson" class="fallback-textarea" rows="6" placeholder="Paste Gemini\u2019s full response here \u2014 JSON or plain text both work." style="cursor:text;margin-top:6px;"></textarea>
+          <p class="hint">You can do this part in Gemini yourself:</p>
+          <ol class="step-list">
+            <li>Tap <strong>Copy message</strong>.</li>
+            <li>Open <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>, add your photo, and paste the message.</li>
+            <li>Copy its whole answer and paste it below.</li>
+          </ol>
+          <div class="actions"><button class="button primary" type="button" id="copyPhase2Prompt">Copy message</button></div>
+          ${peek("See what you're copying", `<textarea id="phase2FallbackPrompt" class="fallback-textarea" aria-label="Message" readonly rows="6"></textarea>`)}
+          <label class="field" style="margin-top:16px;">Its answer
+            <textarea id="phase2PasteJson" class="fallback-textarea" rows="6" placeholder="Paste it here\u2026"></textarea>
           </label>
-          <div class="actions" style="margin-top:10px;">
-            <button class="button primary" type="button" id="phase2UseResponse">Use this response \u2192</button>
-          </div>
-        </section>
-
-        <!-- OUTPUT: final prompt -->
-        <section class="card panel" id="outputSection" style="display:none">
-          <h2>Your generation prompt \u2713</h2>
-          <p style="margin:0 0 6px;font-size:14px;"><strong>📎 Upload both your photo and the scene image alongside this prompt</strong> in your image generator for best results.</p>
-          <p class="hint" style="margin:0 0 14px;">Works with Midjourney, DALL-E, Adobe Firefly, Gemini image playground, and more.</p>
-
-          <textarea id="finalPrompt" rows="8" style="font-family:ui-monospace,Consolas,monospace;font-size:13px;"></textarea>
-
-          <div class="actions" style="margin-top:12px;">
-            <button class="button primary" type="button" id="copyPromptBtn">Copy prompt</button>
-            <button class="button secondary" type="button" id="saveBtn">Save to gallery</button>
-          </div>
-
-          <details style="margin-top:14px;">
-            <summary class="detail-toggle">View identity preservation rules</summary>
-            <div class="design-grid" id="rulesGrid" style="margin-top:10px;"></div>
-          </details>
-        </section>
-
-        <!-- Gallery -->
-        <section class="card panel">
-          <h2>Gallery</h2>
-          <div class="history" id="history"></div>
-        </section>
+          <div class="actions"><button class="button primary" type="button" id="phase2UseResponse">Use this answer</button></div>
+        </div>`,
+    },
+    {
+      label: 'Your message',
+      title: 'Your message is ready',
+      body: `
+        <ol class="step-list">
+          <li>Tap <strong>Copy message</strong>.</li>
+          <li>Open an image maker, like Gemini or ChatGPT.</li>
+          <li>Add both photos, paste the message, and send.</li>
+        </ol>
+        <div class="actions">
+          <button class="button secondary" type="button" data-go="2">Back</button>
+          <button class="button primary" type="button" id="copyPromptBtn">Copy message</button>
+        </div>
+        ${peek('See or change the message', `<textarea id="finalPrompt" rows="8" aria-label="Your message" style="font-size:13px;"></textarea>
+          <div class="actions"><button class="button secondary" type="button" id="saveBtn">Save my changes as a copy</button></div>`)}
+        ${peek('How it keeps your face the same', `<div class="design-grid" id="rulesGrid"></div>`)}`,
+    },
+  ])}
+        ${peek('Saved pictures', `<p class="history-meta">Everyone who uses this page can see and delete these. Your own photo isn't saved, unless you add a finished picture here yourself.</p>
+          <div class="history" id="history"></div>`)}
 
       </div>
 
       <style>
-        /* Two-column upload row */
-        .upload-row { display:flex; gap:16px; }
-        .upload-col { flex:1; min-width:0; display:flex; flex-direction:column; }
-        .upload-col-label { font-size:14px; font-weight:700; color:var(--ink); margin:0 0 2px; }
+        .photo-note { border-left:4px solid var(--gold); background:#faf3e4; padding:12px 14px; border-radius:6px; }
 
         /* Drop zones */
         .drop-zone { border:2px dashed var(--line); border-radius:12px; flex:1; min-height:130px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:border-color 0.15s, background 0.15s; overflow:hidden; }
@@ -296,13 +260,6 @@ export function render(root, { api, toast, navigate, solution }) {
 
         /* Full-width button */
         .full-btn { width:100%; justify-content:center; min-height:48px; font-size:15px; }
-
-        /* Progress row */
-        .progress-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-        .progress-step { font-size:13px; color:var(--muted); padding:4px 10px; border-radius:20px; background:#f0ede8; }
-        .progress-step.done { background:#eaf5ea; color:#2a7a3b; font-weight:700; }
-        .progress-step.active { background:#fdf0ea; color:var(--accent); font-weight:700; }
-        .progress-sep { font-size:14px; color:var(--muted); }
 
         /* Detail toggles */
         .detail-toggle { font-size:12px; color:var(--muted); cursor:pointer; user-select:none; }
@@ -352,7 +309,6 @@ export function render(root, { api, toast, navigate, solution }) {
         .btn-danger:hover { background:#fdf0ea !important; border-color:#c0392b !important; }
 
         @media (max-width: 500px) {
-          .upload-row { flex-direction:column; }
           .gallery-top { flex-direction:column; gap:8px; }
           .gallery-actions { width:100%; justify-content:flex-end; }
           .ref-strip { flex-direction:column; }
@@ -378,7 +334,6 @@ export function render(root, { api, toast, navigate, solution }) {
 
   const designGrid       = root.querySelector('#designGrid');
   const designJsonTA     = root.querySelector('#designJson');
-  const designDetails    = root.querySelector('#designDetails');
 
   const selfieDropZone   = root.querySelector('#selfieDropZone');
   const selfieInput      = root.querySelector('#selfieInput');
@@ -387,17 +342,12 @@ export function render(root, { api, toast, navigate, solution }) {
   const transposeBtn     = root.querySelector('#transposeBtn');
   const transposeLabel   = root.querySelector('#transposeLabel');
   const transposeSpinner = root.querySelector('#transposeSpinner');
-  const step1Actions     = root.querySelector('#step1Actions');
-  const step2Actions     = root.querySelector('#step2Actions');
-  const progressRow      = root.querySelector('#progressRow');
-  const prog1            = root.querySelector('#prog1');
-  const prog2            = root.querySelector('#prog2');
 
   const phase2Fallback       = root.querySelector('#phase2Fallback');
   const phase2FallbackPrompt = root.querySelector('#phase2FallbackPrompt');
   const phase2PasteJson      = root.querySelector('#phase2PasteJson');
 
-  const outputSection    = root.querySelector('#outputSection');
+  const steps            = bindSteps(root);
   const finalPromptTA    = root.querySelector('#finalPrompt');
   const rulesGrid        = root.querySelector('#rulesGrid');
   const historyEl        = root.querySelector('#history');
@@ -406,7 +356,6 @@ export function render(root, { api, toast, navigate, solution }) {
   let sceneFile       = null;
   let selfieFile      = null;
   let sceneDataUrl    = null; // stored with gallery record
-  let selfieDataUrl   = null; // stored with gallery record
   let extractedDesign = null;
 
   // ── drop-zone wiring ──────────────────────────────────────────────────────
@@ -426,18 +375,18 @@ export function render(root, { api, toast, navigate, solution }) {
     input.addEventListener('change', () => handleFile(input.files?.[0]));
   }
 
-  wireZone(sceneDropZone, sceneInput, scenePreview, sceneDropInner, (file) => { sceneFile = file; analyseBtn.disabled = false; });
-  wireZone(selfieDropZone, selfieInput, selfiePreview, selfieDropInner, (file) => { selfieFile = file; transposeBtn.disabled = false; });
+  wireZone(sceneDropZone, sceneInput, scenePreview, sceneDropInner, (file) => { sceneFile = file; analyseBtn.disabled = false; steps.unlock(1); });
+  wireZone(selfieDropZone, selfieInput, selfiePreview, selfieDropInner, (file) => { selfieFile = file; transposeBtn.disabled = false; steps.unlock(2); });
 
   // ── loading helpers ────────────────────────────────────────────────────────
   function setAnalysing(loading) {
     analyseBtn.disabled = loading;
-    analyseLabel.textContent = loading ? 'Analysing\u2026' : 'Extract Design Code';
+    analyseLabel.textContent = loading ? 'Looking at it\u2026' : 'Next: your photo';
     analyseSpinner.style.display = loading ? 'inline-block' : 'none';
   }
   function setTransposing(loading) {
     transposeBtn.disabled = loading;
-    transposeLabel.textContent = loading ? 'Generating\u2026' : 'Generate Transpose Prompt';
+    transposeLabel.textContent = loading ? 'Writing\u2026' : 'Write my message';
     transposeSpinner.style.display = loading ? 'inline-block' : 'none';
   }
 
@@ -472,12 +421,8 @@ export function render(root, { api, toast, navigate, solution }) {
     ]);
     designJsonTA.value = JSON.stringify(design, null, 2);
     phase1Fallback.style.display = 'none';
-    // Show progress + swap to step 2 button
-    progressRow.style.display = '';
-    prog1.className = 'progress-step done';
-    prog2.className = 'progress-step active';
-    step1Actions.style.display = 'none';
-    step2Actions.style.display = '';
+    steps.unlock(2);
+    steps.go(2);
     transposeBtn.disabled = !selfieFile;
   }
 
@@ -497,12 +442,8 @@ export function render(root, { api, toast, navigate, solution }) {
       ['Skin tone adaptation',  rules.skin_tone_adaptation],
     ]);
     phase2Fallback.style.display = 'none';
-    // Mark step 2 done in progress row
-    prog2.className = 'progress-step done';
-    prog2.textContent = '\u2713 Prompt ready';
-    step2Actions.style.display = 'none';
-    outputSection.style.display = '';
-    outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    steps.unlock(3);
+    steps.go(3);
 
     const sceneSubject = (extractedDesign?.target_scene?.subject || 'Scene').slice(0, 60);
     try {
@@ -514,59 +455,58 @@ export function render(root, { api, toast, navigate, solution }) {
           transpose_result: out,
           final_generation_prompt: out.final_generation_prompt || '',
           scene_image: sceneDataUrl || null,
-          selfie_image: selfieDataUrl || null,
           result_image: null,
         },
       });
       await loadHistory();
     } catch (e) { /* non-fatal */ }
-    toast('Prompt ready \u2014 copy and paste into your image generator!');
+    toast('Your message is ready!');
   }
 
   // ── PHASE 1 ────────────────────────────────────────────────────────────────
   analyseBtn.addEventListener('click', async () => {
-    if (!sceneFile) { toast('Upload a scene image first.'); return; }
+    if (!sceneFile) { toast('Choose a picture first.'); return; }
     setAnalysing(true);
     try {
       const { base64, mimeType, dataUrl } = await fileToBase64(sceneFile);
       sceneDataUrl = dataUrl;
       const result = await api.generate({ solutionId: solution.id, text: PHASE1_PROMPT_TEXT, imageBase64: base64, mimeType });
       applyPhase1Result(result.output);
-      toast('Scene analysed \u2014 now upload your photo and click Generate!');
+      toast('Got it. Now add a photo of you.');
     } catch (err) {
       phase1FallbackPrompt.value = PHASE1_PROMPT_TEXT;
       phase1PasteJson.value = '';
       phase1Fallback.style.display = '';
       phase1Fallback.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast(`Analysis failed: ${err.message}`);
+      toast(`That didn\u2019t work: ${err.message}`);
     } finally { setAnalysing(false); }
   });
 
   root.querySelector('#copyPhase1Prompt').addEventListener('click', () =>
     navigator.clipboard.writeText(phase1FallbackPrompt.value).then(() =>
-      toast('Prompt copied \u2014 paste into Gemini with your scene image attached!')));
+      toast('Copied! Now paste it into Gemini with the picture.')));
 
   root.querySelector('#dismissPhase1Fallback').addEventListener('click', () => { phase1Fallback.style.display = 'none'; });
 
   root.querySelector('#phase1UseResponse').addEventListener('click', () => {
     const raw = phase1PasteJson.value.trim();
-    if (!raw) { toast('Paste Gemini\u2019s JSON response first.'); return; }
+    if (!raw) { toast('Paste its answer first.'); return; }
     let parsed;
     try { parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()); }
-    catch { toast('Could not parse that as JSON. Make sure you paste the full JSON block from Gemini.'); return; }
+    catch { toast('I couldn\u2019t read that. Copy the whole answer from Gemini and try again.'); return; }
     applyPhase1Result(parsed);
-    toast('Design code loaded \u2014 now upload your photo!');
+    toast('Got it. Now add a photo of you.');
   });
 
   // ── PHASE 2 ────────────────────────────────────────────────────────────────
   transposeBtn.addEventListener('click', async () => {
-    if (!selfieFile) { toast('Upload your photo first.'); return; }
-    if (!extractedDesign) { toast('Extract the scene design code first (Step 1).'); return; }
+    if (!selfieFile) { toast('Add a photo of you first.'); return; }
+    if (!extractedDesign) { toast('Start with the picture in step 1.'); return; }
     setTransposing(true);
     const combinedText = buildPhase2Prompt(extractedDesign);
     try {
-      const { base64, mimeType, dataUrl } = await fileToBase64(selfieFile);
-      selfieDataUrl = dataUrl;
+      // The person's own photo is only sent to Gemini. It is never saved: saved pictures are public.
+      const { base64, mimeType } = await fileToBase64(selfieFile);
       const result = await api.generate({ solutionId: solution.id, text: combinedText, imageBase64: base64, mimeType });
       await applyPhase2Result(result.output);
     } catch (err) {
@@ -574,19 +514,19 @@ export function render(root, { api, toast, navigate, solution }) {
       phase2PasteJson.value = '';
       phase2Fallback.style.display = '';
       phase2Fallback.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast(`Transpose failed: ${err.message}`);
+      toast(`That didn\u2019t work: ${err.message}`);
     } finally { setTransposing(false); }
   });
 
   root.querySelector('#copyPhase2Prompt').addEventListener('click', () =>
     navigator.clipboard.writeText(phase2FallbackPrompt.value).then(() =>
-      toast('Prompt copied \u2014 paste into Gemini with your photo attached!')));
+      toast('Copied! Now paste it into Gemini with your photo.')));
 
   root.querySelector('#dismissPhase2Fallback').addEventListener('click', () => { phase2Fallback.style.display = 'none'; });
 
   root.querySelector('#phase2UseResponse').addEventListener('click', async () => {
     const raw = phase2PasteJson.value.trim();
-    if (!raw) { toast('Paste Gemini\u2019s response first.'); return; }
+    if (!raw) { toast('Paste its answer first.'); return; }
     let parsed = null;
     try { parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()); }
     catch { /* try prose */ }
@@ -599,25 +539,25 @@ export function render(root, { api, toast, navigate, solution }) {
           target_scene: extractedDesign?.target_scene || {},
           identity_preservation_rules: extractedDesign?.identity_preservation_rules || { priority: 'maximum', facial_structure_lock: 'maintain all proportions', natural_asymmetry: 'preserve' },
         };
-        toast('Extracted the generation prompt from Gemini\u2019s response \u2014 loading\u2026');
+        toast('Got it.');
       }
     }
-    if (!parsed) { toast('Couldn\u2019t find a JSON block or a "Final Generation Prompt" section. Try copying just the prompt text and pasting it manually.'); return; }
+    if (!parsed) { toast('I couldn\u2019t find the message in that. Copy the whole answer and try again.'); return; }
     await applyPhase2Result(parsed);
-    toast('Transpose prompt loaded!');
+    toast('Your message is ready!');
   });
 
   // ── copy / save ────────────────────────────────────────────────────────────
   root.querySelector('#copyPromptBtn').addEventListener('click', () => {
     const text = finalPromptTA.value;
     if (!text) { toast('Nothing to copy yet.'); return; }
-    navigator.clipboard.writeText(text).then(() => toast('Prompt copied!'));
+    navigator.clipboard.writeText(text).then(() => toast('Copied! Remember to add both photos.'));
   });
 
   root.querySelector('#saveBtn').addEventListener('click', async () => {
     const text = finalPromptTA.value;
-    if (!text) { toast('Generate a prompt first.'); return; }
-    if (!extractedDesign) { toast('No design data to save.'); return; }
+    if (!text) { toast('There is no message to save yet.'); return; }
+    if (!extractedDesign) { toast('There is nothing to save yet.'); return; }
     try {
       await api.saveRecord({
         solutionId: solution.id,
@@ -626,11 +566,10 @@ export function render(root, { api, toast, navigate, solution }) {
           scene_design: extractedDesign,
           final_generation_prompt: text,
           scene_image: sceneDataUrl || null,
-          selfie_image: selfieDataUrl || null,
           result_image: null,
         },
       });
-      toast('Saved to gallery.');
+      toast('Saved to Saved pictures.');
       await loadHistory();
     } catch (err) { toast(err.message); }
   });
@@ -639,7 +578,7 @@ export function render(root, { api, toast, navigate, solution }) {
   async function loadHistory() {
     try {
       const rows = await api.listRecords(solution.id);
-      if (!rows.length) { historyEl.innerHTML = '<p class="empty">No saved transpositions yet.</p>'; return; }
+      if (!rows.length) { historyEl.innerHTML = '<p class="empty">Nothing saved yet.</p>'; return; }
 
       historyEl.innerHTML = rows.map((row) => {
         const p = row.payload;
@@ -651,7 +590,7 @@ export function render(root, { api, toast, navigate, solution }) {
 
         const refStrip = (hasScene || hasSelfie) ? `
           <div class="ref-strip">
-            ${hasScene  ? `<div class="ref-thumb-wrap"><p class="ref-thumb-label">Scene</p><img class="ref-thumb" src="${p.scene_image}" alt="Scene"></div>` : ''}
+            ${hasScene  ? `<div class="ref-thumb-wrap"><p class="ref-thumb-label">Picture</p><img class="ref-thumb" src="${p.scene_image}" alt="The picture"></div>` : ''}
             ${hasSelfie ? `<div class="ref-thumb-wrap"><p class="ref-thumb-label">Your photo</p><img class="ref-thumb" src="${p.selfie_image}" alt="Your photo"></div>` : ''}
             ${hasResult ? `<div class="ref-thumb-wrap"><p class="ref-thumb-label">Result</p><img class="ref-thumb" src="${p.result_image}" alt="Result image"></div>` : ''}
           </div>` : '';
@@ -661,7 +600,7 @@ export function render(root, { api, toast, navigate, solution }) {
             <input type="file" id="resultInput-${row.id}" accept="image/*" hidden>
             <div class="result-drop-inner">
               <span>🖼️</span>
-              <span>Upload the generated result image here</span>
+              <span>Made your picture? Add it here</span>
             </div>
           </div>` : '';
 
@@ -673,7 +612,7 @@ export function render(root, { api, toast, navigate, solution }) {
               ${style ? `<p class="gallery-desc" style="font-size:11px;opacity:0.7;">${escapeHtml(style)}</p>` : ''}
             </div>
             <div class="gallery-actions">
-              <button class="button secondary load-btn" type="button" data-id="${row.id}">Load</button>
+              <button class="button secondary load-btn" type="button" data-id="${row.id}">Open</button>
               <button class="button secondary btn-danger delete-btn" type="button" data-id="${row.id}">Delete</button>
             </div>
           </div>
@@ -696,7 +635,7 @@ export function render(root, { api, toast, navigate, solution }) {
             const updated = { ...row.payload, result_image: dataUrl };
             try {
               await api.updateRecord(row.id, { title: row.title, payload: updated });
-              toast('Result image saved to gallery!');
+              toast('Saved to Saved pictures.');
               await loadHistory();
             } catch (err) { toast(err.message); }
           };
@@ -736,36 +675,27 @@ export function render(root, { api, toast, navigate, solution }) {
               ['Subject clothing',   id.clothing],
             ]);
             designJsonTA.value = JSON.stringify(extractedDesign, null, 2);
-            // Restore simplified UI state
-            progressRow.style.display = '';
-            prog1.className = 'progress-step done';
             sceneDataUrl  = p.scene_image  || null;
-            selfieDataUrl = p.selfie_image || null;
             if (p.scene_image)  { scenePreview.src = p.scene_image;   scenePreview.style.display = 'block';   sceneDropInner.style.display = 'none'; }
             if (p.selfie_image) { selfiePreview.src = p.selfie_image; selfiePreview.style.display = 'block'; selfieDropInner.style.display = 'none'; }
           }
           if (p.final_generation_prompt || p.transpose_result?.final_generation_prompt) {
             finalPromptTA.value = p.final_generation_prompt || p.transpose_result?.final_generation_prompt || '';
-            outputSection.style.display = '';
-            prog2.className = 'progress-step done';
-            prog2.textContent = '\u2713 Prompt ready';
-            step1Actions.style.display = 'none';
-            step2Actions.style.display = 'none';
+            steps.unlock(3);
+            steps.go(3);
           } else {
-            step1Actions.style.display = 'none';
-            step2Actions.style.display = '';
-            prog2.className = 'progress-step active';
             transposeBtn.disabled = !selfieFile;
+            steps.unlock(2);
+            steps.go(2);
           }
-          outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          toast('Record loaded.');
+          toast('Here it is again.');
         });
       });
 
       // Delete
       historyEl.querySelectorAll('.delete-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          if (!confirm('Delete this record from your gallery?')) return;
+          if (!confirm('Delete this for everyone?')) return;
           try { await api.deleteRecord(btn.dataset.id); toast('Deleted.'); await loadHistory(); }
           catch (err) { toast(err.message); }
         });

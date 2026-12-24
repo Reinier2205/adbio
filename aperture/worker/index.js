@@ -9,7 +9,7 @@ function json(body, status = 200) {
 }
 
 function fillPrompt(template, inputText) {
-  return String(template || '').replaceAll('{{input_text}}', inputText || '(no text provided)');
+  return String(template || '').replaceAll('{{input_text}}', () => inputText || '(no text provided)');
 }
 
 function parsePayload(row) {
@@ -64,6 +64,7 @@ async function handleGenerate(request, env) {
       schema: solution.schema,
       imageBase64: imageBase64 || null,
       mimeType,
+      ...solution.manifest.gemini,
     });
     return json({ solutionId, output });
   } catch (err) {
