@@ -6,7 +6,9 @@ import { problem, whileBusy } from '../ui/states.js';
 
 export function waitingScreen({ person, reload, leave }) {
   const page = el('div', { class: 'page page-centred' });
-  const signOutButton = () => el('button', { class: 'button button-quiet', type: 'button', onclick: leave }, 'Sign out');
+  const otherWays = () => el('div', { class: 'stack' },
+    person.test_player && el('a', { class: 'button button-plain', href: '#/test' }, 'Switch test role'),
+    el('button', { class: 'button button-quiet', type: 'button', onclick: leave }, 'Sign out'));
 
   function askForName() {
     let isPlayer = person.claims_player ?? true;
@@ -49,7 +51,7 @@ export function waitingScreen({ person, reload, leave }) {
         }),
         message,
         send),
-      signOutButton());
+      otherWays());
   }
 
   function confirmSent() {
@@ -72,7 +74,7 @@ export function waitingScreen({ person, reload, leave }) {
       el('button', { class: 'button', type: 'button', onclick: checkAgain }, 'Check again'),
       status,
       el('button', { class: 'button button-plain', type: 'button', onclick: askForName }, 'Change my name'),
-      signOutButton());
+      otherWays());
     heading.focus();
   }
 

@@ -26,6 +26,7 @@ export function homeScreen({ person, leave, expired }) {
         options: [{ value: 'standard', label: 'Standard' }, { value: 'larger', label: 'Larger' }],
         value: textSize(), onchange: setTextSize,
       }),
+      person.test_player && el('a', { class: 'button button-plain', href: '#/test' }, 'Switch test role'),
       el('section', { class: 'stack' },
         el('h2', {}, isAdmin ? 'Signed in as an admin' : 'Signed in'),
         el('div', { class: 'account' },

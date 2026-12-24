@@ -27,17 +27,23 @@ export async function loadPerson() {
     return null;
   }
 
-  const person = await request((client) => client
-    .from('rbc_profiles')
-    .select('email, display_name, role, approved, player_id, claimed_name, claims_player')
-    .eq('user_id', session.user.id)
-    .maybeSingle());
+  const [person, testPlayer] = await Promise.all([
+    request((client) => client
+      .from('rbc_profiles')
+      .select('email, display_name, role, approved, player_id, claimed_name, claims_player')
+      .eq('user_id', session.user.id)
+      .maybeSingle()),
+    request((client) => client.rpc('rbc_test_player')).catch(() => null), // Only for testing, so it never stops anyone.
+  ]);
   if (!person) {
     await signOut();
     throw new AppError('That sign-in no longer exists. Please sign in again.', { signedOut: true });
   }
-  return person;
+  return { ...person, test_player: testPlayer, just_signed_in: cameFromGoogle };
 }
+
+// A test account becomes admin, member or new.
+export const testAs = (role) => request((db) => db.rpc('rbc_test_as', { new_role: role }));
 
 export function claimName(name, isPlayer) {
   return request((db) => db.rpc('rbc_claim_name', { claimed_name: name, is_player: isPlayer }));

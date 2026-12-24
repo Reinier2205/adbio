@@ -28,6 +28,7 @@ import { sessionFormScreen } from './screens/session-form.js';
 import { sessionScreen } from './screens/session.js';
 import { shareDrawScreen, shareResultsScreen } from './screens/share.js';
 import { signInScreen } from './screens/sign-in.js';
+import { testRoleScreen } from './screens/test-role.js';
 import { waitingScreen } from './screens/waiting.js';
 import { forgetSession } from './sessions.js';
 import { loadingMessage, problem } from './ui/states.js';
@@ -66,6 +67,7 @@ let swiped = false;
 
 function find() {
   if (!person) return { address: 'sign-in', depth: 0, screen: signInScreen };
+  if (person.test_player && location.hash === '#/test') return { address: '#/test', depth: 1, screen: testRoleScreen };
   if (!person.approved) return { address: 'waiting', depth: 0, screen: waitingScreen };
   const address = location.hash;
   for (const [pattern, screen] of person.role === 'admin' ? [...everyone, ...adminsOnly] : everyone) {
@@ -76,7 +78,7 @@ function find() {
 }
 
 function show(next = find(), details = {}) {
-  const { title, node } = next.screen({ person, params: next.params, reload, leave, expired, ...details });
+  const { title, node } = next.screen({ person, params: next.params, reload, leave, expired, startOver, ...details });
   const move = shown && next.depth < shown.depth ? 'back' : 'forward';
   const first = !shown;
   const draw = () => {
@@ -100,6 +102,7 @@ async function start() {
   container.replaceChildren(loadingMessage('Opening…'));
   try {
     person = await loadPerson();
+    if (person?.test_player && person.just_signed_in) history.replaceState(null, '', '#/test');
     show();
     if (person?.role === 'admin') tidyPhotos();
   } catch (error) {
@@ -113,17 +116,30 @@ async function reload() {
   if (find().address !== shown.address) show();
 }
 
+// The same sign-in with another role, so nothing that was loaded before may stay.
+async function startOver() {
+  const latest = await loadPerson();
+  forgetEverything();
+  person = latest;
+  history.replaceState(null, '', '#/');
+  show();
+}
+
 async function leave() {
   await signOut();
   expired();
 }
 
-function expired(error) {
-  person = null;
+function forgetEverything() {
   forgetPlayers();
   forgetSession();
   forgetMyRinks();
   forgetUnsaved();
+}
+
+function expired(error) {
+  person = null;
+  forgetEverything();
   history.replaceState(null, '', location.pathname);
   show(find(), { error });
 }
