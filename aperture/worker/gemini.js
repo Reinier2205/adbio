@@ -30,10 +30,27 @@ function extractText(data) {
   return parts.map((part) => part.text || '').join('').trim();
 }
 
-/** `maxOutputTokens` and `timeoutMs` can be set per solution under `gemini` in manifest.json. */
-export async function generateWithGemini({
+/** Errors where the same request may well work a moment later: no answer in time, or Google is busy. */
+const canRetry = (err) => err.name === 'TimeoutError' || err.status >= 500;
+
+/**
+ * `maxOutputTokens`, `timeoutMs` (per try), `attempts` and `thinkingLevel` can be set per
+ * solution under `gemini` in manifest.json.
+ */
+export async function generateWithGemini({ attempts = 1, ...options }) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await callGemini(options);
+    } catch (err) {
+      if (attempt >= attempts || !canRetry(err)) throw err;
+      console.warn(JSON.stringify({ event: 'gemini_retry', attempt, message: String(err.message || err) }));
+    }
+  }
+}
+
+async function callGemini({
   apiKey, model, prompt, schema, imageBase64, mimeType,
-  maxOutputTokens = 2048, timeoutMs = 45_000,
+  maxOutputTokens = 2048, timeoutMs = 45_000, thinkingLevel,
 }) {
   const parts = [{ text: prompt }];
   if (imageBase64) {
@@ -59,6 +76,7 @@ export async function generateWithGemini({
         responseMimeType: 'application/json',
         responseSchema: toGeminiSchema(schema),
         maxOutputTokens,
+        ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
       },
     }),
   });
@@ -73,7 +91,7 @@ export async function generateWithGemini({
 
   if (!res.ok) {
     const message = data?.error?.message || `Gemini request failed (${res.status})`;
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: res.status });
   }
 
   const text = extractText(data);

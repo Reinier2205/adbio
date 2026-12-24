@@ -116,7 +116,8 @@ function resultsHtml({ context, analysis, repos, error }) {
 
   if (!analysis) {
     return `<p class="rc-notice">Sorry, I couldn't read this one right now.</p>
-      <p>You can still carry on. The next step works without me.</p>${github}
+      <p>It's not you. Trying again often does the trick, or you can carry on without me.</p>
+      <p><button class="button secondary" type="button" data-retry>Try again</button></p>${github}
       ${peek('What went wrong', `<p>${escapeHtml(error)}</p>`)}`;
   }
 
@@ -293,6 +294,7 @@ export function render(root, { api, toast, navigate, solution }) {
     const button = $('#checkBtn');
     button.disabled = true;
     button.textContent = 'Having a look…';
+    const slow = setTimeout(() => { button.textContent = 'Still looking…'; }, 15_000);
     let analysis = null;
     let error = '';
     try {
@@ -301,9 +303,16 @@ export function render(root, { api, toast, navigate, solution }) {
       error = err.message;
     }
     const repos = await Promise.all(findRepos(context, analysis?.github_repos).map(checkRepo));
+    clearTimeout(slow);
     button.disabled = false;
     button.textContent = 'Check it for me';
     if (root.contains(resultsEl)) show({ context, goal, analysis, repos, error });
+  });
+
+  resultsEl.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-retry]')) return;
+    steps.go(2);
+    $('#checkBtn').click();
   });
 
   nextAiEl.addEventListener('click', async (event) => {
