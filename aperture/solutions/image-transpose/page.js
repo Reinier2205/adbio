@@ -184,7 +184,7 @@ export function render(root, { api, toast, navigate, solution }) {
       title: 'Now add a photo of you',
       body: `
         <p>A clear one works best, facing the camera.</p>
-        <p class="photo-note"><strong>Good to know:</strong> your photo is saved in Saved pictures below. Everyone who uses this page can see it there, and you can delete it.</p>
+        <p class="photo-note"><strong>Good to know:</strong> this photo isn't saved here. It goes to Google's Gemini, just to write your message.</p>
         <div class="drop-zone" id="selfieDropZone" tabindex="0" role="button" aria-label="Choose a photo of you">
           <input type="file" id="selfieInput" accept="image/*" hidden>
           <div class="drop-inner" id="selfieDropInner">
@@ -242,7 +242,7 @@ export function render(root, { api, toast, navigate, solution }) {
         ${peek('How it keeps your face the same', `<div class="design-grid" id="rulesGrid"></div>`)}`,
     },
   ])}
-        ${peek('Saved pictures', `<p class="history-meta">Everyone who uses this page can see and delete these, photos included.</p>
+        ${peek('Saved pictures', `<p class="history-meta">Everyone who uses this page can see and delete these. Your own photo isn't saved, unless you add a finished picture here yourself.</p>
           <div class="history" id="history"></div>`)}
 
       </div>
@@ -356,7 +356,6 @@ export function render(root, { api, toast, navigate, solution }) {
   let sceneFile       = null;
   let selfieFile      = null;
   let sceneDataUrl    = null; // stored with gallery record
-  let selfieDataUrl   = null; // stored with gallery record
   let extractedDesign = null;
 
   // ── drop-zone wiring ──────────────────────────────────────────────────────
@@ -456,7 +455,6 @@ export function render(root, { api, toast, navigate, solution }) {
           transpose_result: out,
           final_generation_prompt: out.final_generation_prompt || '',
           scene_image: sceneDataUrl || null,
-          selfie_image: selfieDataUrl || null,
           result_image: null,
         },
       });
@@ -507,8 +505,8 @@ export function render(root, { api, toast, navigate, solution }) {
     setTransposing(true);
     const combinedText = buildPhase2Prompt(extractedDesign);
     try {
-      const { base64, mimeType, dataUrl } = await fileToBase64(selfieFile);
-      selfieDataUrl = dataUrl;
+      // The person's own photo is only sent to Gemini. It is never saved: saved pictures are public.
+      const { base64, mimeType } = await fileToBase64(selfieFile);
       const result = await api.generate({ solutionId: solution.id, text: combinedText, imageBase64: base64, mimeType });
       await applyPhase2Result(result.output);
     } catch (err) {
@@ -568,7 +566,6 @@ export function render(root, { api, toast, navigate, solution }) {
           scene_design: extractedDesign,
           final_generation_prompt: text,
           scene_image: sceneDataUrl || null,
-          selfie_image: selfieDataUrl || null,
           result_image: null,
         },
       });
@@ -679,7 +676,6 @@ export function render(root, { api, toast, navigate, solution }) {
             ]);
             designJsonTA.value = JSON.stringify(extractedDesign, null, 2);
             sceneDataUrl  = p.scene_image  || null;
-            selfieDataUrl = p.selfie_image || null;
             if (p.scene_image)  { scenePreview.src = p.scene_image;   scenePreview.style.display = 'block';   sceneDropInner.style.display = 'none'; }
             if (p.selfie_image) { selfiePreview.src = p.selfie_image; selfiePreview.style.display = 'block'; selfieDropInner.style.display = 'none'; }
           }

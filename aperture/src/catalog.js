@@ -13,10 +13,10 @@ import { render as renderReelCheck } from '../solutions/reel-check/page.js';
 
 /** Client-visible solutions. After copying `_starter`, import it here and add to this list. */
 export const solutions = [
-  { ...demoManifest, render: renderDemo },
-  { ...songManifest, render: renderSong },
-  { ...transposeManifest, render: renderTranspose },
-  { ...clinicManifest, render: renderClinic },
-  { ...flowManifest, render: renderFlow },
   { ...reelCheckManifest, render: renderReelCheck },
+  { ...songManifest, render: renderSong },
+  { ...flowManifest, render: renderFlow },
+  { ...transposeManifest, render: renderTranspose },
+  { ...demoManifest, render: renderDemo },
+  { ...clinicManifest, render: renderClinic },
 ];

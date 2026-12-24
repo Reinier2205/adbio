@@ -1,45 +1,41 @@
 import './styles.css';
 import { solutions } from './catalog.js';
 import * as api from './api.js';
-import { bindInternalLinks, escapeHtml, layout, showToast } from './ui.js';
+import { bindInternalLinks, escapeHtml, icon, layout, peek, showToast } from './ui.js';
 
 function navigate(path) {
   if (location.pathname !== path) history.pushState({}, '', path);
+  window.scrollTo(0, 0);
   route();
 }
 
-function renderHub(app) {
-  const cards = solutions.map((solution) => `
+function toolCard(solution) {
+  return `
     <a class="card solution-card" href="/s/${escapeHtml(solution.id)}">
-      <p class="eyebrow">${escapeHtml(solution.inputs || 'custom')}</p>
+      ${icon(solution.icon)}
       <h2>${escapeHtml(solution.title)}</h2>
       <p>${escapeHtml(solution.description)}</p>
-      <span class="card-cta">Open page</span>
-    </a>
-  `).join('');
+      <span class="card-cta">${escapeHtml(solution.action || 'Open')} <span aria-hidden="true">→</span></span>
+    </a>`;
+}
 
+function renderHub(app) {
+  const main = solutions.filter((solution) => !solution.more);
+  const more = solutions.filter((solution) => solution.more);
   app.innerHTML = layout({
-    title: 'Point, focus, develop.',
-    subtitle: 'Each idea has its own page. Input goes through a standard prompt, Gemini returns JSON, and you review before saving.',
-    body: `<section class="card-grid">${cards || '<p class="empty">No solutions registered yet. Copy solutions/_starter.</p>'}</section>
-      <section class="card how">
-        <h2>The same path every time</h2>
-        <ol>
-          <li><strong>Input</strong> — text, a screenshot, or whatever that idea needs.</li>
-          <li><strong>Prompt + schema</strong> — files next to the solution, not hardcoded parsers.</li>
-          <li><strong>Gemini</strong> — called from the Worker with <code>GEMINI_API_KEY</code>.</li>
-          <li><strong>Review</strong> — check the JSON, then persist it in D1.</li>
-        </ol>
-      </section>`,
+    title: 'What would you like to do?',
+    subtitle: "Pick one and I'll take you through it, one step at a time.",
+    body: `<section class="card-grid hub-grid">${main.map(toolCard).join('')}</section>
+      ${more.length ? peek('More tools', `<div class="card-grid hub-grid">${more.map(toolCard).join('')}</div>`) : ''}`,
   });
   bindInternalLinks(app, navigate);
 }
 
 function renderMissing(app) {
   app.innerHTML = layout({
-    title: 'Solution not found',
-    subtitle: 'That idea is not registered in the catalog yet.',
-    body: `<p class="empty">Add a folder under <code>solutions/</code>, then import it in <code>src/catalog.js</code> and <code>worker/catalog.js</code>.</p>`,
+    title: "Sorry, I can't find that page",
+    subtitle: 'The link may be old, or have a typo in it.',
+    body: '<a class="button primary" href="/">See all tools</a>',
   });
   bindInternalLinks(app, navigate);
 }
@@ -48,11 +44,13 @@ function route() {
   const app = document.querySelector('#app');
   const path = location.pathname.replace(/\/$/, '') || '/';
   if (path === '/') {
+    document.title = 'Aperture';
     renderHub(app);
     return;
   }
   const match = path.match(/^\/s\/([^/]+)$/);
   const solution = match && solutions.find((item) => item.id === match[1]);
+  document.title = `${solution ? solution.title : 'Page not found'} | Aperture`;
   if (!solution) {
     renderMissing(app);
     return;

@@ -18,12 +18,23 @@ export function apertureMark() {
   </span>`;
 }
 
+const ICONS = {
+  check: '<rect x="4" y="3" width="13" height="18" rx="3"/><path d="M9 8.5v5l4-2.5z"/><circle cx="17.5" cy="16.5" r="3.5" fill="var(--paper)"/><path d="m20 19 2 2"/>',
+  note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  wave: '<path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>',
+  photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M7 20c0-3 2-5 5-5s5 2 5 5"/>',
+};
+
+export function icon(name) {
+  return ICONS[name] ? `<span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg></span>` : '';
+}
+
 export function layout({ title, subtitle, actions = '', body, showBack = false }) {
   return `
     <div class="shell">
       <header class="topbar">
         <a class="brand" href="/">${apertureMark()}<span>Aperture</span></a>
-        ${showBack ? '<a class="nav-link" href="/">All solutions</a>' : ''}
+        ${showBack ? '<a class="nav-link" href="/">All tools</a>' : ''}
       </header>
       <main class="content">
         <section class="welcome">
