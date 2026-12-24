@@ -13,6 +13,7 @@ import { drawScreen } from './screens/draw.js';
 import { fairnessScreen } from './screens/fairness.js';
 import { greensScreen } from './screens/greens.js';
 import { handicapsScreen } from './screens/handicaps.js';
+import { helpScreen } from './screens/help.js';
 import { historyScreen } from './screens/history.js';
 import { homeScreen } from './screens/home.js';
 import { memberScreen } from './screens/member.js';
@@ -66,6 +67,8 @@ let shown = null; // The address on show, and how deep it is: Home is 0, a rink'
 let swiped = false;
 
 function find() {
+  const help = location.hash.match(/^#\/help(?:\/(\w+))?$/);
+  if (help) return { address: help[0], depth: help[1] ? 2 : 1, screen: helpScreen, params: [help[1]] };
   if (!person) return { address: 'sign-in', depth: 0, screen: signInScreen };
   if (person.test_player && location.hash === '#/test') return { address: '#/test', depth: 1, screen: testRoleScreen };
   if (!person.approved) return { address: 'waiting', depth: 0, screen: waitingScreen };
@@ -145,7 +148,7 @@ function expired(error) {
 }
 
 addEventListener('popstate', (event) => { swiped = event.hasUAVisualTransition === true; });
-addEventListener('hashchange', () => { if (person && find().address !== shown?.address) show(); });
+addEventListener('hashchange', () => { if (shown && find().address !== shown.address) show(); });
 
 document.title = config.appName;
 start();

@@ -1,6 +1,6 @@
 import { el } from '../dom.js';
-import { icon } from '../icons.js';
 import { deleteSession } from '../sessions.js';
+import { linkRow } from '../ui/link-row.js';
 import { showSaved } from '../ui/saved.js';
 import { openSheet } from '../ui/sheet.js';
 import { sessionPage } from '../ui/session-page.js';
@@ -27,8 +27,7 @@ function overview(session) {
   }
   const [step, action] = nextStep();
 
-  const row = (name, title, details) => el('li', {}, el('a', { class: 'row', href: path(name) },
-    el('div', { class: 'row-main' }, el('p', { class: 'row-title' }, title), el('p', { class: 'soft' }, details)), icon('forward')));
+  const row = (name, title, details) => el('li', {}, linkRow(path(name), title, details));
 
   const remove = () => openSheet({
     title: 'Delete this session?',

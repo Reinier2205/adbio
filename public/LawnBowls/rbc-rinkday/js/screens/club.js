@@ -1,10 +1,9 @@
 import { el } from '../dom.js';
-import { icon } from '../icons.js';
 import { bar } from '../ui/bar.js';
+import { linkRow } from '../ui/link-row.js';
 
 export function clubScreen() {
-  const row = (name, title, details) => el('li', {}, el('a', { class: 'row', href: `#/club/${name}` },
-    el('div', { class: 'row-main' }, el('p', { class: 'row-title' }, title), el('p', { class: 'soft' }, details)), icon('forward')));
+  const row = (name, title, details) => el('li', {}, linkRow(`#/club/${name}`, title, details));
   return {
     title: 'Reports and settings',
     node: el('div', { class: 'page page-under-bar' },

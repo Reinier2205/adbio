@@ -8,6 +8,7 @@ export function waitingScreen({ person, reload, leave }) {
   const page = el('div', { class: 'page page-centred' });
   const otherWays = () => el('div', { class: 'stack' },
     person.test_player && el('a', { class: 'button button-plain', href: '#/test' }, 'Switch test role'),
+    el('a', { class: 'button button-quiet', href: '#/help' }, 'How to use the app'),
     el('button', { class: 'button button-quiet', type: 'button', onclick: leave }, 'Sign out'));
 
   function askForName() {

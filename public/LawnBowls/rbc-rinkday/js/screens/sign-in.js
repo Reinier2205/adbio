@@ -27,6 +27,8 @@ export function signInScreen({ error }) {
       el('button', { class: 'button button-plain button-google', type: 'button', onclick: signIn },
         icon('google'), 'Sign in with Google'),
       el('p', { class: 'soft' }, 'For club members. The first time you sign in, the convenor checks your name before you can see anything.'),
-      el('a', { class: 'button button-quiet', href: 'privacy.html' }, 'What we keep about you')),
+      el('div', {},
+        el('a', { class: 'button button-quiet', href: '#/help' }, 'How to use the app'),
+        el('a', { class: 'button button-quiet', href: 'privacy.html' }, 'What we keep about you'))),
   };
 }
