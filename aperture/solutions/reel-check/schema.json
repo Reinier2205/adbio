@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "title": { "type": "string", "description": "Short title for this post, at most 8 words" },
+    "what_it_is": { "type": "string", "description": "2-4 plain sentences: what the post is and what the creator is doing or claiming" },
+    "creator_handle": { "type": "string", "description": "Creator's handle, or empty string if not given" },
+    "creator_notes": { "type": "string", "description": "What the bio, follower count, verification and AI label tell us, including anything they sell" },
+    "claims": {
+      "type": "array",
+      "description": "The 3-6 claims that matter most",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": { "type": "string", "description": "The claim in one sentence" },
+          "status": { "type": "string", "enum": ["supported", "partly", "contradicted", "unverified"] },
+          "evidence": { "type": "string", "description": "What the search showed, in one or two sentences" },
+          "source_url": { "type": "string", "description": "URL of the source found by search, or empty string" }
+        },
+        "required": ["claim", "status", "evidence", "source_url"]
+      }
+    },
+    "free_route": {
+      "type": "object",
+      "properties": {
+        "verdict": { "type": "string", "enum": ["no_dm_needed", "partly", "dm_needed"] },
+        "explanation": { "type": "string", "description": "Where the setup or guide can be found without messaging the creator, or what is missing" },
+        "steps": { "type": "array", "items": { "type": "string" }, "description": "Short steps to get started without the creator" },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string" },
+              "url": { "type": "string" }
+            },
+            "required": ["label", "url"]
+          }
+        }
+      },
+      "required": ["verdict", "explanation", "steps", "links"]
+    },
+    "github_repos": { "type": "array", "items": { "type": "string" }, "description": "GitHub repositories as owner/name" },
+    "red_flags": { "type": "array", "items": { "type": "string" } },
+    "missing_info": { "type": "array", "items": { "type": "string" }, "description": "What the pasted text does not tell us" },
+    "best_ai": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["claude-code", "claude-opus", "claude-sonnet", "chatgpt-thinking", "chatgpt-deep-research", "gemini-pro", "gemini-deep-research", "meta-ai"] },
+        "reason": { "type": "string", "description": "One sentence on why it fits this post" }
+      },
+      "required": ["id", "reason"]
+    },
+    "runner_up": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["claude-code", "claude-opus", "claude-sonnet", "chatgpt-thinking", "chatgpt-deep-research", "gemini-pro", "gemini-deep-research", "meta-ai"] },
+        "reason": { "type": "string" }
+      },
+      "required": ["id", "reason"]
+    }
+  },
+  "required": ["title", "what_it_is", "creator_handle", "creator_notes", "claims", "free_route", "github_repos", "red_flags", "missing_info", "best_ai", "runner_up"]
+}

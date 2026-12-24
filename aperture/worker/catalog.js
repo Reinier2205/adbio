@@ -12,6 +12,9 @@ import clinicPrompt from '../solutions/whatsapp-clinic/prompt.md?raw';
 import clinicSchema from '../solutions/whatsapp-clinic/schema.json';
 import { autoReply as clinicAutoReply } from '../solutions/whatsapp-clinic/auto_reply.js';
 import flowManifest from '../solutions/flow-studio/manifest.json';
+import reelCheckManifest from '../solutions/reel-check/manifest.json';
+import reelCheckPrompt from '../solutions/reel-check/prompt.md?raw';
+import reelCheckSchema from '../solutions/reel-check/schema.json';
 
 /** Registered solutions the Worker can run. Copy `_starter` then add an import here. */
 export const catalog = {
@@ -38,6 +41,11 @@ export const catalog = {
   },
   [flowManifest.id]: {
     manifest: flowManifest,
+  },
+  [reelCheckManifest.id]: {
+    manifest: reelCheckManifest,
+    prompt: reelCheckPrompt,
+    schema: reelCheckSchema,
   },
 };
 

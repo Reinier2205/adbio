@@ -1,5 +1,5 @@
 ﻿import { getSolution, isWhatsAppSolution } from './catalog.js';
-import { generateWithGemini } from './gemini.js';
+import { generateDetailed } from './gemini.js';
 import { verifyWebhook, handleIncoming } from './whatsapp.js';
 
 const MAX_IMAGE_CHARS = 5_500_000;
@@ -9,7 +9,7 @@ function json(body, status = 200) {
 }
 
 function fillPrompt(template, inputText) {
-  return String(template || '').replaceAll('{{input_text}}', inputText || '(no text provided)');
+  return String(template || '').replaceAll('{{input_text}}', () => inputText || '(no text provided)');
 }
 
 function parsePayload(row) {
@@ -57,15 +57,16 @@ async function handleGenerate(request, env) {
   const prompt = fillPrompt(solution.prompt, text);
 
   try {
-    const output = await generateWithGemini({
+    const { output, searches } = await generateDetailed({
       apiKey,
       model,
       prompt,
       schema: solution.schema,
       imageBase64: imageBase64 || null,
       mimeType,
+      ...solution.manifest.gemini,
     });
-    return json({ solutionId, output });
+    return json({ solutionId, output, searches });
   } catch (err) {
     console.error(JSON.stringify({ event: 'gemini_error', message: String(err?.message || err) }));
     return json({ error: err.message || 'Gemini request failed' }, 502);

@@ -30,7 +30,29 @@ function extractText(data) {
   return parts.map((part) => part.text || '').join('').trim();
 }
 
-export async function generateWithGemini({ apiKey, model, prompt, schema, imageBase64, mimeType }) {
+/**
+ * Run a prompt and return { output, searches }. `searches` lists the Google queries Gemini ran;
+ * empty means it answered from memory. The last three options come from `gemini` in manifest.json.
+ */
+export async function generateDetailed(options) {
+  try {
+    return await requestGemini(options);
+  } catch (err) {
+    // A model or key without search support rejects the request outright: answer without it.
+    if (!options.webSearch || ![400, 403, 429].includes(err.status)) throw err;
+    console.error(JSON.stringify({ event: 'gemini_search_unavailable', message: err.message }));
+    return requestGemini({ ...options, webSearch: false });
+  }
+}
+
+export async function generateWithGemini(options) {
+  return (await generateDetailed(options)).output;
+}
+
+async function requestGemini({
+  apiKey, model, prompt, schema, imageBase64, mimeType,
+  webSearch = false, maxOutputTokens = 2048, timeoutMs = 45_000,
+}) {
   const parts = [{ text: prompt }];
   if (imageBase64) {
     parts.push({
@@ -48,13 +70,14 @@ export async function generateWithGemini({ apiKey, model, prompt, schema, imageB
       'Content-Type': 'application/json',
       'x-goog-api-key': apiKey,
     },
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
+      ...(webSearch && { tools: [{ google_search: {} }] }),
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: toGeminiSchema(schema),
-        maxOutputTokens: 2048,
+        maxOutputTokens,
       },
     }),
   });
@@ -69,14 +92,17 @@ export async function generateWithGemini({ apiKey, model, prompt, schema, imageB
 
   if (!res.ok) {
     const message = data?.error?.message || `Gemini request failed (${res.status})`;
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: res.status });
   }
 
   const text = extractText(data);
   if (!text) throw new Error('Gemini returned an empty response');
 
   try {
-    return JSON.parse(text);
+    return {
+      output: JSON.parse(text),
+      searches: data.candidates[0].groundingMetadata?.webSearchQueries || [],
+    };
   } catch {
     throw new Error('Gemini returned JSON that could not be parsed');
   }
