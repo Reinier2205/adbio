@@ -30,28 +30,10 @@ function extractText(data) {
   return parts.map((part) => part.text || '').join('').trim();
 }
 
-/**
- * Run a prompt and return { output, searches }. `searches` lists the Google queries Gemini ran;
- * empty means it answered from memory. The last three options come from `gemini` in manifest.json.
- */
-export async function generateDetailed(options) {
-  try {
-    return await requestGemini(options);
-  } catch (err) {
-    // A model or key without search support rejects the request outright: answer without it.
-    if (!options.webSearch || ![400, 403, 429].includes(err.status)) throw err;
-    console.error(JSON.stringify({ event: 'gemini_search_unavailable', message: err.message }));
-    return requestGemini({ ...options, webSearch: false });
-  }
-}
-
-export async function generateWithGemini(options) {
-  return (await generateDetailed(options)).output;
-}
-
-async function requestGemini({
+/** `maxOutputTokens` and `timeoutMs` can be set per solution under `gemini` in manifest.json. */
+export async function generateWithGemini({
   apiKey, model, prompt, schema, imageBase64, mimeType,
-  webSearch = false, maxOutputTokens = 2048, timeoutMs = 45_000,
+  maxOutputTokens = 2048, timeoutMs = 45_000,
 }) {
   const parts = [{ text: prompt }];
   if (imageBase64) {
@@ -73,7 +55,6 @@ async function requestGemini({
     signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
-      ...(webSearch && { tools: [{ google_search: {} }] }),
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: toGeminiSchema(schema),
@@ -92,17 +73,14 @@ async function requestGemini({
 
   if (!res.ok) {
     const message = data?.error?.message || `Gemini request failed (${res.status})`;
-    throw Object.assign(new Error(message), { status: res.status });
+    throw new Error(message);
   }
 
   const text = extractText(data);
   if (!text) throw new Error('Gemini returned an empty response');
 
   try {
-    return {
-      output: JSON.parse(text),
-      searches: data.candidates[0].groundingMetadata?.webSearchQueries || [],
-    };
+    return JSON.parse(text);
   } catch {
     throw new Error('Gemini returned JSON that could not be parsed');
   }

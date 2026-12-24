@@ -10,13 +10,8 @@
       "description": "The 3-6 claims that matter most",
       "items": {
         "type": "object",
-        "properties": {
-          "claim": { "type": "string", "description": "The claim in one sentence" },
-          "status": { "type": "string", "enum": ["supported", "partly", "contradicted", "unverified"] },
-          "evidence": { "type": "string", "description": "What the search showed, in one or two sentences" },
-          "source_url": { "type": "string", "description": "URL of the source found by search, or empty string" }
-        },
-        "required": ["claim", "status", "evidence", "source_url"]
+        "properties": { "claim": {"type": "string", "description": "The claim in one sentence"}, "how_to_check": {"type": "string", "description": "One sentence: what to look up, and where, to confirm or disprove it"} },
+        "required": ["claim", "how_to_check"]
       }
     },
     "free_route": {
@@ -24,24 +19,18 @@
       "properties": {
         "verdict": { "type": "string", "enum": ["no_dm_needed", "partly", "dm_needed"] },
         "explanation": { "type": "string", "description": "Where the setup or guide can be found without messaging the creator, or what is missing" },
-        "steps": { "type": "array", "items": { "type": "string" }, "description": "Short steps to get started without the creator" },
+        "steps": { "type": "array", "items": {"type": "string"}, "description": "Short steps to get started without the creator" },
         "links": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": { "type": "string" },
-              "url": { "type": "string" }
-            },
-            "required": ["label", "url"]
-          }
+          "items": { "type": "object", "properties": {"label": {"type": "string"}, "url": {"type": "string"}}, "required": ["label", "url"] },
+          "description": "Only URLs that appear in the input"
         }
       },
       "required": ["verdict", "explanation", "steps", "links"]
     },
-    "github_repos": { "type": "array", "items": { "type": "string" }, "description": "GitHub repositories as owner/name" },
-    "red_flags": { "type": "array", "items": { "type": "string" } },
-    "missing_info": { "type": "array", "items": { "type": "string" }, "description": "What the pasted text does not tell us" },
+    "github_repos": { "type": "array", "items": {"type": "string"}, "description": "GitHub repositories named in the input, as owner/name" },
+    "red_flags": { "type": "array", "items": {"type": "string"} },
+    "missing_info": { "type": "array", "items": {"type": "string"}, "description": "What the pasted text does not tell us" },
     "best_ai": {
       "type": "object",
       "properties": {

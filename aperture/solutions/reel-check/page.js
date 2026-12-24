@@ -1,5 +1,5 @@
 import { bindInternalLinks, escapeHtml, layout } from '../../src/ui.js';
-import { AIS, STATUS_LABELS, VERDICT_LABELS, buildHandover, claimsFor, findRepos, repoSummary, safeUrl } from './logic.js';
+import { AIS, VERDICT_LABELS, buildHandover, findRepos, linksInPost, repoSummary, safeUrl } from './logic.js';
 
 // The prompt people copy into Meta AI on the Instagram post.
 const META_AI_PROMPT = `Paste the FULL CONTEXT of this Instagram post so I can copy it for another AI.
@@ -11,6 +11,7 @@ Include everything available:
 - On-screen text / OCR
 - Top comments
 - Creator bio + follower count + verification status
+- Links in the bio, and any GitHub repos, tools or websites mentioned
 - AI label if present
 
 Then format it into a single block that I can copy.
@@ -31,7 +32,6 @@ const STYLES = `
   .rc-results h3 { margin: 18px 0 6px; font-size: 14px; }
   .rc-list { margin: 0; padding-left: 20px; line-height: 1.55; font-size: 15px; }
   .rc-row { padding: 14px 0; border-top: 1px solid var(--line); }
-  .rc-row:first-of-type { border-top: 0; }
   .rc-row p { margin: 6px 0 0; }
   .rc-row .rc-note, .rc-results .rc-note { color: var(--muted); font-size: 13px; }
   .rc-tag { display: inline-block; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 700; background: #ece6db; color: #4d483f; }
@@ -46,7 +46,6 @@ const STYLES = `
   .rc-saved { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; }
 `;
 
-const STATUS_TONE = { supported: 'good', partly: 'warn', contradicted: 'bad' };
 const VERDICT_TONE = { no_dm_needed: 'good', partly: 'warn' };
 
 const tag = (label, tone = '') => `<span class="rc-tag ${tone}">${escapeHtml(label)}</span>`;
@@ -101,17 +100,16 @@ function repoRow(item) {
     ${tag(label, tone)} ${link(`https://github.com/${item.repo}`, item.repo)}
     ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
     <p class="rc-note">${escapeHtml(repoSummary(item))}</p>
-    ${item.inPost ? '' : '<p class="rc-note">Suggested by Gemini, not named in the post. Check that it is the same project.</p>'}
+    ${item.inPost ? '' : '<p class="rc-note">Gemini\'s guess, not named like this in the post. Check that it is the same project.</p>'}
   </div>`;
 }
 
-function resultsHtml({ analysis, repos, searches, error }) {
-  const searched = searches.length > 0;
+function resultsHtml({ context, analysis, repos, error }) {
   const cards = [];
 
   if (!analysis) {
-    cards.push(`<section class="card panel"><h2>The claims were not checked</h2>
-      <p class="rc-notice">Gemini could not check this post (${escapeHtml(error.replace(/\.+$/, ''))}). You can still take the post to another AI with the prompt below.</p></section>`);
+    cards.push(`<section class="card panel"><h2>Gemini could not unpack this post</h2>
+      <p class="rc-notice">The error was: ${escapeHtml(error.replace(/\.+$/, ''))}. You can still take the post to another AI with the prompt below, which asks it to verify the claims.</p></section>`);
   } else {
     cards.push(`<section class="card panel"><h2>${escapeHtml(analysis.title)}</h2>
       <p>${escapeHtml(analysis.what_it_is)}</p>
@@ -121,7 +119,7 @@ function resultsHtml({ analysis, repos, searches, error }) {
     </section>`);
 
     const route = analysis.free_route || {};
-    const links = (route.links || []).filter((item) => safeUrl(item.url));
+    const links = linksInPost(route.links, context);
     cards.push(`<section class="card panel"><h2>Can you skip the DM?</h2>
       <p>${tag(VERDICT_LABELS[route.verdict] || 'Unclear', VERDICT_TONE[route.verdict])}</p>
       <p>${escapeHtml(route.explanation)}</p>
@@ -129,18 +127,12 @@ function resultsHtml({ analysis, repos, searches, error }) {
       ${links.length ? `<h3>Links</h3><ul class="rc-list">${links.map((item) => `<li>${link(safeUrl(item.url), item.label || item.url)}</li>`).join('')}</ul>` : ''}
     </section>`);
 
-    const claims = claimsFor(analysis, searched);
-    cards.push(`<section class="card panel"><h2>What they claim</h2>
-      ${searched
-        ? '<p class="hint">Gemini checked these with Google Search. It can be wrong, so open the source for anything that matters.</p>'
-        : '<p class="rc-notice">Gemini answered without searching the web, so none of these claims have been checked.</p>'}
-      ${claims.map((item) => `<div class="rc-row">
-        ${tag(STATUS_LABELS[item.status], STATUS_TONE[item.status])}
+    cards.push(`<section class="card panel"><h2>Claims to verify</h2>
+      <p class="hint">Not checked yet. The prompt below asks the next AI to verify these with a web search.</p>
+      ${(analysis.claims || []).map((item) => `<div class="rc-row">
         <p><strong>${escapeHtml(item.claim)}</strong></p>
-        ${searched && item.evidence ? `<p>${escapeHtml(item.evidence)}</p>` : ''}
-        ${safeUrl(item.source_url) ? `<p>${link(safeUrl(item.source_url), `Source: ${new URL(safeUrl(item.source_url)).hostname}`)}</p>` : ''}
+        ${item.how_to_check ? `<p class="rc-note">${escapeHtml(item.how_to_check)}</p>` : ''}
       </div>`).join('') || '<p class="empty">No checkable claims found.</p>'}
-      ${searched ? `<h3>Google searches used</h3><p class="rc-note">${searches.map((query) => link(`https://www.google.com/search?q=${encodeURIComponent(query)}`, query)).join(' &nbsp; ')}</p>` : ''}
     </section>`);
   }
 
@@ -232,7 +224,7 @@ export function render(root, { api, toast, navigate, solution }) {
     current = check;
     resultsEl.innerHTML = resultsHtml(check);
     resultsEl.hidden = false;
-    $('#handover').value = buildHandover({ ...check, searched: check.searches.length > 0 });
+    $('#handover').value = buildHandover(check);
     resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -259,21 +251,18 @@ export function render(root, { api, toast, navigate, solution }) {
     if (!context) return toast("Paste Meta AI's answer first.");
     const button = $('#checkBtn');
     button.disabled = true;
-    button.textContent = 'Checking… this can take a minute';
+    button.textContent = 'Checking… this can take a moment';
     let analysis = null;
-    let searches = [];
     let error = '';
     try {
-      const result = await api.generate({ solutionId: solution.id, text: `MY GOAL: ${goal || '(none given)'}\n\n${context}` });
-      analysis = result.output;
-      searches = result.searches || [];
+      analysis = (await api.generate({ solutionId: solution.id, text: `MY GOAL: ${goal || '(none given)'}\n\n${context}` })).output;
     } catch (err) {
       error = err.message;
     }
     const repos = await Promise.all(findRepos(context, analysis?.github_repos).map(checkRepo));
     button.disabled = false;
     button.textContent = 'Check this post';
-    if (root.contains(resultsEl)) show({ context, goal, analysis, repos, searches, error });
+    if (root.contains(resultsEl)) show({ context, goal, analysis, repos, error });
   });
 
   resultsEl.addEventListener('click', async (event) => {
@@ -302,7 +291,7 @@ export function render(root, { api, toast, navigate, solution }) {
       const { payload } = saved.find((row) => String(row.id) === open);
       contextEl.value = payload.context || '';
       goalEl.value = payload.goal || '';
-      show({ ...payload, repos: payload.repos || [], searches: payload.searches || [] });
+      show({ ...payload, repos: payload.repos || [] });
     }
     if (remove && confirm('Delete this saved check for everyone?')) {
       try {

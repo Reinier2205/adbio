@@ -11,18 +11,10 @@ export const AIS = {
   'meta-ai': { name: 'Meta AI', app: 'Meta AI', url: 'https://www.meta.ai/' },
 };
 
-export const STATUS_LABELS = {
-  supported: 'Backed up',
-  partly: 'Partly true',
-  contradicted: 'Contradicted',
-  unverified: 'No proof found',
-  not_checked: 'Not checked',
-};
-
 export const VERDICT_LABELS = {
-  no_dm_needed: 'No DM needed',
-  partly: 'Some of it is public',
-  dm_needed: 'Could not find it publicly',
+  no_dm_needed: 'Probably no DM needed',
+  partly: 'The post gives some leads',
+  dm_needed: 'No public leads in the post',
 };
 
 const CLOSING = 'What would you like to do with this information? I can help you analyze it, explain it, reverse-engineer it, write code based on it, or create a tutorial from it.';
@@ -65,11 +57,13 @@ export function findRepos(text, suggested = [], max = 5) {
   return [...seen.values()].slice(0, max);
 }
 
-/** Without a web search nothing was verified, so no claim may keep a verdict. */
-export function claimsFor(analysis, searched) {
-  return list(analysis?.claims).map((item) => (searched
-    ? { ...item, status: STATUS_LABELS[item.status] ? item.status : 'unverified' }
-    : { ...item, status: 'not_checked', source_url: '' }));
+/** Gemini cannot search, so a URL that is not in the pasted text may be invented: drop it. */
+export function linksInPost(links, text) {
+  const source = String(text || '').toLowerCase();
+  return list(links).filter((item) => {
+    const url = safeUrl(item.url);
+    return url && source.includes(url.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''));
+  });
 }
 
 export function repoSummary(item) {
@@ -85,7 +79,7 @@ export function repoSummary(item) {
 }
 
 /** The prompt the person takes to another AI. The pasted context goes in untouched. */
-export function buildHandover({ context, goal, analysis, repos = [], searched }) {
+export function buildHandover({ context, goal, analysis, repos = [] }) {
   const out = ['I found an Instagram post and want to explore it without messaging the creator. Below is what is known about it so far, followed by the full context.', ''];
   const section = (heading, lines) => {
     const rows = lines.filter(Boolean);
@@ -94,19 +88,13 @@ export function buildHandover({ context, goal, analysis, repos = [], searched })
 
   if (analysis) {
     section('What the post is', [analysis.what_it_is, analysis.creator_notes && `Creator: ${[analysis.creator_handle, analysis.creator_notes].filter(Boolean).join(' - ')}`]);
-    section(
-      searched ? 'Claims, checked by Gemini with Google Search' : 'Claims in the post (NOT checked yet)',
-      claimsFor(analysis, searched).map((item) => {
-        const url = safeUrl(item.source_url);
-        return `- [${STATUS_LABELS[item.status]}] ${item.claim}${searched && item.evidence ? ` Evidence: ${item.evidence}` : ''}${url ? ` (${url})` : ''}`;
-      }),
-    );
-    section('Where to find it without a DM', [
+    section('Claims to verify (nobody has checked these yet)', list(analysis.claims).map((item) => `- ${item.claim}${item.how_to_check ? ` How to check: ${item.how_to_check}` : ''}`));
+    section('Leads that may avoid a DM', [
       analysis.free_route?.explanation,
-      ...list(analysis.free_route?.links).map((link) => safeUrl(link.url) && `- ${link.label}: ${safeUrl(link.url)}`),
+      ...linksInPost(analysis.free_route?.links, context).map((link) => `- ${link.label}: ${safeUrl(link.url)}`),
     ]);
   }
-  section('GitHub repositories', repos.map((item) => `- https://github.com/${item.repo}: ${repoSummary(item)}${item.inPost ? '' : ' (suggested by Gemini, not named in the post)'}`));
+  section('GitHub repositories (looked up on GitHub)', repos.map((item) => `- https://github.com/${item.repo}: ${repoSummary(item)}${item.inPost ? '' : ' (suggested by Gemini, not named in the post)'}`));
   if (analysis) {
     section('Warning signs', list(analysis.red_flags).map((item) => `- ${item}`));
     section('Still unknown', list(analysis.missing_info).map((item) => `- ${item}`));
@@ -121,10 +109,12 @@ export function buildHandover({ context, goal, analysis, repos = [], searched })
     '</post_context>',
     '',
     '## What I need from you',
-    'Check anything above that matters before relying on it, and tell me where you disagree or cannot confirm it.',
+    'Use web search for steps 1 and 2. If you cannot search the web, say so and do not guess.',
+    '1. Verify the claims that matter. Mark each one as backed up, partly true, contradicted or no proof found, and link your source.',
+    '2. Find where the setup or guide is already public: official docs, the original GitHub repository or a free tutorial. Give me the links so I do not have to message the creator.',
+    goal ? `3. Help me with my goal: ${goal}` : '3. Summarise what this post is and what the creator is really offering.',
+    'Then ask me:',
   );
-  if (goal) out.push(`My goal: ${goal}`, 'Start on that now. When you are done, ask me:');
-  else out.push('Start with a short summary of what this post is and what the creator is claiming. Then ask me:');
   out.push(`"${CLOSING}"`);
   return out.join('\n');
 }
