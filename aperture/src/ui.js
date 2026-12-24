@@ -66,3 +66,60 @@ export function pretty(value) {
     return String(value ?? '');
   }
 }
+
+/** A small "look under the hood" toggle: closed until the person opens it. */
+export function peek(label, body, { open = false } = {}) {
+  return `<details class="peek"${open ? ' open' : ''}><summary>${escapeHtml(label)}</summary><div class="peek-body">${body}</div></details>`;
+}
+
+/**
+ * Guided workflow: a row of numbered steps with only the current one open.
+ * `steps` is [{ label, title, body }]. Any element with data-go="2" inside moves to step 2.
+ * Put the HTML on the page, then call bindSteps().
+ */
+export function stepsHtml(steps) {
+  return `
+    <nav class="steps" aria-label="Steps"><ol>
+      ${steps.map((step, i) => `<li><button type="button" data-go="${i + 1}"><span class="step-dot" aria-hidden="true"></span><span>${escapeHtml(step.label)}</span></button></li>`).join('')}
+    </ol></nav>
+    ${steps.map((step, i) => `<section class="card panel step-panel" data-step="${i + 1}" hidden>
+      <p class="eyebrow">Step ${i + 1} of ${steps.length}</p>
+      <h2 tabindex="-1">${escapeHtml(step.title)}</h2>
+      ${step.body}
+    </section>`).join('')}`;
+}
+
+/** `unlocked` is the last step that can be opened. Returns { go(step), unlock(step) }. */
+export function bindSteps(root, { unlocked = 1 } = {}) {
+  const panels = [...root.querySelectorAll('[data-step]')];
+  const buttons = [...root.querySelectorAll('.steps [data-go]')];
+  let current = 1;
+
+  function draw() {
+    panels.forEach((panel, i) => { panel.hidden = i + 1 !== current; });
+    buttons.forEach((button, i) => {
+      const step = i + 1;
+      const done = step < current;
+      button.disabled = step > unlocked;
+      button.classList.toggle('done', done);
+      button.querySelector('.step-dot').textContent = done ? '\u2713' : step;
+      if (step === current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+  }
+
+  function go(step) {
+    if (step > unlocked) return;
+    current = step;
+    draw();
+    panels[step - 1].querySelector('h2').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  root.querySelector('.steps').parentElement.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-go]');
+    if (target) go(Number(target.dataset.go));
+  });
+  draw();
+  return { go, unlock(step) { unlocked = step; draw(); } };
+}

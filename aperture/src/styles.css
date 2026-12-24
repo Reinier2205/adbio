@@ -143,6 +143,26 @@ textarea:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .preview { margin-top: 12px; max-height: 220px; max-width: 100%; object-fit: contain; border-radius: 8px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 
+/* Guided steps */
+.steps ol { list-style: none; margin: 0; padding: 0; display: flex; isolation: isolate; }
+.steps li { flex: 1; min-width: 0; position: relative; }
+.steps li + li::before { content: ""; position: absolute; top: 19px; right: 50%; width: 100%; height: 2px; background: #d2c6b4; z-index: -1; }
+.steps button { position: relative; width: 100%; border: 0; background: none; padding: 4px; display: grid; justify-items: center; gap: 6px; font-size: 13px; line-height: 1.3; color: var(--ink); cursor: pointer; }
+.steps button:disabled { color: var(--muted); cursor: not-allowed; }
+.steps button[aria-current] { font-weight: 750; }
+.step-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #d2c6b4; background: var(--paper); font-weight: 750; }
+.steps .done .step-dot { border-color: var(--ink); background: var(--ink); color: #fff; }
+.steps [aria-current] .step-dot { border-color: var(--accent); background: var(--accent); color: #fff; }
+.steps button:focus-visible, .peek summary:focus-visible { outline: 3px solid rgba(180, 83, 42, 0.45); outline-offset: 2px; border-radius: 8px; }
+.step-panel > h2 { font-size: 22px; letter-spacing: -0.02em; margin-bottom: 10px; outline: none; }
+
+.peek { margin-top: 12px; }
+.peek summary { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; font-weight: 650; cursor: pointer; list-style: none; }
+.peek summary::-webkit-details-marker { display: none; }
+.peek summary::before { content: "+"; font-size: 16px; color: var(--accent); }
+.peek[open] > summary::before { content: "\2212"; }
+.peek-body { padding: 14px 0 4px; }
+
 .history { display: grid; gap: 10px; }
 .history-item {
   min-width: 0;
@@ -192,6 +212,7 @@ textarea:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
   .panel { padding: 18px 16px; }
   .actions { gap: 8px; }
   .actions .button { flex: 1; min-width: 0; }
+  .steps button { padding: 4px 0; font-size: 12px; }
 }
 
 @media (max-width: 390px) {
