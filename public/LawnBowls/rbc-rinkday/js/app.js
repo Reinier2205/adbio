@@ -67,8 +67,8 @@ let shown = null; // The address on show, and how deep it is: Home is 0, a rink'
 let swiped = false;
 
 function find() {
-  const help = location.hash.match(/^#\/help(?:\/(\w+))?$/);
-  if (help) return { address: help[0], depth: help[1] ? 2 : 1, screen: helpScreen, params: [help[1]] };
+  const help = location.hash.match(/^#\/help(?:\/(\w+))?(?:\/(\w+))?$/);
+  if (help) return { address: help[0], depth: help[0].split('/').length - 1, screen: helpScreen, params: help.slice(1) };
   if (!person) return { address: 'sign-in', depth: 0, screen: signInScreen };
   if (person.test_player && location.hash === '#/test') return { address: '#/test', depth: 1, screen: testRoleScreen };
   if (!person.approved) return { address: 'waiting', depth: 0, screen: waitingScreen };
@@ -88,6 +88,7 @@ function show(next = find(), details = {}) {
     container.replaceChildren(node);
     document.title = title === 'Home' ? config.appName : `${title} · ${config.appName}`;
     scrollTo(0, 0);
+    node.querySelector('[data-start]')?.scrollIntoView();
     if (!first) node.querySelector('h1').focus({ preventScroll: true });
   };
   shown = next;

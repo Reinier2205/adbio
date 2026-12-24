@@ -19,7 +19,7 @@ export function historyScreen({ params: [id], person, expired }) {
       if (!profile) return body.replaceChildren(problem({ message: 'That player no longer exists.' }));
       if (!isMe) heading.textContent = profile.name;
       about.textContent = isMe ? `${profile.name}, ${profile.grade}` : profile.grade;
-      body.replaceChildren(...history(profile));
+      body.replaceChildren(...history(profile, isMe));
     } catch (error) {
       if (error.signedOut) expired(error);
       else body.replaceChildren(problem(error, error.refused ? undefined : load));
@@ -34,13 +34,14 @@ export function historyScreen({ params: [id], person, expired }) {
   };
 }
 
-function history({ entries, games, won, lost, average_margin: margin }) {
+function history({ entries, games, won, lost, average_margin: margin }, isMe) {
   const fact = (name, value) => el('div', {}, el('dt', { class: 'soft' }, name), el('dd', {}, value));
   const values = entries.map(({ handicap }) => handicap);
   const drawn = games - won - lost;
   return [
     el('p', { class: 'handicap-now' }, el('span', { class: 'score-final' }, oneDecimal(entries.at(-1).handicap)),
       el('span', { class: 'soft' }, 'Handicap now. Down is better.')),
+    isMe && el('a', { class: 'text-link', href: '#/help/numbers/mine' }, 'How is my handicap worked out?'),
     new Set(values).size > 1 && handicapChart(values),
     games > 0 ? el('dl', { class: 'facts' },
       fact('Games', String(games)), fact('Won', String(won)), fact('Lost', String(lost)),

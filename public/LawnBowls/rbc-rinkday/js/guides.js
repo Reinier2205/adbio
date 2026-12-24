@@ -1,25 +1,46 @@
 // The words of "How to use the app" and "What’s coming". Names of buttons and headings go between ** and **,
 // and tests/guides.test.mjs checks that the app really has them.
-// A picture is ['row', title, details], ['button', label], ['plain', label], ['typed'] or ['result'].
+// A picture is ['row', title, details], ['button', label], ['plain', label], ['google', label], ['teams'], ['typed'] or ['result'].
+// "more" is the id of another guide that explains a step further, with a way back to that step.
+
+// What the app is for, on the first page.
+export const features = [
+  ['Where do I play?', 'See your rink, your team and who you play against.'],
+  ['Who won?', 'See the results of every rink on your own phone.'],
+  ['Will it be a fair game?', 'Weaker teams get bonus shots, so everyone has a chance.'],
+];
+
 export const guides = [
   {
     id: 'start', title: 'Getting started', about: 'Open the app and sign in for the first time', numbered: true,
-    intro: 'You do this only once. Take your time.',
+    intro: 'First, what the app does for you. Then how to get it on your phone.',
+    overview: {
+      title: 'What you can expect',
+      points: [
+        ['Before the game', 'You see your rink, your position and who you play with, at home on your own phone.'],
+        ['A fair game', 'The app works out bonus shots for the weaker team. A beginner and a strong player can enjoy the same game.'],
+        ['After the game', 'You see who won on every rink, and by how much.'],
+        ['Over time', 'You see all your games, and how your handicap goes up or down.'],
+        ['Almost nothing to do', 'Only the skip types in a score. Everyone else just looks.'],
+      ],
+    },
+    stepsTitle: 'How to start. You do this only once',
     parts: [
-      { title: 'Open the app', text: ['Tap the link the club sent you. On an iPhone, open it in Safari. On an Android phone, open it in Chrome.'] },
+      { title: 'Open the app', text: ['Tap the link the club sent you. It works on any phone, tablet or laptop, and in any browser.'] },
       {
         title: 'Put it on your home screen',
         text: [
           'Then you open it like any other app, and never have to look for the link again.',
-          'iPhone: tap the Share button, a square with an arrow pointing up. If you do not see it, tap the three dots first. Then choose “Add to Home Screen”.',
-          'Android: tap the three dots at the top. Then choose “Add to Home screen”.',
+          'On an iPhone, in Safari: tap the Share button, a square with an arrow pointing up. If you do not see it, tap the three dots first. Then choose “Add to Home Screen”.',
+          'On an Android phone, in Chrome: tap the three dots at the top. Then choose “Add to Home screen”.',
           'Now close this page and open the app from its new picture.',
+          'Can’t find it? Skip this step. The link always works too.',
         ],
       },
       {
         title: 'Sign in',
         text: ['Tap **Sign in with Google** and choose your own Gmail address. If Google asks for a password, it is your Google password. The club never sees it.'],
-        picture: ['plain', 'Sign in with Google'],
+        picture: ['google', 'Sign in with Google'],
       },
       {
         title: 'Say who you are',
@@ -42,6 +63,11 @@ export const guides = [
         text: ['Open the app and look for **Your rink**. Tap it to see who plays with you and against you.', 'If it is not there, the convenor has not put you in the draw yet.'],
         picture: ['row', 'Rink A1, lead for Teal', 'Saturday morning'],
       },
+      {
+        title: 'Are you Teal or Gold?',
+        text: ['Two teams play on every rink. The app calls one team Teal and the other team Gold. They are only names, so that everyone knows which score belongs to which team.', 'Your rink’s page shows both teams, with your own name in bold.'],
+        picture: ['teams'],
+      },
       { title: 'Enjoy your game', text: ['After the game, the skip enters the score. You will see it on your rink’s page.'] },
       {
         title: 'See the results',
@@ -51,12 +77,13 @@ export const guides = [
         title: 'Look at your handicap',
         text: ['On the first screen, tap **My handicap**. You see your games, and every time your handicap changed.'],
         picture: ['row', 'My handicap', 'Now 6.4'],
+        more: { id: 'numbers', label: 'How is my handicap worked out?' },
       },
     ],
   },
   {
-    id: 'skip', title: 'When you are the skip', about: 'Enter the score after the game', numbered: true,
-    intro: 'Either skip can do this. Once per rink is enough. In singles, either player can do it.',
+    id: 'skip', title: 'The skip enters the score', about: 'What to do after the game when you are the skip', numbered: true,
+    intro: 'After the game, the skip types the score into the app. That is how everyone gets to see the results. Either skip can do it, and once per rink is enough. In singles, either player can do it.',
     parts: [
       {
         title: 'Open your rink',
@@ -94,18 +121,25 @@ export const guides = [
     intro: 'The app does all the sums. This is what they mean.',
     parts: [
       { title: 'Your handicap', text: ['It shows how strong a player is. Lower is better. The strongest players are 1, and new players start at 10.'] },
-      { title: 'Bonus shots', text: ['The app adds up the handicaps of each team. The weaker team gets a few extra shots, so that everyone has a fair chance.'] },
+      { title: 'Bonus shots', text: [
+        'The app adds up the handicaps of the players in each team. The team with the higher total is the weaker team, and gets half of the difference as bonus shots.',
+        'For example: Teal adds up to 30 and Gold to 18. The difference is 12, so Teal gets 6 bonus shots.',
+      ] },
       {
         title: 'Who wins',
         text: [
           'The bonus shots are added after the game. A team can be behind on the scoreboard and still win.',
-          'Here Teal scored 17 and Gold scored 21. Teal gets 6 bonus shots, which makes 23. So Teal won by 2.',
+          'In our example, Teal scored 17 and Gold scored 21. With the 6 bonus shots, Teal has 23. So Teal won by 2.',
         ],
         picture: ['result'],
       },
       {
         title: 'How your handicap changes',
-        text: ['If you win, it goes down a little. If you lose, it goes up a little. The bigger the win, the bigger the change. If both teams end on the same score, it stays the same.'],
+        text: [
+          'If you win, it goes down a little. If you lose, it goes up a little. Each shot you win or lose by counts 0.1.',
+          'Teal won by 2, so each Teal player goes down 0.2 and each Gold player goes up 0.2. A Teal player on 6.4 is now on 6.2.',
+          'It never changes by more than 1.0 in one game, and it always stays between 1 and 10. If both teams end on the same score, nothing changes.',
+        ],
       },
     ],
   },
@@ -197,6 +231,6 @@ export const coming = {
       ],
     },
     { title: 'The app in Afrikaans', text: ['You would choose English or Afrikaans, and every screen would follow.'] },
-    { title: 'Your idea', text: ['Is something difficult, or missing? Please tell the convenor. That is how we decide what to do next.'] },
+    { title: 'Your idea', text: ['Is something difficult, or missing? Please tell us. That is how we decide what to do next.'] },
   ],
 };
