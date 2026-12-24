@@ -3,11 +3,11 @@
 // A picture is ['row', title, details], ['button', label], ['plain', label], ['google', label], ['teams'], ['typed'] or ['result'].
 // "more" is the id of another guide that explains a step further, with a way back to that step.
 
-// What the app is for, on the first page.
+// What the app is for, on the first page: a question, its answer and an icon.
 export const features = [
-  ['Where do I play?', 'See your rink, your team and who you play against.'],
-  ['Who won?', 'See the results of every rink on your own phone.'],
-  ['Will it be a fair game?', 'Weaker teams get bonus shots, so everyone has a chance.'],
+  ['Where do I play?', 'See your rink, your team and who you play against.', 'place'],
+  ['Who won?', 'See the results of every rink on your own phone.', 'cup'],
+  ['Will it be a fair game?', 'Weaker teams get bonus shots, so everyone has a chance.', 'scales'],
 ];
 
 export const guides = [

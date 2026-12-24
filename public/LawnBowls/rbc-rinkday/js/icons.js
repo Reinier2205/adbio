@@ -6,6 +6,9 @@ const drawings = {
   search: line('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
   clear: line('<path d="M6 6l12 12M18 6L6 18"/>'),
   download: line('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  place: line('<path d="M12 21c4.5-4.6 7-8.2 7-11.2A7 7 0 0 0 5 9.8C5 12.8 7.5 16.4 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>'),
+  cup: line('<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0zM7.5 5.5H4.5c0 3 1 4.7 3.3 5M16.5 5.5h3c0 3-1 4.7-3.3 5M12 14v5M8.5 20h7"/>'),
+  scales: line('<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5h5zM19 7l-2.5 6.5h5z"/>'),
   tick: '<svg class="icon tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12.5l5.5 5.5L20 6.5"/></svg>',
   // A bowl resting beside the jack.
   mark: `<svg class="mark" viewBox="4 12 59 44" aria-hidden="true">
