@@ -40,17 +40,29 @@ function renderMissing(app) {
   bindInternalLinks(app, navigate);
 }
 
+/** The picture an iPhone uses when someone adds this page to their Home Screen. */
+function setHomeIcon(href) {
+  document.querySelector('link[rel="apple-touch-icon"]')?.remove();
+  if (!href) return;
+  const link = document.createElement('link');
+  link.rel = 'apple-touch-icon';
+  link.href = href;
+  document.head.append(link);
+}
+
 function route() {
   const app = document.querySelector('#app');
   const path = location.pathname.replace(/\/$/, '') || '/';
   if (path === '/') {
     document.title = 'Aperture';
+    setHomeIcon();
     renderHub(app);
     return;
   }
   const match = path.match(/^\/s\/([^/]+)$/);
   const solution = match && solutions.find((item) => item.id === match[1]);
   document.title = `${solution ? solution.title : 'Page not found'} | Aperture`;
+  setHomeIcon(solution?.homeIcon);
   if (!solution) {
     renderMissing(app);
     return;

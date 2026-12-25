@@ -67,7 +67,7 @@ Change the model with `vars.GEMINI_MODEL` in `wrangler.jsonc` (default `gemini-2
 
 Optional `gemini` settings in `manifest.json` change the call for one solution: `maxOutputTokens` (default 2048), `timeoutMs` per try (default 45000), `attempts` (default 1, retries only when Gemini is slow or busy) and `thinkingLevel` (e.g. `LOW` for quicker answers). See `solutions/reel-check`.
 
-On the home page, `action` in `manifest.json` is the card's link text, `icon` picks one from `src/ui.js`, and `"more": true` moves the card under **More tools**.
+On the home page, `action` in `manifest.json` is the card's link text, `icon` picks one from `src/ui.js`, `homeIcon` is an optional 180x180 picture for the iPhone Home Screen, and `"more": true` moves the card under **More tools**.
 
 For a guided page, use `stepsHtml`, `bindSteps` and `peek` from `src/ui.js`: numbered steps with one open at a time, and small buttons that hide prompts and details.
 
