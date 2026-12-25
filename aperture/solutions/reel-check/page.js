@@ -362,7 +362,7 @@ export function render(root, { api, toast, navigate, solution }) {
     form.hidden = true;
     heading.textContent = "Something's cooking";
     window.scrollTo({ top: 0 });
-    const stopWaiting = startWaiting($('#waiting'), context, { backupAfterMs: solution.backup?.afterMs });
+    const stopWaiting = startWaiting($('#waiting'), context);
     let analysis = null;
     let error = '';
     try {

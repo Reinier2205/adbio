@@ -88,7 +88,7 @@ const POT = `<svg viewBox="0 0 200 150" aria-hidden="true">
 </svg>`;
 
 /** Start the show inside `el`. Returns a function that stops it. */
-export function startWaiting(el, text, { backupAfterMs = Infinity } = {}) {
+export function startWaiting(el, text) {
   const theme = pickTheme(text);
   const lines = waitingLines(text);
   el.innerHTML = `<div class="rc-wait" data-theme="${theme.id}">
@@ -110,9 +110,9 @@ export function startWaiting(el, text, { backupAfterMs = Infinity } = {}) {
   };
   next();
   const timer = setInterval(next, 3200);
-  const slow = Number.isFinite(backupAfterMs) && setTimeout(() => {
-    note.textContent = "It's a bit slow today, so I've asked a second helper too.";
-  }, backupAfterMs + 1000);
+  const slow = setTimeout(() => {
+    note.textContent = "It's a bit slow today, but I'm still on it. Please keep this page open.";
+  }, 30_000);
   return () => {
     clearInterval(timer);
     clearTimeout(slow);
