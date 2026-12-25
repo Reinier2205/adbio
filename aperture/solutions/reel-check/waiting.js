@@ -46,7 +46,8 @@ export function pickTheme(text) {
 export function waitingLines(text) {
   const { lines } = pickTheme(text);
   const handle = text.match(/(?<![\w.])@[a-z0-9_](?:[\w.]{0,28}\w)?/i)?.[0];
-  const topic = handle ? [lines[0], `Reading what ${handle} shared`, ...lines.slice(1)] : lines;
+  // A long name would wrap and make the screen jump.
+  const topic = handle && handle.length <= 18 ? [lines[0], `Reading ${handle}'s post`, ...lines.slice(1)] : lines;
   return topic.flatMap((line, i) => (COOKING[i] ? [line, COOKING[i]] : [line]));
 }
 
@@ -58,7 +59,7 @@ export const WAITING_STYLES = `
   .rc-bubble { animation: rc-bubble 1.8s ease-in infinite; transform-box: fill-box; transform-origin: center; }
   .rc-flame { animation: rc-flame .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
   .rc-bit { position: absolute; left: 50%; bottom: 100px; font-size: 27px; line-height: 1; opacity: 0; animation: rc-rise 3.6s ease-out infinite; }
-  .step-panel .rc-line { margin: 16px 0 6px; min-height: 28px; font-size: 19px; font-weight: 700; color: var(--accent); }
+  .step-panel .rc-line { margin: 16px 0 6px; min-height: 28px; font-size: 18px; font-weight: 700; color: var(--accent); }
   .rc-line span { display: inline-block; animation: rc-in .35s ease-out; }
   .rc-line i { font-style: normal; animation: rc-dot 1.2s infinite; }
   .rc-line i:nth-of-type(2) { animation-delay: .2s; }
