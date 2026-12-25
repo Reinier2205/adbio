@@ -94,7 +94,7 @@ export function buildHandover({ context, goal, analysis, repos = [] }) {
       ...linksInPost(analysis.free_route?.links, context).map((link) => `- ${link.label}: ${safeUrl(link.url)}`),
     ]);
   }
-  section('GitHub repositories (looked up on GitHub)', repos.map((item) => `- https://github.com/${item.repo}: ${repoSummary(item)}${item.inPost ? '' : ' (suggested by Gemini, not named in the post)'}`));
+  section('GitHub repositories (looked up on GitHub)', repos.map((item) => `- https://github.com/${item.repo}: ${repoSummary(item)}${item.inPost ? '' : ' (suggested by an AI, not named in the post)'}`));
   if (analysis) {
     section('Warning signs', list(analysis.red_flags).map((item) => `- ${item}`));
     section('Still unknown', list(analysis.missing_info).map((item) => `- ${item}`));

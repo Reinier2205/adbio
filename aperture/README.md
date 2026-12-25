@@ -65,7 +65,7 @@ Change the model with `vars.GEMINI_MODEL` in `wrangler.jsonc` (default `gemini-2
 
 `{{input_text}}` in `prompt.md` is replaced with the text the page sends. Images are attached as Gemini inline data. The browser only calls `/api/generate`; it never sees the API key.
 
-Optional `gemini` settings in `manifest.json` change the call for one solution: `maxOutputTokens` (default 2048), `timeoutMs` per try (default 45000), `attempts` (default 1, retries only when Gemini is slow or busy) and `thinkingLevel` (e.g. `LOW` for quicker answers). See `solutions/reel-check`.
+Optional `gemini` settings in `manifest.json` change the call for one solution: `maxOutputTokens` (default 2048), `timeoutMs` (default 45000) and `thinkingLevel` (e.g. `LOW` for quicker answers). `backup` names a Cloudflare Workers AI `model` that starts when Gemini fails or has not answered after `afterMs`; the first answer wins. It is text only and uses the account's free daily Workers AI allowance. See `solutions/reel-check`.
 
 On the home page, `action` in `manifest.json` is the card's link text, `icon` picks one from `src/ui.js`, `homeIcon` is an optional 180x180 picture for the iPhone Home Screen, and `"more": true` moves the card under **More tools**.
 

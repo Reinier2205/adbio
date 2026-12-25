@@ -1,5 +1,7 @@
 ﻿import { getSolution, isWhatsAppSolution } from './catalog.js';
 import { generateWithGemini } from './gemini.js';
+import { withBackup } from './with-backup.js';
+import { generateWithWorkersAI } from './workers-ai.js';
 import { verifyWebhook, handleIncoming } from './whatsapp.js';
 
 const MAX_IMAGE_CHARS = 5_500_000;
@@ -57,7 +59,7 @@ async function handleGenerate(request, env) {
   const prompt = fillPrompt(solution.prompt, text);
 
   try {
-    const output = await generateWithGemini({
+    const askGemini = () => generateWithGemini({
       apiKey,
       model,
       prompt,
@@ -66,6 +68,15 @@ async function handleGenerate(request, env) {
       mimeType,
       ...solution.manifest.gemini,
     });
+    const { backup } = solution.manifest;
+    if (!backup || !env.AI || imageBase64) return json({ solutionId, output: await askGemini() });
+
+    const { output, by } = await withBackup(
+      askGemini,
+      () => generateWithWorkersAI({ ai: env.AI, model: backup.model, prompt, schema: solution.schema }),
+      { afterMs: backup.afterMs },
+    );
+    console.log(JSON.stringify({ event: 'answered', solutionId, by }));
     return json({ solutionId, output });
   } catch (err) {
     console.error(JSON.stringify({ event: 'gemini_error', message: String(err?.message || err) }));
