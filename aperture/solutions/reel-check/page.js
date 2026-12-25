@@ -360,7 +360,7 @@ export function render(root, { api, toast, navigate, solution }) {
     const title = heading.textContent;
     button.disabled = true;
     form.hidden = true;
-    heading.textContent = "Something's cooking";
+    heading.textContent = 'Unpacking your post';
     window.scrollTo({ top: 0 });
     const stopWaiting = startWaiting($('#waiting'), context);
     let analysis = null;
