@@ -2,7 +2,7 @@ import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } fro
 import { AIS, VERDICT_LABELS, buildHandover, findRepos, linksInPost, safeUrl } from './logic.js';
 
 // The prompt people copy into Meta AI on the Instagram post.
-const META_AI_PROMPT = `Paste the FULL CONTEXT of this Instagram post so I can copy it for another AI.
+const META_AI_PROMPT = `Paste the FULL CONTEXT of this post so I can copy it for another AI.
 
 Include everything available:
 - Caption text
@@ -15,6 +15,35 @@ Include everything available:
 - AI label if present
 
 Put everything in one single block that I can copy. Don't summarise it, and don't add anything before or after the block.`;
+
+// Opened by the iPhone shortcut: #paste goes straight to step 2.
+const PASTE_HASH = '#paste';
+
+/** One-time setup for people who want to start from Instagram or Facebook. */
+const shortcutHtml = () => `
+  <p>Then you can start from any post, without coming here first. You only do this once.</p>
+  <h3>1. Make the shortcut</h3>
+  <ol class="step-list">
+    <li>Open the <strong>Shortcuts</strong> app and tap <strong>+</strong>. Name it <strong>Reel Check</strong>.</li>
+    <li>Search for <strong>Choose from Menu</strong> and add it. Name the two choices <strong>Copy message</strong> and <strong>Check the answer</strong>.</li>
+    <li>Add <strong>Text</strong> and drag it under Copy message. Paste the message in it.
+      <div class="actions"><button class="button secondary" type="button" data-copy-message>Copy the message</button></div></li>
+    <li>Add <strong>Copy to Clipboard</strong> and drag it under that Text.</li>
+    <li>Add <strong>Open URLs</strong> and drag it under Check the answer. Paste the link in it.
+      <div class="actions"><button class="button secondary" type="button" data-copy-link>Copy the link</button></div></li>
+  </ol>
+  <h3>2. Choose how to start it</h3>
+  <ul class="step-list">
+    <li><strong>Double-tap the back of your phone:</strong> Settings, Accessibility, Touch, Back Tap, Double Tap, then Reel Check.</li>
+    <li><strong>Action button</strong> (iPhone 15 Pro and later): Settings, Action Button, swipe to Shortcut, then Reel Check.</li>
+    <li><strong>Your voice:</strong> say "Siri, Reel Check".</li>
+  </ul>
+  <h3>3. Use it</h3>
+  <ol class="step-list">
+    <li>See a post? Start the shortcut and tap <strong>Copy message</strong>.</li>
+    <li>Paste it to Meta AI on that post, then copy the answer.</li>
+    <li>Start the shortcut again, tap <strong>Check the answer</strong>, then <strong>Paste and check</strong>.</li>
+  </ol>`;
 
 const STYLES = `
   .rc-prompt { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; background: #f6f1e8; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
@@ -32,6 +61,7 @@ const STYLES = `
   .rc-link { color: var(--accent); font-weight: 650; }
   .rc-notice { border-left: 4px solid var(--gold); background: #faf3e4; padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
   .rc-handover { min-height: 260px; }
+  .step-list .actions { margin: 8px 0 10px; }
   @media (max-width: 700px) { .rc-apps .button { flex: 1 1 40%; } }
   .rc-apps .button { text-align: center; }
   .rc-saved { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; }
@@ -178,14 +208,15 @@ export function render(root, { api, toast, navigate, solution }) {
       body: `
         <ol class="step-list">
           <li>Tap <strong>Copy message</strong>.</li>
-          <li>Open the reel on Instagram, tap Meta AI, and paste the message.</li>
+          <li>Open the post on Instagram or Facebook, tap Meta AI, and paste the message.</li>
           <li>Copy everything it says, then come back here.</li>
         </ol>
         <div class="actions">
           <button class="button primary" type="button" id="copyMeta">Copy message</button>
           <button class="button secondary" type="button" data-go="2">Done, next</button>
         </div>
-        ${peek("See what you're copying", `<pre class="rc-prompt">${escapeHtml(META_AI_PROMPT)}</pre>`)}`,
+        ${peek("See what you're copying", `<pre class="rc-prompt">${escapeHtml(META_AI_PROMPT)}</pre>`)}
+        ${peek('Make it quicker on iPhone', shortcutHtml())}`,
     },
     {
       label: 'Paste it',
@@ -200,7 +231,7 @@ export function render(root, { api, toast, navigate, solution }) {
         </label>
         <div class="actions">
           <button class="button secondary" type="button" data-go="1">Back</button>
-          <button class="button primary" type="button" id="checkBtn">Check it for me</button>
+          <button class="button primary" type="button" id="checkBtn">Paste and check</button>
         </div>`,
     },
     {
@@ -270,20 +301,49 @@ export function render(root, { api, toast, navigate, solution }) {
 
   $('#copyMeta').addEventListener('click', () => copy(META_AI_PROMPT, 'Copied! Now paste it to Meta AI.'));
 
+  $('[data-copy-message]').addEventListener('click', () => copy(META_AI_PROMPT, 'Copied! Now paste it in the Text box.'));
+  $('[data-copy-link]').addEventListener('click', () => copy(`${location.origin}/s/${solution.id}${PASTE_HASH}`, 'Copied! Now paste it in Open URLs.'));
+
+  // With an empty box, the button pastes for you first.
+  const labelCheck = () => { $('#checkBtn').textContent = contextEl.value.trim() ? 'Check it for me' : 'Paste and check'; };
+
   // Changed input makes the old results stale, so close the later steps again.
-  [contextEl, goalEl].forEach((el) => el.addEventListener('input', () => steps.unlock(2)));
+  [contextEl, goalEl].forEach((el) => el.addEventListener('input', () => { steps.unlock(2); labelCheck(); }));
+
+  /** Fill the box from the clipboard. Returns false, with a hint, when there is nothing useful to paste. */
+  async function pasteAnswer() {
+    let text = '';
+    try {
+      text = (await navigator.clipboard.readText()).trim();
+    } catch {
+      toast('Tap in the box and paste it there.');
+      return false;
+    }
+    if (!text) {
+      toast('Nothing to paste yet. Copy what Meta AI said first.');
+      return false;
+    }
+    if (text.startsWith(META_AI_PROMPT.slice(0, 40))) {
+      toast("That's the message for Meta AI. Copy its answer first.");
+      return false;
+    }
+    contextEl.value = text;
+    steps.unlock(2);
+    return true;
+  }
 
   $('#restartBtn').addEventListener('click', () => {
     contextEl.value = '';
     goalEl.value = '';
+    labelCheck();
     steps.go(1);
     steps.unlock(2);
   });
 
   $('#checkBtn').addEventListener('click', async () => {
+    if (!contextEl.value.trim() && !(await pasteAnswer())) return;
     const context = contextEl.value.trim();
     const goal = goalEl.value.trim();
-    if (!context) return toast("Paste what Meta AI said first.");
     const button = $('#checkBtn');
     button.disabled = true;
     button.textContent = 'Having a look…';
@@ -298,7 +358,7 @@ export function render(root, { api, toast, navigate, solution }) {
     const repos = await Promise.all(findRepos(context, analysis?.github_repos).map(checkRepo));
     clearTimeout(slow);
     button.disabled = false;
-    button.textContent = 'Check it for me';
+    labelCheck();
     if (root.contains(resultsEl)) show({ context, goal, analysis, repos, error });
   });
 
@@ -334,6 +394,7 @@ export function render(root, { api, toast, navigate, solution }) {
       const { payload } = saved.find((row) => String(row.id) === open);
       contextEl.value = payload.context || '';
       goalEl.value = payload.goal || '';
+      labelCheck();
       show({ ...payload, repos: payload.repos || [] });
     }
     if (remove && confirm('Delete this for everyone?')) {
@@ -347,5 +408,6 @@ export function render(root, { api, toast, navigate, solution }) {
     }
   });
 
+  if (location.hash === PASTE_HASH) steps.go(2);
   loadHistory();
 }

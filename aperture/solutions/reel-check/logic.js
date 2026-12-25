@@ -80,7 +80,7 @@ export function repoSummary(item) {
 
 /** The prompt the person takes to another AI. The pasted context goes in untouched. */
 export function buildHandover({ context, goal, analysis, repos = [] }) {
-  const out = ['I found an Instagram post and want to explore it without messaging the creator. Below is what is known about it so far, followed by the full context.', ''];
+  const out = ['I found a social media post and want to explore it without messaging the creator. Below is what is known about it so far, followed by the full context.', ''];
   const section = (heading, lines) => {
     const rows = lines.filter(Boolean);
     if (rows.length) out.push(`## ${heading}`, ...rows, '');
