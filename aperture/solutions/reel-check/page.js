@@ -14,14 +14,7 @@ Include everything available:
 - Links in the bio, and any GitHub repos, tools or websites mentioned
 - AI label if present
 
-Then format it into a single block that I can copy.
-
-After that, create a new prompt for the destination AI that:
-1. Summarizes what this post actually is and what the creator is doing/claiming
-2. States what format the data is in
-3. Ends with: "What would you like to do with this information? I can help you analyze it, explain it, reverse-engineer it, write code based on it, or create a tutorial from it."
-
-Make it ready for me to copy and paste into Claude, Gemini, ChatGPT, or the Meta AI app.`;
+Put everything in one single block that I can copy. Don't summarise it, and don't add anything before or after the block.`;
 
 const STYLES = `
   .rc-prompt { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; background: #f6f1e8; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
