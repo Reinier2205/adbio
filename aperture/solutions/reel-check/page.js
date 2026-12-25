@@ -19,11 +19,16 @@ Put everything in one single block that I can copy. Don't summarise it, and don'
 // Opened by the iPhone shortcut: #paste goes straight to step 2.
 const PASTE_HASH = '#paste';
 
+// Reinier's shared copy. It has the Meta AI message inside, so share a new one if META_AI_PROMPT changes.
+const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/eda511e4a006443a9c87d70a21f16b26';
+
 /** One-time setup for people who want to start from Instagram or Facebook. */
 const shortcutHtml = () => `
   <p>Then you can start from any post, without coming here first. You only do this once.</p>
-  <h3>1. Make the shortcut</h3>
-  <ol class="step-list">
+  <h3>1. Add the shortcut</h3>
+  <div class="actions"><a class="button primary" href="${SHORTCUT_URL}" target="_blank" rel="noopener noreferrer">Add the shortcut</a></div>
+  <p class="rc-note">This opens Apple's Shortcuts page. Add it from there, then come back here.</p>
+  ${peek('Or build it yourself', `<ol class="step-list">
     <li>Open the <strong>Shortcuts</strong> app and tap <strong>+</strong>. Name it <strong>Reel Check</strong>.</li>
     <li>Search for <strong>Choose from Menu</strong> and add it. Name the two choices <strong>Copy message</strong> and <strong>Check the answer</strong>.</li>
     <li>Add <strong>Text</strong> and drag it under Copy message. Paste the message in it.
@@ -31,7 +36,7 @@ const shortcutHtml = () => `
     <li>Add <strong>Copy to Clipboard</strong> and drag it under that Text.</li>
     <li>Add <strong>Open URLs</strong> and drag it under Check the answer. Paste the link in it.
       <div class="actions"><button class="button secondary" type="button" data-copy-link>Copy the link</button></div></li>
-  </ol>
+  </ol>`)}
   <h3>2. Choose how to start it</h3>
   <ul class="step-list">
     <li><strong>Double-tap the back of your phone:</strong> Settings, Accessibility, Touch, Back Tap, Double Tap, then Reel Check.</li>
@@ -62,6 +67,7 @@ const STYLES = `
   .rc-notice { border-left: 4px solid var(--gold); background: #faf3e4; padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
   .rc-handover { min-height: 260px; }
   .step-list .actions { margin: 8px 0 10px; }
+  .step-panel .actions + .rc-note { margin-top: 8px; }
   @media (max-width: 700px) { .rc-apps .button { flex: 1 1 40%; } }
   .rc-apps .button { text-align: center; }
   .rc-saved { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; }
