@@ -1,5 +1,6 @@
 import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } from '../../src/ui.js';
 import { startWaiting, WAITING_STYLES } from './waiting.js';
+import { THEME_STYLES } from './theme.js';
 import { AIS, VERDICT_LABELS, buildHandover, findRepos, linksInPost, safeUrl } from './logic.js';
 
 // The prompt people copy into Meta AI on the Instagram post.
@@ -206,7 +207,7 @@ export function render(root, { api, toast, navigate, solution }) {
     subtitle: escapeHtml(solution.description),
     showBack: true,
     body: `
-      <style>${STYLES}${WAITING_STYLES}</style>
+      <style>${STYLES}${WAITING_STYLES}${THEME_STYLES}</style>
       <div class="stack">
         ${stepsHtml([
     {
