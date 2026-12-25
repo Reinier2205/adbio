@@ -29,7 +29,7 @@ const THEMES = [
     bits: ['📷', '🎞️', '🔍'], lines: ['Bringing it into focus', 'Zooming in', 'Checking the lighting', 'Developing the picture'] },
 ];
 const GENERAL = { id: 'general', bits: ['🔍', '✨', '💬'], lines: ['Having a good look', 'Joining the dots', 'Asking the right questions', 'Taking a closer look'] };
-const UNPACKING = ['Lifting the lid', 'Unpacking the details', 'Peeling back the layers', 'Checking what is inside', 'Laying out the pieces'];
+const UNPACKING = ['Warming up the hologram', 'Scanning the layers', 'Pulling the pieces apart', 'Decoding the small print', 'Putting it in plain words'];
 
 /** The topic mentioned most, as long as it comes up at least twice. */
 export function pickTheme(text) {
@@ -51,71 +51,70 @@ export function waitingLines(text) {
   return topic.flatMap((line, i) => (UNPACKING[i] ? [line, UNPACKING[i]] : [line]));
 }
 
+/** One lap around the hologram, as an ellipse: bigger and in front at the bottom, smaller and behind at the top. */
+const ORBIT = Array.from({ length: 25 }, (_, i) => {
+  const angle = (i / 24) * 2 * Math.PI;
+  const depth = Math.sin(angle);
+  return `${((i / 24) * 100).toFixed(2)}% { transform: translate(${(Math.cos(angle) * 122).toFixed(1)}px, ${(depth * 34).toFixed(1)}px) scale(${(0.88 + depth * 0.18).toFixed(2)}); opacity: ${(0.88 + depth * 0.12).toFixed(2)}; z-index: ${depth > 0 ? 3 : 1}; }`;
+}).join(' ');
+
 export const WAITING_STYLES = `
   .rc-wait { text-align: center; padding: 8px 0 14px; }
-  .rc-box { display: block; width: 100%; max-width: 300px; margin: 0 auto; overflow: visible; }
-  .rc-card, .rc-guide, .rc-star { animation: 6s cubic-bezier(.2, .7, .2, 1) infinite both; }
-  .rc-card { animation-name: rc-rise; }
-  .rc-card text { font-size: 19px; text-anchor: middle; dominant-baseline: central; }
-  .rc-guide { stroke-dasharray: 2 5; animation-name: rc-guide; }
-  .rc-star { animation: rc-star 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .rc-glow { animation: rc-glow 3s ease-in-out infinite; }
-  .step-panel .rc-line { margin: 16px 0 6px; min-height: 28px; font-size: 18px; font-weight: 700; color: var(--accent); }
+  .rc-stage { position: relative; height: 300px; overflow: hidden; border-radius: 18px; perspective: 900px; background: radial-gradient(ellipse 75% 55% at 50% 48%, #2a2f5e 0, #15172f 55%, #0b0c1b 100%); }
+  .rc-stage > * { position: absolute; left: 50%; }
+  .rc-cone { bottom: 34px; width: 250px; height: 215px; margin-left: -125px; clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); background: linear-gradient(to top, rgba(125, 227, 255, .42), rgba(183, 156, 255, .1) 60%, transparent); animation: rc-glow 3s ease-in-out infinite; }
+  .rc-ring { bottom: 14px; width: 150px; height: 40px; margin-left: -75px; border: 1.5px solid #7de3ff; border-radius: 50%; box-shadow: 0 0 16px rgba(125, 227, 255, .6), inset 0 0 16px rgba(125, 227, 255, .5); }
+  .rc-ring + .rc-ring { bottom: 22px; width: 88px; height: 23px; margin-left: -44px; background: radial-gradient(ellipse, #fff 0, #7de3ff 45%, rgba(125, 227, 255, .2) 100%); }
+  .rc-ring.rc-pulse { background: none; box-shadow: none; animation: rc-pulse 2.6s ease-out infinite; }
+  .rc-holo { top: 74px; width: 92px; height: 132px; margin-left: -46px; z-index: 2; transform-style: preserve-3d; transform: rotateX(62deg) rotateZ(-34deg); animation: rc-sway 7s ease-in-out infinite; }
+  .rc-layer { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; border: 1.5px solid rgb(var(--c)); background: linear-gradient(140deg, rgba(var(--c), .42), rgba(var(--c), .1)); box-shadow: 0 0 18px rgba(var(--c), .45); transform: translateZ(var(--z)); animation: rc-split 7s cubic-bezier(.6, 0, .2, 1) infinite; }
+  .rc-layer svg { width: 62px; height: 92px; overflow: visible; }
+  .rc-layer:not(:first-child) svg { animation: rc-show 7s ease infinite; }
+  .rc-scan { position: absolute; inset: -12px; border-radius: 20px; border: 2px solid #fff; background: rgba(125, 227, 255, .16); box-shadow: 0 0 22px #7de3ff; transform: translateZ(100px); animation: rc-scan 3.5s ease-in-out infinite alternate; }
+  .rc-orb { top: 134px; width: 48px; height: 48px; margin-left: -24px; display: grid; place-items: center; border-radius: 50%; font-size: 25px; line-height: 1; border: 1px solid rgba(255, 255, 255, .55); background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .55), rgba(183, 156, 255, .22) 45%, rgba(125, 227, 255, .2)); box-shadow: 0 0 16px rgba(183, 156, 255, .6); animation: rc-orbit 9s linear infinite; }
+  .rc-spark { bottom: 46px; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 7px 1px #7de3ff; opacity: 0; animation: rc-spark 3.4s linear infinite; }
+  .step-panel .rc-line { margin: 18px 0 6px; min-height: 28px; font-size: 18px; font-weight: 700; color: var(--accent); }
   .rc-line span { display: inline-block; animation: rc-in .35s ease-out; }
   .rc-line i { font-style: normal; animation: rc-dot 1.2s infinite; }
   .rc-line i:nth-of-type(2) { animation-delay: .2s; }
   .rc-line i:nth-of-type(3) { animation-delay: .4s; }
   .step-panel .rc-wait .rc-note { margin: 0; min-height: 40px; }
-  @keyframes rc-rise {
-    0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); }
-    8% { opacity: 1; }
-    30% { transform: none; }
-    55% { transform: translateY(-4px); }
-    80% { opacity: 1; transform: none; }
-    90%, 100% { opacity: 0; transform: translateY(-10px); }
-  }
-  @keyframes rc-guide { 0%, 14% { opacity: 0; } 32%, 78% { opacity: .8; } 88%, 100% { opacity: 0; } }
-  @keyframes rc-star { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
-  @keyframes rc-glow { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+  @keyframes rc-split { 0%, 8% { transform: translateZ(0); } 38%, 78% { transform: translateZ(var(--z)); } 100% { transform: translateZ(0); } }
+  @keyframes rc-show { 0%, 12% { opacity: 0; } 32%, 82% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  @keyframes rc-sway { 0%, 100% { transform: rotateX(62deg) rotateZ(-46deg); } 50% { transform: rotateX(58deg) rotateZ(-22deg); } }
+  @keyframes rc-scan { from { transform: translateZ(-84px); opacity: .25; } 50% { opacity: .9; } to { transform: translateZ(104px); opacity: .25; } }
+  @keyframes rc-orbit { ${ORBIT} }
+  @keyframes rc-spark { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -200px); } }
+  @keyframes rc-pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+  @keyframes rc-glow { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
   @keyframes rc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes rc-dot { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .rc-wait * { animation: none !important; }
+    .rc-orb { transform: translate(var(--x), var(--y)); }
   }
 `;
 
-// Where each piece ends up, around the open box. The pieces start inside it, at 120, 150.
-const SPOTS = [[34, 78], [70, 38], [120, 22], [170, 38], [206, 78]];
-const PLAY = '<path d="M-5-7v14L7 0z" fill="#b4532a" stroke="#b4532a" stroke-width="2" stroke-linejoin="round"/>';
-const CHAT = '<path d="M-9-7H9V5H0l-5 5V5h-4z" fill="none" stroke="#b4532a" stroke-width="2" stroke-linejoin="round"/><path d="M-4-1h8" stroke="#b4532a" stroke-width="2" stroke-linecap="round"/>';
+// The post, layer by layer from the bottom up: the video, the caption, the comments and the link.
+const LAYERS = [
+  ['183, 156, 255', '<path d="M20 28v36l30-18z" fill="#fff"/>'],
+  ['125, 227, 255', '<path d="M4 20h54M4 36h46M4 52h54M4 68h30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
+  ['138, 255, 201', '<path d="M4 14h40v22H20l-8 8v-8H4zM18 52h40v22H50v8l-8-8H18z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'],
+  ['255, 201, 138', '<path d="M27 40l8-8a11 11 0 0 1 16 16l-9 9M35 52l-8 8a11 11 0 0 1-16-16l9-9M24 53l14-14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>'],
+];
 
-/** An open box with the pieces of the post rising out of it: things from its topic, the video and the comments. */
-function boxHtml([a, b, c]) {
-  const emoji = (bit) => `<text y="1">${bit}</text>`;
-  const pieces = [emoji(a), PLAY, emoji(b), CHAT, emoji(c)];
-  const delay = (i) => `animation-delay:${[0.4, 0, 0.8, 0.2, 0.6][i]}s`;
-  return `<svg class="rc-box" viewBox="0 0 240 222" aria-hidden="true">
-    <defs>
-      <linearGradient id="rcBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9b75c" stop-opacity=".75"/><stop offset="1" stop-color="#e9b75c" stop-opacity="0"/></linearGradient>
-      <linearGradient id="rcInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a22"/><stop offset="1" stop-color="#ffdf94"/></linearGradient>
-    </defs>
-    <g stroke="#c4a574" stroke-width="1.5" stroke-linejoin="round">
-      <path d="M62 142l58-26-16-24-60 25z" fill="#3a342a"/><path d="M178 142l-58-26 16-24 60 25z" fill="#2f2a22"/>
-      <path d="M62 142l58-26 58 26-58 26z" fill="url(#rcInside)"/>
-    </g>
-    <path class="rc-glow" d="M64 142l56 25 56-25L214 12H26z" fill="url(#rcBeam)"/>
-    <g fill="none" stroke="#c4a574" stroke-width="1.3" stroke-linecap="round">
-      ${SPOTS.map(([x, y], i) => `<path class="rc-guide" style="${delay(i)}" d="M120 142L${x} ${y}"/>`).join('')}
-    </g>
-    ${SPOTS.map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="rc-card" style="--dx:${120 - x}px;--dy:${150 - y}px;${delay(i)}"><rect x="-18" y="-18" width="36" height="36" rx="10" fill="#fffcf7" stroke="#c4a574" stroke-width="1.5"/>${pieces[i]}</g></g>`).join('')}
-    <g stroke="#c4a574" stroke-width="1.5" stroke-linejoin="round">
-      <path d="M62 142l58 26v48l-58-26z" fill="#2b2720"/><path d="M178 142l-58 26v48l58-26z" fill="#1a1814"/>
-      <path d="M62 142l58 26-20 13-59-26z" fill="#3a342a"/><path d="M178 142l-58 26 20 13 59-26z" fill="#2f2a22"/>
-    </g>
-    <g fill="#d9a441">
-      ${[[96, 76, 0], [146, 88, 0.8], [120, 60, 1.5], [18, 122, 1.1], [224, 126, 0.4]].map(([x, y, d]) => `<path class="rc-star" style="animation-delay:${d}s" d="M${x} ${y - 6}l1.6 4.4L${x + 6} ${y}l-4.4 1.6L${x} ${y + 6}l-1.6-4.4L${x - 6} ${y}l4.4-1.6z"/>`).join('')}
-    </g>
-  </svg>`;
+/** The post as a hologram that glides apart into glass layers, with things from its topic circling around it. */
+function hologramHtml(bits) {
+  return `<div class="rc-stage" aria-hidden="true">
+    <div class="rc-cone"></div>
+    <div class="rc-ring"></div><div class="rc-ring"></div><div class="rc-ring rc-pulse"></div>
+    ${Array.from({ length: 12 }, (_, i) => `<i class="rc-spark" style="margin-left:${((i * 37) % 90) - 45}px;--x:${((i * 53) % 110) - 55}px;animation-delay:-${(i * 0.61).toFixed(2)}s"></i>`).join('')}
+    <div class="rc-holo">
+      ${LAYERS.map(([colour, shape], i) => `<div class="rc-layer" style="--c:${colour};--z:${-66 + i * 48}px"><svg viewBox="0 0 62 92">${shape}</svg></div>`).join('')}
+      <div class="rc-scan"></div>
+    </div>
+    ${bits.map((bit, i) => `<div class="rc-orb" style="--x:${[-118, 118, 96][i]}px;--y:${[20, -40, 66][i]}px;animation-delay:-${i * 3}s">${bit}</div>`).join('')}
+  </div>`;
 }
 
 /** Start the show inside `el`. Returns a function that stops it. */
@@ -123,7 +122,7 @@ export function startWaiting(el, text) {
   const theme = pickTheme(text);
   const lines = waitingLines(text);
   el.innerHTML = `<div class="rc-wait" data-theme="${theme.id}">
-    ${boxHtml(theme.bits)}
+    ${hologramHtml(theme.bits)}
     <p class="rc-line" aria-hidden="true"><span></span><i>.</i><i>.</i><i>.</i></p>
     <p class="rc-note" role="status">This usually takes less than a minute. Please keep this page open.</p>
   </div>`;
