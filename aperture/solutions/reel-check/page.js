@@ -1,4 +1,5 @@
 import { bindInternalLinks, bindSteps, escapeHtml, layout, peek, stepsHtml } from '../../src/ui.js';
+import { startWaiting, WAITING_STYLES } from './waiting.js';
 import { AIS, VERDICT_LABELS, buildHandover, findRepos, linksInPost, safeUrl } from './logic.js';
 
 // The prompt people copy into Meta AI on the Instagram post.
@@ -205,7 +206,7 @@ export function render(root, { api, toast, navigate, solution }) {
     subtitle: escapeHtml(solution.description),
     showBack: true,
     body: `
-      <style>${STYLES}</style>
+      <style>${STYLES}${WAITING_STYLES}</style>
       <div class="stack">
         ${stepsHtml([
     {
@@ -228,6 +229,8 @@ export function render(root, { api, toast, navigate, solution }) {
       label: 'Paste it',
       title: 'Now paste it here',
       body: `
+        <div id="waiting"></div>
+        <div id="pasteForm">
         <p>Paste the whole thing, even if it looks long and messy. Saw a website or link in the reel? Add it at the end.</p>
         <label class="field">What Meta AI said
           <textarea id="context" placeholder="Paste it here…"></textarea>
@@ -238,6 +241,7 @@ export function render(root, { api, toast, navigate, solution }) {
         <div class="actions">
           <button class="button secondary" type="button" data-go="1">Back</button>
           <button class="button primary" type="button" id="checkBtn">Paste and check</button>
+        </div>
         </div>`,
     },
     {
@@ -351,9 +355,14 @@ export function render(root, { api, toast, navigate, solution }) {
     const context = contextEl.value.trim();
     const goal = goalEl.value.trim();
     const button = $('#checkBtn');
+    const form = $('#pasteForm');
+    const heading = form.closest('[data-step]').querySelector('h2');
+    const title = heading.textContent;
     button.disabled = true;
-    button.textContent = 'Having a look…';
-    const slow = setTimeout(() => { button.textContent = 'Still looking…'; }, 15_000);
+    form.hidden = true;
+    heading.textContent = "Something's cooking";
+    window.scrollTo({ top: 0 });
+    const stopWaiting = startWaiting($('#waiting'), context, { backupAfterMs: solution.backup?.afterMs });
     let analysis = null;
     let error = '';
     try {
@@ -362,7 +371,9 @@ export function render(root, { api, toast, navigate, solution }) {
       error = err.message;
     }
     const repos = await Promise.all(findRepos(context, analysis?.github_repos).map(checkRepo));
-    clearTimeout(slow);
+    stopWaiting();
+    form.hidden = false;
+    heading.textContent = title;
     button.disabled = false;
     labelCheck();
     if (root.contains(resultsEl)) show({ context, goal, analysis, repos, error });
