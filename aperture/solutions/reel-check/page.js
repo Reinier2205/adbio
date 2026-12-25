@@ -20,7 +20,7 @@ Put everything in one single block that I can copy. Don't summarise it, and don'
 const PASTE_HASH = '#paste';
 
 // Reinier's shared copy. It has the Meta AI message inside, so share a new one if META_AI_PROMPT changes.
-const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/eda511e4a006443a9c87d70a21f16b26';
+const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/5856962139d540c59928eff60e67f52d';
 
 /** One-time setup for people who want to start from Instagram or Facebook. */
 const shortcutHtml = () => `
