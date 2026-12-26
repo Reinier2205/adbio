@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score Pad | Travel Games</title>
+<meta name="description" content="A free score pad for any board, card or domino game. Add the players, enter each round, and see the running totals.">
+<meta property="og:title" content="Score Pad | Travel Games">
+<meta property="og:description" content="Keep score for any board, card or domino game. Add players, enter each round, see who leads.">
+<meta property="og:url" content="https://adbio.pages.dev/TravelGames/scorepad.html">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2a1a1f">
+<link rel="icon" type="image/svg+xml" href="./images/scorepad.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --felt-green: #0a4821; --dark-wood: #2a1a1f; --gold: #d4af37; --gold-light: #ffd700;
+    --light-gold: #fff8e1; --teal: #008080; --maroon: #800000; --pip-color: #fff8e1;
+    --sheet: var(--felt-green); --ink: var(--light-gold); --soft: #c9d8c6;
+    --rule: rgba(212, 175, 55, .38); --field: #052c13; --pen: var(--gold-light); --on-pen: #111;
+    --lead: var(--gold); --lead-ink: #1a1206; --bad: #ffb4a8;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; padding: 17px 12px 48px; background: var(--dark-wood); color: var(--ink);
+    font: 17px/1.45 'Lato', sans-serif;
+  }
+  .casino-table {
+    max-width: 620px; margin: 0 auto; padding: 0 14px 24px; position: relative;
+    background: var(--felt-green) radial-gradient(circle at 50% 0, rgba(255,255,255,.09), transparent 420px);
+    border: 10px solid #4a2c2a; box-shadow: 0 0 0 5px var(--gold), 0 20px 50px rgba(0,0,0,.6); border-radius: 15px;
+  }
+  .brand { height: 64px; margin: 0 0 10px; display: flex; align-items: center; justify-content: center;
+           font: 700 1.35rem 'Cinzel', serif; color: var(--gold-light); text-shadow: 2px 2px 4px rgba(0,0,0,.6); }
+  h1, h2, legend { font-family: 'Cinzel', serif; }
+  h1, h2 { color: var(--gold-light); }
+
+  .nav-btn {
+    position: absolute; top: 12px; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%;
+    border: 2px solid #111; box-shadow: 0 4px 0 #111; cursor: pointer; font-size: 1.1rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+    transition: transform .1s, box-shadow .1s;
+    background: radial-gradient(circle, var(--gold-light), var(--gold)); color: #111;
+  }
+  .home-btn { left: 12px; }
+  .help-btn { right: 12px; }
+  .nav-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #111; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 1000;
+                   align-items: center; justify-content: center; }
+  .modal-panel { background: linear-gradient(160deg, #3e1e24, #2a1a1f); border: 3px solid var(--gold); border-radius: 12px;
+                 padding: 1.5rem; max-width: 420px; width: 90%; max-height: 88vh; overflow-y: auto; animation: modalIn .25s ease; }
+  .modal-panel h2 { margin-top: 0; font-size: 1.35rem; }
+  .modal-panel ul { padding-left: 1.2em; margin: 0 0 18px; }
+  .modal-panel li { margin-bottom: 8px; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+  h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  p { margin: 6px 0; }
+  .soft { color: var(--soft); }
+  .error { color: var(--bad); min-height: 1.45em; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+  button, input { font: inherit; font-family: 'Inter', sans-serif; color: inherit; }
+  button { min-height: 44px; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+           border: 1px solid var(--rule); background: transparent; }
+  button:hover { border-color: var(--pen); }
+  button.primary { background: linear-gradient(var(--gold-light), var(--gold)); border: 0; color: var(--on-pen); font-weight: 700;
+                   box-shadow: 0 4px 0 #111; transition: transform .1s, box-shadow .1s; }
+  button.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #111; }
+  button.big { width: 100%; min-height: 54px; font-size: 1.1rem; }
+  button.link { border: 0; color: var(--pen); padding: 8px; text-decoration: underline; text-underline-offset: 3px; }
+  button.danger { color: var(--bad); }
+  :focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+  input[type=text] { min-height: 44px; border: 1px solid var(--rule); border-radius: 6px;
+                     background: var(--field); padding: 8px 12px; min-width: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > input { flex: 1; }
+
+  .chip { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; max-width: 100%; }
+  .chip button { border: 0; border-radius: 0; overflow-wrap: anywhere; }
+  .chip button:focus-visible { outline-offset: -3px; }
+  .chip .x { padding: 8px 12px; color: var(--soft); border-left: 1px solid var(--rule); }
+
+  ol.players { list-style: none; margin: 0; padding: 0; }
+  ol.players li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule); padding: 4px 0; }
+  ol.players .name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+  ol.players .num { width: 1.6em; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+
+  fieldset { border: 0; margin: 24px 0 16px; padding: 0; }
+  legend { font-weight: 700; font-size: 1.05rem; padding: 0; margin-bottom: 4px; }
+  fieldset label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: 20px; cursor: pointer; }
+  input[type=radio] { width: 20px; height: 20px; accent-color: var(--pen); }
+
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+           gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  .entry.lead { background: var(--lead); color: var(--lead-ink); border-radius: 8px; }
+  .entry.lead :focus-visible { outline-color: #111; }
+  .entry .name { font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+  .entry .total { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 2.2em; }
+  .score { display: flex; }
+  .score input { width: 88px; text-align: right; font-size: 1.2rem; font-variant-numeric: tabular-nums;
+                 border-radius: 0 6px 6px 0; background: var(--field); color: var(--ink); }
+  .score input[aria-invalid=true] { border-color: var(--bad); outline: 2px solid var(--bad); }
+  .score button { padding: 0; width: 44px; border-radius: 6px 0 0 6px; border-right: 0;
+                  background: var(--sheet); color: var(--soft); }
+  .colhead { display: flex; justify-content: space-between; padding: 0 10px 4px; color: var(--soft); font-size: .9rem; margin-top: 14px; }
+
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child { text-align: left; padding-left: 0; position: sticky; left: 0; background: var(--sheet); }
+  thead th { color: var(--soft); font-weight: 600; font-size: .9rem; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  tfoot th, tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--gold); }
+  .scroll { padding-bottom: 2px; }
+  tr.editing td { background: var(--field); }
+  .final td:nth-child(2), .final th:nth-child(2) { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .final td { font-size: 1.15rem; }
+  .final tr.lead > * { background: var(--lead); color: var(--lead-ink); font-weight: 700; }
+  .final th:first-child { background: none; }
+  .final th:first-child, .final td:first-child { padding-left: 10px; text-align: left; }
+  @media (max-width: 480px) {
+    .scroll th, .scroll td { padding-left: 3px; padding-right: 3px; }
+    .scroll thead th { font-size: 13px; max-width: 4.4em; }
+    .entry { gap: 6px; padding: 8px 6px; }
+    .entry .total { font-size: 1.4rem; min-width: 1.8em; }
+    .score input { width: 68px; }
+    .score button { width: 40px; }
+    .scroll th:first-child button { padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="casino-table">
+  <button class="nav-btn home-btn" type="button" onclick="location.href='/TravelGames/index.html'" title="Home" aria-label="Back to Travel Games">&#127968;</button>
+  <button class="nav-btn help-btn" type="button" onclick="document.getElementById('help-modal').style.display='flex';document.getElementById('help-close').focus()" title="Help" aria-label="Help">?</button>
+  <p class="brand">Score Pad</p>
+  <main id="app"></main>
+</div>
+
+<div class="modal-overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title"
+     onclick="if(event.target===this)this.style.display='none'" onkeydown="if(event.key==='Escape')this.style.display='none'">
+  <div class="modal-panel">
+    <h2 id="help-title">How to use it</h2>
+    <ul>
+      <li>Add everyone who is playing. Names from earlier games are there to tap.</li>
+      <li>Choose whether the highest or lowest score wins. Mexican Train and most rummy games are lowest.</li>
+      <li>Type each score and press <b>Next round</b>. A blank box counts as 0, and &plusmn; makes a score negative.</li>
+      <li>The leader is shown in gold. Tap <b>Edit</b> beside a round to correct or delete it.</li>
+      <li>Press <b>End game</b> to see the placings.</li>
+    </ul>
+    <p class="soft">Names and scores are kept only in this browser, on this device.</p>
+    <button class="primary big" id="help-close" type="button" style="margin-top:12px" onclick="document.getElementById('help-modal').style.display='none'">Got it</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'scorepad.v1';
+  const app = document.getElementById('app');
+
+  // ---------- saved state ----------
+  // known: every name ever used. game: { players, low, rounds: [[..]], draft: ['..'], ended }
+  let state = { known: [], game: null };
+  let localOk = true;
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && Array.isArray(saved.known)) state = saved;
+  } catch (e) { /* missing or unreadable: start fresh */ }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); localOk = true; }
+    catch (e) { localOk = false; }
+  }
+
+  // ---------- screen state (not saved) ----------
+  let picked = [];
+  let low = false;
+  let editing = null;      // index of the round being corrected
+  let editDraft = [];
+  let typed = {};          // unsaved round 1 scores, kept while changing players
+
+  // ---------- helpers ----------
+  function h(tag, props = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k in el && k !== 'list') el[k] = v;
+      else el.setAttribute(k, v);
+    }
+    el.append(...kids.flat().filter(k => k !== null && k !== false));
+    return el;
+  }
+  // A button that needs a second tap, for things that can't be undone.
+  function twice(props, label, again, action) {
+    const b = h('button', { type: 'button', ...props, onclick: () => {
+      if (b.dataset.sure) return action();
+      b.dataset.sure = '1'; b.textContent = again; b.removeAttribute('aria-label');
+      setTimeout(() => {
+        delete b.dataset.sure; b.textContent = label;
+        if (props['aria-label']) b.setAttribute('aria-label', props['aria-label']);
+      }, 4000);
+    } }, label);
+    return b;
+  }
+  const show = (...kids) => app.replaceChildren(...kids.filter(Boolean));
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const tidy = n => Math.round(n * 1000) / 1000;
+  const fmt = n => String(n).replace('-', '\u2212');
+  const joinNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+
+  // Blank counts as 0. Returns null when the text is not a number.
+  function parse(text) {
+    const t = text.trim().replace(/\u2212/g, '-').replace(',', '.');
+    if (t === '') return 0;
+    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null;
+  }
+  const totals = g => g.players.map((_, i) => tidy(g.rounds.reduce((s, r) => s + r[i], 0)));
+  function ranks(g) {
+    const t = totals(g);
+    return t.map(a => 1 + t.filter(b => g.low ? b < a : b > a).length);
+  }
+
+  // ---------- new game ----------
+  function setupScreen(message = '', focusInput = false) {
+    const input = h('input', { type: 'text', id: 'name', maxLength: 30, autocomplete: 'off', autocapitalize: 'words' });
+    const others = state.known.filter(k => !picked.some(p => same(p, k)));
+
+    function add(raw) {
+      const name = raw.trim().replace(/\s+/g, ' ');
+      if (!name) return setupScreen('Type a name first.', true);
+      if (picked.some(p => same(p, name))) return setupScreen(name + ' is already playing.', true);
+      picked.push(state.known.find(k => same(k, name)) || name);
+      setupScreen('', true);
+    }
+    function start() {
+      const extra = input.value.trim().replace(/\s+/g, ' ');
+      if (extra && !picked.some(p => same(p, extra))) picked.push(state.known.find(k => same(k, extra)) || extra);
+      if (!picked.length) return setupScreen('Add at least one player to start.', true);
+      state.known = [...picked, ...state.known.filter(k => !picked.some(p => same(p, k)))];
+      state.game = { players: [...picked], low, rounds: [], draft: picked.map(n => typed[n] || ''), ended: false };
+      typed = {};
+      editing = null;
+      save();
+      gameScreen('', true);
+    }
+
+    show(
+      h('h1', {}, 'New game'),
+      others.length > 0 && h('h2', {}, 'Played before'),
+      others.length > 0 && h('div', { className: 'row' }, others.map(n =>
+        h('span', { className: 'chip' },
+          h('button', { type: 'button', onclick: () => { picked.push(n); setupScreen(); } }, n),
+          twice({ className: 'x', 'aria-label': 'Forget ' + n, title: 'Forget ' + n }, '×', 'Forget?',
+            () => { state.known = state.known.filter(k => k !== n); save(); setupScreen(); })))),
+      h('h2', {}, h('label', { htmlFor: 'name' }, 'Add a new player')),
+      h('form', { className: 'row', onsubmit: e => { e.preventDefault(); add(input.value); } },
+        input, h('button', { type: 'submit' }, 'Add')),
+      h('p', { className: 'error', role: 'alert' }, message),
+      h('h2', { style: 'margin-top:8px' }, picked.length ? 'Playing (' + picked.length + ')' : 'Playing'),
+      picked.length
+        ? h('ol', { className: 'players' }, picked.map((n, i) => h('li', {},
+            h('span', { className: 'num' }, String(i + 1)),
+            h('span', { className: 'name' }, n),
+            h('button', { type: 'button', className: 'link', 'aria-label': 'Remove ' + n,
+              onclick: () => { picked.splice(i, 1); setupScreen(); } }, 'Remove'))))
+        : h('p', { className: 'soft' }, 'Nobody yet.'),
+      h('fieldset', {}, h('legend', {}, 'Who wins?'),
+        [[false, 'Highest score'], [true, 'Lowest score']].map(([v, text]) =>
+          h('label', {}, h('input', { type: 'radio', name: 'win', checked: low === v, onchange: () => { low = v; } }), text))),
+      h('button', { type: 'button', className: 'primary big', onclick: start }, 'Start game')
+    );
+    if (focusInput) input.focus();
+  }
+
+  // ---------- rounds ----------
+  function gameScreen(message = '', focusFirst = false) {
+    const g = state.game;
+    const isEdit = editing !== null;
+    const draft = isEdit ? editDraft : g.draft;
+    const sum = totals(g), rank = ranks(g), started = g.rounds.length > 0;
+    const error = h('p', { className: 'error', role: 'alert' });
+    const inputs = [];
+
+    // Reads every box; returns null and marks the bad ones if any is not a number.
+    function read() {
+      const values = inputs.map(i => parse(i.value));
+      inputs.forEach((el, i) => el.setAttribute('aria-invalid', values[i] === null));
+      const bad = values.indexOf(null);
+      if (bad < 0) return values;
+      error.textContent = 'The score for ' + g.players[bad] + ' is not a number.';
+      inputs[bad].focus();
+      return null;
+    }
+    const anyTyped = () => inputs.some(i => i.value.trim() !== '');
+
+    function submit(e) {
+      e.preventDefault();
+      if (!anyTyped()) {
+        error.textContent = 'Enter at least one score. Boxes left blank count as 0.';
+        return inputs[0].focus();
+      }
+      const values = read();
+      if (!values) return;
+      let note;
+      if (isEdit) {
+        g.rounds[editing] = values;
+        note = 'Round ' + (editing + 1) + ' corrected.';
+        editing = null;
+      } else {
+        g.rounds.push(values);
+        g.draft = g.players.map(() => '');
+        note = 'Round ' + g.rounds.length + ' saved.';
+      }
+      save();
+      gameScreen(note, true);
+      window.scrollTo(0, 0);
+    }
+    function changePlayers() {        // only before round 1 is saved
+      typed = Object.fromEntries(g.players.map((n, i) => [n, g.draft[i]]));
+      picked = [...g.players]; low = g.low;
+      setupScreen(); window.scrollTo(0, 0);
+    }
+    function endGame() {
+      if (anyTyped()) {               // don't lose a round that was typed but not saved
+        const values = read();
+        if (!values) return;
+        g.rounds.push(values);
+        g.draft = g.players.map(() => '');
+      }
+      g.ended = true; save(); finalScreen();
+      window.scrollTo(0, 0);
+    }
+
+    const entries = g.players.map((name, i) => {
+      const lead = started && rank[i] === 1;
+      const input = h('input', {
+        type: 'text', inputMode: 'decimal', autocomplete: 'off', value: draft[i], placeholder: '0', maxLength: 9,
+        'aria-label': 'Score for ' + name,
+        oninput: () => { draft[i] = input.value; input.removeAttribute('aria-invalid'); error.textContent = ''; if (!isEdit) save(); },
+        onfocus: () => input.select(),
+        onkeydown: e => {
+          if (e.key === 'Enter' && inputs[i + 1]) { e.preventDefault(); inputs[i + 1].focus(); }
+        }
+      });
+      inputs.push(input);
+      return h('div', { className: 'entry' + (lead ? ' lead' : '') },
+        h('span', { className: 'name' }, name),
+        h('span', { className: 'total', 'aria-label': 'Total ' + sum[i] }, fmt(sum[i])),
+        h('span', { className: 'score' },
+          h('button', { type: 'button', title: 'Switch between plus and minus', 'aria-label': 'Switch plus or minus for ' + name,
+            onclick: () => {
+              const t = input.value.trim();
+              input.value = draft[i] = /^[-\u2212]/.test(t) ? t.slice(1) : '-' + t.replace(/^\+/, '');
+              if (!isEdit) save();
+              input.focus();
+              input.setSelectionRange(input.value.length, input.value.length);
+            } }, '±'),
+          input));
+    });
+
+    show(
+      h('div', { className: 'head' },
+        h('h1', {}, isEdit ? 'Correct round ' + (editing + 1) : 'Round ' + (g.rounds.length + 1)),
+        !isEdit && h('button', { type: 'button', onclick: started ? endGame : changePlayers }, started ? 'End game' : 'Change players')),
+      h('p', { className: 'soft', role: 'status' }, message || (g.low ? 'Lowest total wins.' : 'Highest total wins.')),
+      !localOk && h('p', { className: 'error' }, 'This browser is not letting the page save. Scores will be lost if you close it.'),
+      h('form', { onsubmit: submit },
+        h('div', { className: 'colhead' }, h('span', {}, 'Player and total'), h('span', {}, 'This round')),
+        entries, error,
+        h('button', { type: 'submit', className: 'primary big' }, isEdit ? 'Save correction' : 'Next round'),
+        isEdit && h('div', { className: 'row', style: 'margin-top:8px' },
+          h('button', { type: 'button', onclick: () => { editing = null; gameScreen(); } }, 'Cancel'),
+          twice({ className: 'danger' }, 'Delete this round', 'Tap again to delete', () => {
+            const n = editing + 1;
+            g.rounds.splice(editing, 1); editing = null; save(); gameScreen('Round ' + n + ' deleted.');
+          }))),
+      started && h('h2', {}, 'Score sheet'),
+      started && sheet(g, true)
+    );
+    if (focusFirst) inputs[0].focus({ preventScroll: true });
+  }
+
+  function sheet(g, editable) {
+    return h('div', { className: 'scroll' }, h('table', {},
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Round'),
+        g.players.map(n => h('th', { scope: 'col', title: n }, n)))),
+      h('tbody', {}, g.rounds.map((r, ri) => h('tr', { className: editable && editing === ri ? 'editing' : '' },
+        h('th', { scope: 'row' }, editable
+          ? h('button', { type: 'button', className: 'link', style: 'padding-left:0', 'aria-label': 'Correct round ' + (ri + 1),
+              onclick: () => { editing = ri; editDraft = r.map(String); gameScreen('', true); window.scrollTo(0, 0); } }, (ri + 1) + ' Edit')
+          : String(ri + 1)),
+        r.map(v => h('td', {}, fmt(v)))))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'Total'), totals(g).map(v => h('td', {}, fmt(v)))))));
+  }
+
+  // ---------- final result ----------
+  function finalScreen() {
+    const g = state.game, sum = totals(g), rank = ranks(g);
+    const order = g.players.map((_, i) => i).sort((a, b) => rank[a] - rank[b]);
+    const winners = g.players.filter((_, i) => rank[i] === 1);
+    show(
+      h('h1', {}, winners.length > 1 ? joinNames(winners) + ' tie' : winners[0] + ' wins'),
+      h('p', { className: 'soft' }, g.rounds.length + (g.rounds.length === 1 ? ' round played. ' : ' rounds played. ') +
+        (g.low ? 'Lowest total wins.' : 'Highest total wins.')),
+      h('table', { className: 'final', style: 'margin:14px 0 20px' },
+        h('thead', {}, h('tr', {}, ['Place', 'Player', 'Total'].map(t => h('th', { scope: 'col' }, t)))),
+        h('tbody', {}, order.map(i => h('tr', { className: rank[i] === 1 ? 'lead' : '' },
+          h('td', {}, String(rank[i])), h('td', {}, g.players[i]), h('td', {}, fmt(sum[i])))))),
+      h('button', { type: 'button', className: 'primary big', onclick: () => {
+        typed = {}; picked = []; low = g.low; setupScreen(); window.scrollTo(0, 0);
+      } }, 'New game'),
+      h('div', { className: 'row', style: 'margin-top:8px' },
+        h('button', { type: 'button', onclick: () => {
+          typed = {}; picked = [...g.players]; low = g.low; setupScreen(); window.scrollTo(0, 0);
+        } }, 'New game, same players'),
+        h('button', { type: 'button', onclick: () => { g.ended = false; save(); gameScreen(); } }, 'Keep playing')),
+      h('h2', {}, 'Score sheet'),
+      sheet(g, false)
+    );
+  }
+
+  // ---------- open where we left off ----------
+  if (!state.game) setupScreen();
+  else if (state.game.ended) finalScreen();
+  else gameScreen();
+})();
+</script>
+</body>
+</html>
