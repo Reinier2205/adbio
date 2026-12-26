@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live scoreboard | Travel Games</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Follow the scores live, round by round.">
+<meta property="og:title" content="Live scoreboard">
+<meta property="og:description" content="Follow the scores live, round by round.">
+<meta property="og:image" content="https://adbio.pages.dev/TravelGames/images/scoreboard-share.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2a1a1f">
+<link rel="icon" type="image/svg+xml" href="./images/scorepad.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --felt-green: #0a4821; --dark-wood: #2a1a1f; --gold: #d4af37; --gold-light: #ffd700; --light-gold: #fff8e1;
+    --soft: #c9d8c6; --rule: rgba(212, 175, 55, .38);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: 17px 12px 40px; background: var(--dark-wood); color: var(--light-gold); font: 17px/1.45 'Lato', sans-serif; }
+  .casino-table { max-width: 620px; margin: 0 auto; padding: 0 14px 22px; position: relative;
+    background: var(--felt-green) radial-gradient(circle at 50% 0, rgba(255,255,255,.09), transparent 420px);
+    border: 10px solid #4a2c2a; box-shadow: 0 0 0 5px var(--gold), 0 20px 50px rgba(0,0,0,.6); border-radius: 15px; }
+  .nav-btn { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #111;
+    box-shadow: 0 4px 0 #111; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; text-decoration: none;
+    background: radial-gradient(circle, var(--gold-light), var(--gold)); color: #111; }
+  .nav-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #111; }
+  :focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+  h1, h2, .state { font-family: 'Cinzel', serif; color: var(--gold-light); }
+  .state { height: 62px; margin: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: 4px 0; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+  .note { text-align: center; color: var(--soft); margin: 0 0 14px; font-size: .95rem; }
+  .note.off { color: #ffb4a8; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+  li .place { width: 1.4em; color: var(--soft); font-variant-numeric: tabular-nums; }
+  li .name { flex: 1; min-width: 0; font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; }
+  li .total { font: 700 1.7rem 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+  li.lead { background: var(--gold); color: #1a1206; border-radius: 8px; }
+  li.lead .place { color: #1a1206; }
+  h2 { font-size: 1.05rem; margin: 24px 0 6px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  thead th { font-size: 13px; color: var(--soft); max-width: 5em; overflow: hidden; text-overflow: ellipsis; }
+  th:first-child { text-align: left; position: sticky; left: 0; background: var(--felt-green); }
+  tfoot th, tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--gold); }
+</style>
+</head>
+<body>
+<div class="casino-table">
+  <a class="nav-btn" href="/TravelGames/index.html" title="Home" aria-label="Travel Games">&#127968;</a>
+  <p class="state" id="state">Live scoreboard</p>
+  <main>
+    <h1 id="title">Opening the scoreboard&hellip;</h1>
+    <p class="note" id="note" role="status"></p>
+    <ol id="places"></ol>
+    <section id="sheet" hidden><h2>Score sheet</h2><div class="scroll"><table id="table"></table></div></section>
+  </main>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const EVERY = 5000, SLOW = 30000, IDLE_AFTER = 2 * 60 * 60 * 1000;
+  let board = null, timer, busy = false, lastNews = Date.now(), gone = false;
+
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+  const row = (first, cells) => { const tr = el('tr'); const th = el('th', first); th.scope = 'row'; tr.append(th, ...cells.map(c => el('td', c))); return tr; };
+  const fmt = n => String(n).replace('-', '\u2212');
+  const joinNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+  function draw(b) {
+    const totals = b.players.map((_, i) => Math.round(b.rounds.reduce((s, r) => s + r[i], 0) * 1000) / 1000);
+    const place = totals.map(a => 1 + totals.filter(t => b.low ? t < a : t > a).length);
+    const first = b.players.filter((_, i) => place[i] === 1), n = b.rounds.length;
+    $('state').textContent = b.ended ? 'Final result' : 'Round ' + (n + 1);
+    $('title').textContent = !n ? 'The game is about to start'
+      : first.length > 1 ? joinNames(first) + ' tie' : first[0] + (b.ended ? ' wins' : ' leads');
+    $('places').replaceChildren(...b.players.map((_, i) => i).sort((x, y) => place[x] - place[y]).map(i => {
+      const li = el('li', undefined, n && place[i] === 1 ? 'lead' : '');
+      li.append(el('span', n ? place[i] : '', 'place'), el('span', b.players[i], 'name'), el('span', fmt(totals[i]), 'total'));
+      return li;
+    }));
+    $('sheet').hidden = !n;
+    const head = el('thead'), body = el('tbody'), foot = el('tfoot'), tr = el('tr');
+    tr.append(...['Round', ...b.players].map(t => { const th = el('th', t); th.scope = 'col'; th.title = t; return th; }));
+    head.append(tr);
+    body.append(...b.rounds.map((r, i) => row(i + 1, r.map(fmt))));
+    foot.append(row('Total', totals.map(fmt)));
+    $('table').replaceChildren(head, body, foot);
+  }
+  function note(offline) {
+    const at = new Date(board.updated);
+    const today = at.toDateString() === new Date().toDateString();
+    const when = at.toLocaleString([], today ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('note').className = offline ? 'note off' : 'note';
+    const text = offline ? 'No connection. Showing the scores from ' + when + '.'
+      : (board.low ? 'Lowest total wins. ' : 'Highest total wins. ') + 'Updated ' + when + '.';
+    if ($('note').textContent !== text) $('note').textContent = text;
+  }
+  function missing() {
+    gone = true; board = null;
+    $('state').textContent = 'Live scoreboard';
+    $('title').textContent = 'This scoreboard is closed';
+    $('note').className = 'note';
+    $('note').textContent = 'Sharing was stopped, the link has expired, or part of the link is missing. Ask the scorekeeper for a new one.';
+    $('places').replaceChildren(); $('sheet').hidden = true;
+  }
+  async function load() {
+    clearTimeout(timer);
+    if (busy || gone || document.hidden) return;
+    const id = location.hash.slice(1);
+    if (!/^[0-9a-f]{24}$/.test(id)) return missing();
+    busy = true;
+    try {
+      const res = await fetch('/api/scoreboard/' + id + (board ? '?v=' + board.updated : ''), { cache: 'no-store' });
+      if (id !== location.hash.slice(1)) { /* another link was opened meanwhile */ }
+      else if (res.status === 404) missing();
+      else if (!res.ok) throw 0;
+      else {
+        const b = await res.json();
+        if (!b.same) { board = b; lastNews = Date.now(); draw(b); }
+        note(false);
+      }
+    } catch (e) {
+      if (board) note(true);
+      else { $('title').textContent = 'Can\u2019t reach the scoreboard'; $('note').textContent = 'Trying again. Check your connection.'; }
+    }
+    busy = false;
+    if (!gone) timer = setTimeout(load, Date.now() - lastNews > IDLE_AFTER ? SLOW : EVERY);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastNews = Date.now(); load(); } });
+  addEventListener('online', load);
+  addEventListener('hashchange', () => { gone = false; board = null; load(); });
+  load();
+}
+</script>
+</body>
+</html>
